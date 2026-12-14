@@ -15,10 +15,12 @@ from ...builder.socket import (
     VectorSocket,
 )
 from ...types import (
+    UNSET,
     InputColor,
     InputFloat,
     InputString,
     InputVector,
+    Unset,
 )
 
 
@@ -30,28 +32,40 @@ class PrincipledVolume(BaseNode):
     ----------
     color : InputColor
         Color
+        Default in Blender 5.3: ``(0.5, 0.5, 0.5, 1.0)``.
     color_attribute : InputString
         Color Attribute
+        Default in Blender 5.3: ``""``.
     density : InputFloat
         Density
+        Default in Blender 5.3: ``1.0``.
     density_attribute : InputString
         Density Attribute
+        Default in Blender 5.3: ``"density"``.
     anisotropy : InputFloat
         Anisotropy
+        Default in Blender 5.3: ``0.0``.
     absorption_color : InputColor
         Absorption Color
+        Default in Blender 5.3: ``(0.0, 0.0, 0.0, 1.0)``.
     emission_strength : InputFloat
         Emission Strength
+        Default in Blender 5.3: ``0.0``.
     emission_color : InputColor
         Emission Color
+        Default in Blender 5.3: ``(1.0, 1.0, 1.0, 1.0)``.
     blackbody_intensity : InputFloat
         Blackbody Intensity
+        Default in Blender 5.3: ``0.0``.
     blackbody_tint : InputColor
         Blackbody Tint
+        Default in Blender 5.3: ``(1.0, 1.0, 1.0, 1.0)``.
     temperature : InputFloat
         Temperature
+        Default in Blender 5.3: ``1000.0``.
     temperature_attribute : InputString
         Temperature Attribute
+        Default in Blender 5.3: ``"temperature"``.
 
     Inputs
     ------
@@ -128,18 +142,18 @@ class PrincipledVolume(BaseNode):
 
     def __init__(
         self,
-        color: InputColor = (0.5, 0.5, 0.5, 1.0),
-        color_attribute: InputString = "",
-        density: InputFloat = 1.0,
-        density_attribute: InputString = "density",
-        anisotropy: InputFloat = 0.0,
-        absorption_color: InputColor = (0.0, 0.0, 0.0, 1.0),
-        emission_strength: InputFloat = 0.0,
-        emission_color: InputColor = (1.0, 1.0, 1.0, 1.0),
-        blackbody_intensity: InputFloat = 0.0,
-        blackbody_tint: InputColor = (1.0, 1.0, 1.0, 1.0),
-        temperature: InputFloat = 1000.0,
-        temperature_attribute: InputString = "temperature",
+        color: InputColor = UNSET,
+        color_attribute: InputString = UNSET,
+        density: InputFloat = UNSET,
+        density_attribute: InputString = UNSET,
+        anisotropy: InputFloat = UNSET,
+        absorption_color: InputColor = UNSET,
+        emission_strength: InputFloat = UNSET,
+        emission_color: InputColor = UNSET,
+        blackbody_intensity: InputFloat = UNSET,
+        blackbody_tint: InputColor = UNSET,
+        temperature: InputFloat = UNSET,
+        temperature_attribute: InputString = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -168,8 +182,10 @@ class VolumeAbsorption(BaseNode):
     ----------
     color : InputColor
         Color
+        Default in Blender 5.3: ``(0.8, 0.8, 0.8, 1.0)``.
     density : InputFloat
         Density
+        Default in Blender 5.3: ``1.0``.
 
     Inputs
     ------
@@ -206,8 +222,8 @@ class VolumeAbsorption(BaseNode):
 
     def __init__(
         self,
-        color: InputColor = (0.8, 0.8, 0.8, 1.0),
-        density: InputFloat = 1.0,
+        color: InputColor = UNSET,
+        density: InputFloat = UNSET,
     ):
         super().__init__()
         key_args = {"Color": color, "Density": density}
@@ -223,20 +239,28 @@ class VolumeCoefficients(BaseNode):
     ----------
     absorption_coefficients : InputVector
         Absorption Coefficients
+        Default in Blender 5.3: ``(1.0, 1.0, 1.0)``.
     scatter_coefficients : InputVector
         Scatter Coefficients
+        Default in Blender 5.3: ``(1.0, 1.0, 1.0)``.
     anisotropy : InputFloat
         Anisotropy
+        Default in Blender 5.3: ``0.0``.
     ior : InputFloat
         IOR
+        Default in Blender 5.3: ``1.33``.
     backscatter : InputFloat
         Backscatter
+        Default in Blender 5.3: ``0.1``.
     alpha : InputFloat
         Alpha
+        Default in Blender 5.3: ``0.5``.
     diameter : InputFloat
         Diameter
+        Default in Blender 5.3: ``20.0``.
     emission_coefficients : InputVector
         Emission Coefficients
+        Default in Blender 5.3: ``(0.0, 0.0, 0.0)``.
 
     Inputs
     ------
@@ -297,18 +321,19 @@ class VolumeCoefficients(BaseNode):
 
     def __init__(
         self,
-        absorption_coefficients: InputVector = (1.0, 1.0, 1.0),
-        scatter_coefficients: InputVector = (1.0, 1.0, 1.0),
-        anisotropy: InputFloat = 0.0,
-        ior: InputFloat = 1.33,
-        backscatter: InputFloat = 0.1,
-        alpha: InputFloat = 0.5,
-        diameter: InputFloat = 20.0,
-        emission_coefficients: InputVector = (0.0, 0.0, 0.0),
+        absorption_coefficients: InputVector = UNSET,
+        scatter_coefficients: InputVector = UNSET,
+        anisotropy: InputFloat = UNSET,
+        ior: InputFloat = UNSET,
+        backscatter: InputFloat = UNSET,
+        alpha: InputFloat = UNSET,
+        diameter: InputFloat = UNSET,
+        emission_coefficients: InputVector = UNSET,
         *,
         phase: Literal[
             "HENYEY_GREENSTEIN", "FOURNIER_FORAND", "DRAINE", "RAYLEIGH", "MIE"
-        ] = "HENYEY_GREENSTEIN",
+        ]
+        | Unset = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -321,7 +346,7 @@ class VolumeCoefficients(BaseNode):
             "Diameter": diameter,
             "Emission Coefficients": emission_coefficients,
         }
-        self.phase = phase
+        self._init_setting("phase", "phase", phase)
         self._establish_links(**key_args)
 
     @property
@@ -394,18 +419,25 @@ class VolumeScatter(BaseNode):
     ----------
     color : InputColor
         Color
+        Default in Blender 5.3: ``(0.8, 0.8, 0.8, 1.0)``.
     density : InputFloat
         Density
+        Default in Blender 5.3: ``1.0``.
     anisotropy : InputFloat
         Anisotropy
+        Default in Blender 5.3: ``0.0``.
     ior : InputFloat
         IOR
+        Default in Blender 5.3: ``1.33``.
     backscatter : InputFloat
         Backscatter
+        Default in Blender 5.3: ``0.1``.
     alpha : InputFloat
         Alpha
+        Default in Blender 5.3: ``0.5``.
     diameter : InputFloat
         Diameter
+        Default in Blender 5.3: ``20.0``.
 
     Inputs
     ------
@@ -462,17 +494,18 @@ class VolumeScatter(BaseNode):
 
     def __init__(
         self,
-        color: InputColor = (0.8, 0.8, 0.8, 1.0),
-        density: InputFloat = 1.0,
-        anisotropy: InputFloat = 0.0,
-        ior: InputFloat = 1.33,
-        backscatter: InputFloat = 0.1,
-        alpha: InputFloat = 0.5,
-        diameter: InputFloat = 20.0,
+        color: InputColor = UNSET,
+        density: InputFloat = UNSET,
+        anisotropy: InputFloat = UNSET,
+        ior: InputFloat = UNSET,
+        backscatter: InputFloat = UNSET,
+        alpha: InputFloat = UNSET,
+        diameter: InputFloat = UNSET,
         *,
         phase: Literal[
             "HENYEY_GREENSTEIN", "FOURNIER_FORAND", "DRAINE", "RAYLEIGH", "MIE"
-        ] = "HENYEY_GREENSTEIN",
+        ]
+        | Unset = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -484,7 +517,7 @@ class VolumeScatter(BaseNode):
             "Alpha": alpha,
             "Diameter": diameter,
         }
-        self.phase = phase
+        self._init_setting("phase", "phase", phase)
         self._establish_links(**key_args)
 
     @property

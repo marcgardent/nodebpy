@@ -35,6 +35,7 @@ from ...types import (
     InputShader,
     InputString,
     InputVector,
+    Unset,
 )
 from .._mixins import _SwitchMixin
 
@@ -47,10 +48,13 @@ class CombineColor(BaseNode):
     ----------
     red : InputFloat
         Red
+        Default in Blender 5.3: ``0.0``.
     green : InputFloat
         Green
+        Default in Blender 5.3: ``0.0``.
     blue : InputFloat
         Blue
+        Default in Blender 5.3: ``0.0``.
 
     Inputs
     ------
@@ -91,34 +95,43 @@ class CombineColor(BaseNode):
 
     def __init__(
         self,
-        red: InputFloat = 0.0,
-        green: InputFloat = 0.0,
-        blue: InputFloat = 0.0,
+        red: InputFloat = UNSET,
+        green: InputFloat = UNSET,
+        blue: InputFloat = UNSET,
         *,
-        mode: Literal["RGB", "HSV", "HSL"] = "RGB",
+        mode: Literal["RGB", "HSV", "HSL"] | Unset = UNSET,
     ):
         super().__init__()
         key_args = {"Red": red, "Green": green, "Blue": blue}
-        self.mode = mode
+        self._init_setting("mode", "mode", mode)
         self._establish_links(**key_args)
 
     @classmethod
     def rgb(
-        cls, red: InputFloat = 0.0, green: InputFloat = 0.0, blue: InputFloat = 0.0
+        cls,
+        red: InputFloat = UNSET,
+        green: InputFloat = UNSET,
+        blue: InputFloat = UNSET,
     ) -> CombineColor:
         """Create Combine Color with operation 'RGB'. Use RGB (Red, Green, Blue) color processing"""
         return cls(mode="RGB", red=red, green=green, blue=blue)
 
     @classmethod
     def hsv(
-        cls, red: InputFloat = 0.0, green: InputFloat = 0.0, blue: InputFloat = 0.0
+        cls,
+        red: InputFloat = UNSET,
+        green: InputFloat = UNSET,
+        blue: InputFloat = UNSET,
     ) -> CombineColor:
         """Create Combine Color with operation 'HSV'. Use HSV (Hue, Saturation, Value) color processing"""
         return cls(mode="HSV", red=red, green=green, blue=blue)
 
     @classmethod
     def hsl(
-        cls, red: InputFloat = 0.0, green: InputFloat = 0.0, blue: InputFloat = 0.0
+        cls,
+        red: InputFloat = UNSET,
+        green: InputFloat = UNSET,
+        blue: InputFloat = UNSET,
     ) -> CombineColor:
         """Create Combine Color with operation 'HSL'. Use HSL (Hue, Saturation, Lightness) color processing"""
         return cls(mode="HSL", red=red, green=green, blue=blue)
@@ -185,44 +198,41 @@ class ImplicitConversion[T](BaseNode):
             "SHADER",
             "BUNDLE",
             "CLOSURE",
-        ] = "RGBA",
+        ]
+        | Unset = UNSET,
     ):
         super().__init__()
         key_args = {"Value": value}
-        self.data_type = data_type
+        self._init_setting("data_type", "data_type", data_type)
         self._establish_links(**key_args)
 
     @classmethod
-    def float(cls, value: InputFloat = 0.0) -> ImplicitConversion[FloatSocket]:
+    def float(cls, value: InputFloat = UNSET) -> ImplicitConversion[FloatSocket]:
         """Create Implicit Conversion with operation 'Float'."""
         return ImplicitConversion(data_type="FLOAT", value=value)
 
     @classmethod
-    def integer(cls, value: InputInteger = 0) -> ImplicitConversion[IntegerSocket]:
+    def integer(cls, value: InputInteger = UNSET) -> ImplicitConversion[IntegerSocket]:
         """Create Implicit Conversion with operation 'Integer'."""
         return ImplicitConversion(data_type="INT", value=value)
 
     @classmethod
-    def boolean(cls, value: InputBoolean = False) -> ImplicitConversion[BooleanSocket]:
+    def boolean(cls, value: InputBoolean = UNSET) -> ImplicitConversion[BooleanSocket]:
         """Create Implicit Conversion with operation 'Boolean'."""
         return ImplicitConversion(data_type="BOOLEAN", value=value)
 
     @classmethod
-    def vector(
-        cls, value: InputVector = (0.0, 0.0, 0.0)
-    ) -> ImplicitConversion[VectorSocket]:
+    def vector(cls, value: InputVector = UNSET) -> ImplicitConversion[VectorSocket]:
         """Create Implicit Conversion with operation 'Vector'."""
         return ImplicitConversion(data_type="VECTOR", value=value)
 
     @classmethod
-    def color(
-        cls, value: InputColor = (0.0, 0.0, 0.0, 1.0)
-    ) -> ImplicitConversion[ColorSocket]:
+    def color(cls, value: InputColor = UNSET) -> ImplicitConversion[ColorSocket]:
         """Create Implicit Conversion with operation 'Color'."""
         return ImplicitConversion(data_type="RGBA", value=value)
 
     @classmethod
-    def string(cls, value: InputString = "") -> ImplicitConversion[StringSocket]:
+    def string(cls, value: InputString = UNSET) -> ImplicitConversion[StringSocket]:
         """Create Implicit Conversion with operation 'String'."""
         return ImplicitConversion(data_type="STRING", value=value)
 
@@ -290,6 +300,7 @@ class IndexSwitch[T](BaseNode):
     ----------
     index : InputInteger
         Index
+        Default in Blender 5.3: ``0``.
     input_0 : InputColor
         0
     input_1 : InputColor
@@ -344,7 +355,7 @@ class IndexSwitch[T](BaseNode):
 
     def __init__(
         self,
-        index: InputInteger = 0,
+        index: InputInteger = UNSET,
         input_0: InputAny = UNSET,
         input_1: InputAny = UNSET,
         input_socket: InputLinkable = UNSET,
@@ -360,7 +371,8 @@ class IndexSwitch[T](BaseNode):
             "SHADER",
             "BUNDLE",
             "CLOSURE",
-        ] = "RGBA",
+        ]
+        | Unset = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -369,15 +381,15 @@ class IndexSwitch[T](BaseNode):
             "Item_1": input_1,
             "__extend__": input_socket,
         }
-        self.data_type = data_type
+        self._init_setting("data_type", "data_type", data_type)
         self._establish_links(**key_args)
 
     @classmethod
     def float(
         cls,
-        index: InputInteger = 0,
-        input_0: InputFloat = 0.0,
-        input_1: InputFloat = 0.0,
+        index: InputInteger = UNSET,
+        input_0: InputFloat = UNSET,
+        input_1: InputFloat = UNSET,
         input_socket: InputLinkable = UNSET,
     ) -> IndexSwitch[FloatSocket]:
         """Create Index Switch with operation 'Float'."""
@@ -392,9 +404,9 @@ class IndexSwitch[T](BaseNode):
     @classmethod
     def integer(
         cls,
-        index: InputInteger = 0,
-        input_0: InputInteger = 0,
-        input_1: InputInteger = 0,
+        index: InputInteger = UNSET,
+        input_0: InputInteger = UNSET,
+        input_1: InputInteger = UNSET,
         input_socket: InputLinkable = UNSET,
     ) -> IndexSwitch[IntegerSocket]:
         """Create Index Switch with operation 'Integer'."""
@@ -409,9 +421,9 @@ class IndexSwitch[T](BaseNode):
     @classmethod
     def boolean(
         cls,
-        index: InputInteger = 0,
-        input_0: InputBoolean = False,
-        input_1: InputBoolean = False,
+        index: InputInteger = UNSET,
+        input_0: InputBoolean = UNSET,
+        input_1: InputBoolean = UNSET,
         input_socket: InputLinkable = UNSET,
     ) -> IndexSwitch[BooleanSocket]:
         """Create Index Switch with operation 'Boolean'."""
@@ -426,9 +438,9 @@ class IndexSwitch[T](BaseNode):
     @classmethod
     def vector(
         cls,
-        index: InputInteger = 0,
-        input_0: InputVector = (0.0, 0.0, 0.0),
-        input_1: InputVector = (0.0, 0.0, 0.0),
+        index: InputInteger = UNSET,
+        input_0: InputVector = UNSET,
+        input_1: InputVector = UNSET,
         input_socket: InputLinkable = UNSET,
     ) -> IndexSwitch[VectorSocket]:
         """Create Index Switch with operation 'Vector'."""
@@ -443,9 +455,9 @@ class IndexSwitch[T](BaseNode):
     @classmethod
     def color(
         cls,
-        index: InputInteger = 0,
-        input_0: InputColor = (0.8, 0.8, 0.8, 1.0),
-        input_1: InputColor = (0.8, 0.8, 0.8, 1.0),
+        index: InputInteger = UNSET,
+        input_0: InputColor = UNSET,
+        input_1: InputColor = UNSET,
         input_socket: InputLinkable = UNSET,
     ) -> IndexSwitch[ColorSocket]:
         """Create Index Switch with operation 'Color'."""
@@ -460,9 +472,9 @@ class IndexSwitch[T](BaseNode):
     @classmethod
     def string(
         cls,
-        index: InputInteger = 0,
-        input_0: InputString = "",
-        input_1: InputString = "",
+        index: InputInteger = UNSET,
+        input_0: InputString = UNSET,
+        input_1: InputString = UNSET,
         input_socket: InputLinkable = UNSET,
     ) -> IndexSwitch[StringSocket]:
         """Create Index Switch with operation 'String'."""
@@ -477,7 +489,7 @@ class IndexSwitch[T](BaseNode):
     @classmethod
     def menu(
         cls,
-        index: InputInteger = 0,
+        index: InputInteger = UNSET,
         input_0: InputMenu = UNSET,
         input_1: InputMenu = UNSET,
         input_socket: InputLinkable = UNSET,
@@ -494,7 +506,7 @@ class IndexSwitch[T](BaseNode):
     @classmethod
     def shader(
         cls,
-        index: InputInteger = 0,
+        index: InputInteger = UNSET,
         input_0: InputShader = UNSET,
         input_1: InputShader = UNSET,
         input_socket: InputLinkable = UNSET,
@@ -511,7 +523,7 @@ class IndexSwitch[T](BaseNode):
     @classmethod
     def bundle(
         cls,
-        index: InputInteger = 0,
+        index: InputInteger = UNSET,
         input_0: InputBundle = UNSET,
         input_1: InputBundle = UNSET,
         input_socket: InputLinkable = UNSET,
@@ -528,7 +540,7 @@ class IndexSwitch[T](BaseNode):
     @classmethod
     def closure(
         cls,
-        index: InputInteger = 0,
+        index: InputInteger = UNSET,
         input_0: InputClosure = UNSET,
         input_1: InputClosure = UNSET,
         input_socket: InputLinkable = UNSET,
@@ -586,24 +598,34 @@ class Mix(BaseNode):
     ----------
     factor_float : InputFloat
         Factor
+        Default in Blender 5.3: ``1.0``.
     factor_vector : InputVector
         Factor
+        Default in Blender 5.3: ``(0.5, 0.5, 0.5)``.
     a_float : InputFloat
         A
+        Default in Blender 5.3: ``0.0``.
     b_float : InputFloat
         B
+        Default in Blender 5.3: ``0.0``.
     a_vector : InputVector
         A
+        Default in Blender 5.3: ``(0.0, 0.0, 0.0)``.
     b_vector : InputVector
         B
+        Default in Blender 5.3: ``(0.0, 0.0, 0.0)``.
     a_color : InputColor
         A
+        Default in Blender 5.3: ``(0.5, 0.5, 0.5, 1.0)``.
     b_color : InputColor
         B
+        Default in Blender 5.3: ``(0.5, 0.5, 0.5, 1.0)``.
     a_rotation : InputRotation
         A
+        Default in Blender 5.3: ``(0.0, 0.0, 0.0)``.
     b_rotation : InputRotation
         B
+        Default in Blender 5.3: ``(0.0, 0.0, 0.0)``.
 
     Inputs
     ------
@@ -684,19 +706,19 @@ class Mix(BaseNode):
 
     def __init__(
         self,
-        factor_float: InputFloat = 1.0,
-        factor_vector: InputVector = (0.5, 0.5, 0.5),
-        a_float: InputFloat = 0.0,
-        b_float: InputFloat = 0.0,
-        a_vector: InputVector = (0.0, 0.0, 0.0),
-        b_vector: InputVector = (0.0, 0.0, 0.0),
-        a_color: InputColor = (0.5, 0.5, 0.5, 1.0),
-        b_color: InputColor = (0.5, 0.5, 0.5, 1.0),
-        a_rotation: InputRotation = (0.0, 0.0, 0.0),
-        b_rotation: InputRotation = (0.0, 0.0, 0.0),
+        factor_float: InputFloat = UNSET,
+        factor_vector: InputVector = UNSET,
+        a_float: InputFloat = UNSET,
+        b_float: InputFloat = UNSET,
+        a_vector: InputVector = UNSET,
+        b_vector: InputVector = UNSET,
+        a_color: InputColor = UNSET,
+        b_color: InputColor = UNSET,
+        a_rotation: InputRotation = UNSET,
+        b_rotation: InputRotation = UNSET,
         *,
-        data_type: Literal["FLOAT", "VECTOR", "RGBA"] = "FLOAT",
-        factor_mode: Literal["UNIFORM", "NON_UNIFORM"] = "UNIFORM",
+        data_type: Literal["FLOAT", "VECTOR", "RGBA"] | Unset = UNSET,
+        factor_mode: Literal["UNIFORM", "NON_UNIFORM"] | Unset = UNSET,
         blend_type: Literal[
             "MIX",
             "DARKEN",
@@ -717,9 +739,10 @@ class Mix(BaseNode):
             "SATURATION",
             "COLOR",
             "VALUE",
-        ] = "MIX",
-        clamp_factor: bool = True,
-        clamp_result: bool = False,
+        ]
+        | Unset = UNSET,
+        clamp_factor: bool | Unset = UNSET,
+        clamp_result: bool | Unset = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -734,21 +757,21 @@ class Mix(BaseNode):
             "A_Rotation": a_rotation,
             "B_Rotation": b_rotation,
         }
-        self.data_type = data_type
-        self.factor_mode = factor_mode
-        self.blend_type = blend_type
-        self.clamp_factor = clamp_factor
-        self.clamp_result = clamp_result
+        self._init_setting("data_type", "data_type", data_type)
+        self._init_setting("factor_mode", "factor_mode", factor_mode)
+        self._init_setting("blend_type", "blend_type", blend_type)
+        self._init_setting("clamp_factor", "clamp_factor", clamp_factor)
+        self._init_setting("clamp_result", "clamp_result", clamp_result)
         self._establish_links(**key_args)
 
     @classmethod
     def float(
         cls,
-        factor: InputFloat = 1.0,
-        a: InputFloat = 0.0,
-        b: InputFloat = 0.0,
+        factor: InputFloat = UNSET,
+        a: InputFloat = UNSET,
+        b: InputFloat = UNSET,
         *,
-        factor_mode: Literal["UNIFORM", "NON_UNIFORM"] = "UNIFORM",
+        factor_mode: Literal["UNIFORM", "NON_UNIFORM"] | Unset = UNSET,
         blend_type: Literal[
             "MIX",
             "DARKEN",
@@ -769,9 +792,10 @@ class Mix(BaseNode):
             "SATURATION",
             "COLOR",
             "VALUE",
-        ] = "MIX",
-        clamp_factor: bool = True,
-        clamp_result: bool = False,
+        ]
+        | Unset = UNSET,
+        clamp_factor: bool | Unset = UNSET,
+        clamp_result: bool | Unset = UNSET,
     ) -> Mix:
         """Create Mix with operation 'Float'."""
         return cls(
@@ -788,11 +812,11 @@ class Mix(BaseNode):
     @classmethod
     def vector(
         cls,
-        factor: InputFloat = 1.0,
-        a: InputVector = (0.0, 0.0, 0.0),
-        b: InputVector = (0.0, 0.0, 0.0),
+        factor: InputFloat = UNSET,
+        a: InputVector = UNSET,
+        b: InputVector = UNSET,
         *,
-        factor_mode: Literal["UNIFORM", "NON_UNIFORM"] = "UNIFORM",
+        factor_mode: Literal["UNIFORM", "NON_UNIFORM"] | Unset = UNSET,
         blend_type: Literal[
             "MIX",
             "DARKEN",
@@ -813,9 +837,10 @@ class Mix(BaseNode):
             "SATURATION",
             "COLOR",
             "VALUE",
-        ] = "MIX",
-        clamp_factor: bool = True,
-        clamp_result: bool = False,
+        ]
+        | Unset = UNSET,
+        clamp_factor: bool | Unset = UNSET,
+        clamp_result: bool | Unset = UNSET,
     ) -> Mix:
         """Create Mix with operation 'Vector'."""
         return cls(
@@ -832,11 +857,11 @@ class Mix(BaseNode):
     @classmethod
     def color(
         cls,
-        factor: InputFloat = 1.0,
-        a: InputColor = (0.5, 0.5, 0.5, 1.0),
-        b: InputColor = (0.5, 0.5, 0.5, 1.0),
+        factor: InputFloat = UNSET,
+        a: InputColor = UNSET,
+        b: InputColor = UNSET,
         *,
-        factor_mode: Literal["UNIFORM", "NON_UNIFORM"] = "UNIFORM",
+        factor_mode: Literal["UNIFORM", "NON_UNIFORM"] | Unset = UNSET,
         blend_type: Literal[
             "MIX",
             "DARKEN",
@@ -857,9 +882,10 @@ class Mix(BaseNode):
             "SATURATION",
             "COLOR",
             "VALUE",
-        ] = "MIX",
-        clamp_factor: bool = True,
-        clamp_result: bool = False,
+        ]
+        | Unset = UNSET,
+        clamp_factor: bool | Unset = UNSET,
+        clamp_result: bool | Unset = UNSET,
     ) -> Mix:
         """Create Mix with operation 'Color'."""
         return cls(
@@ -967,6 +993,7 @@ class RGBToBW(BaseNode):
     ----------
     color : InputColor
         Color
+        Default in Blender 5.3: ``(0.5, 0.5, 0.5, 1.0)``.
 
     Inputs
     ------
@@ -997,7 +1024,7 @@ class RGBToBW(BaseNode):
         @property
         def o(self) -> _Outputs: ...
 
-    def __init__(self, color: InputColor = (0.5, 0.5, 0.5, 1.0)):
+    def __init__(self, color: InputColor = UNSET):
         super().__init__()
         key_args = {"Color": color}
 
@@ -1012,6 +1039,7 @@ class SeparateColor(BaseNode):
     ----------
     color : InputColor
         Color
+        Default in Blender 5.3: ``(0.8, 0.8, 0.8, 1.0)``.
 
     Inputs
     ------
@@ -1052,27 +1080,27 @@ class SeparateColor(BaseNode):
 
     def __init__(
         self,
-        color: InputColor = (0.8, 0.8, 0.8, 1.0),
+        color: InputColor = UNSET,
         *,
-        mode: Literal["RGB", "HSV", "HSL"] = "RGB",
+        mode: Literal["RGB", "HSV", "HSL"] | Unset = UNSET,
     ):
         super().__init__()
         key_args = {"Color": color}
-        self.mode = mode
+        self._init_setting("mode", "mode", mode)
         self._establish_links(**key_args)
 
     @classmethod
-    def rgb(cls, color: InputColor = (0.8, 0.8, 0.8, 1.0)) -> SeparateColor:
+    def rgb(cls, color: InputColor = UNSET) -> SeparateColor:
         """Create Separate Color with operation 'RGB'. Use RGB (Red, Green, Blue) color processing"""
         return cls(mode="RGB", color=color)
 
     @classmethod
-    def hsv(cls, color: InputColor = (0.8, 0.8, 0.8, 1.0)) -> SeparateColor:
+    def hsv(cls, color: InputColor = UNSET) -> SeparateColor:
         """Create Separate Color with operation 'HSV'. Use HSV (Hue, Saturation, Value) color processing"""
         return cls(mode="HSV", color=color)
 
     @classmethod
-    def hsl(cls, color: InputColor = (0.8, 0.8, 0.8, 1.0)) -> SeparateColor:
+    def hsl(cls, color: InputColor = UNSET) -> SeparateColor:
         """Create Separate Color with operation 'HSL'. Use HSL (Hue, Saturation, Lightness) color processing"""
         return cls(mode="HSL", color=color)
 
@@ -1190,9 +1218,9 @@ class Switch[T](_SwitchMixin, BaseNode):
     @classmethod
     def float(
         cls,
-        switch: InputBoolean = False,
-        false: InputFloat = 0.0,
-        true: InputFloat = 0.0,
+        switch: InputBoolean = UNSET,
+        false: InputFloat = UNSET,
+        true: InputFloat = UNSET,
     ) -> Switch[FloatSocket]:
         """Create Switch with operation 'Float'."""
         return Switch(input_type="FLOAT", switch=switch, false=false, true=true)
@@ -1200,9 +1228,9 @@ class Switch[T](_SwitchMixin, BaseNode):
     @classmethod
     def integer(
         cls,
-        switch: InputBoolean = False,
-        false: InputInteger = 0,
-        true: InputInteger = 0,
+        switch: InputBoolean = UNSET,
+        false: InputInteger = UNSET,
+        true: InputInteger = UNSET,
     ) -> Switch[IntegerSocket]:
         """Create Switch with operation 'Integer'."""
         return Switch(input_type="INT", switch=switch, false=false, true=true)
@@ -1210,9 +1238,9 @@ class Switch[T](_SwitchMixin, BaseNode):
     @classmethod
     def boolean(
         cls,
-        switch: InputBoolean = False,
-        false: InputBoolean = False,
-        true: InputBoolean = False,
+        switch: InputBoolean = UNSET,
+        false: InputBoolean = UNSET,
+        true: InputBoolean = UNSET,
     ) -> Switch[BooleanSocket]:
         """Create Switch with operation 'Boolean'."""
         return Switch(input_type="BOOLEAN", switch=switch, false=false, true=true)
@@ -1220,9 +1248,9 @@ class Switch[T](_SwitchMixin, BaseNode):
     @classmethod
     def vector(
         cls,
-        switch: InputBoolean = False,
-        false: InputVector = (0.0, 0.0, 0.0),
-        true: InputVector = (0.0, 0.0, 0.0),
+        switch: InputBoolean = UNSET,
+        false: InputVector = UNSET,
+        true: InputVector = UNSET,
     ) -> Switch[VectorSocket]:
         """Create Switch with operation 'Vector'."""
         return Switch(input_type="VECTOR", switch=switch, false=false, true=true)
@@ -1230,9 +1258,9 @@ class Switch[T](_SwitchMixin, BaseNode):
     @classmethod
     def color(
         cls,
-        switch: InputBoolean = False,
-        false: InputColor = (0.8, 0.8, 0.8, 1.0),
-        true: InputColor = (0.8, 0.8, 0.8, 1.0),
+        switch: InputBoolean = UNSET,
+        false: InputColor = UNSET,
+        true: InputColor = UNSET,
     ) -> Switch[ColorSocket]:
         """Create Switch with operation 'Color'."""
         return Switch(input_type="RGBA", switch=switch, false=false, true=true)
@@ -1240,9 +1268,9 @@ class Switch[T](_SwitchMixin, BaseNode):
     @classmethod
     def string(
         cls,
-        switch: InputBoolean = False,
-        false: InputString = "",
-        true: InputString = "",
+        switch: InputBoolean = UNSET,
+        false: InputString = UNSET,
+        true: InputString = UNSET,
     ) -> Switch[StringSocket]:
         """Create Switch with operation 'String'."""
         return Switch(input_type="STRING", switch=switch, false=false, true=true)
@@ -1250,7 +1278,7 @@ class Switch[T](_SwitchMixin, BaseNode):
     @classmethod
     def menu(
         cls,
-        switch: InputBoolean = False,
+        switch: InputBoolean = UNSET,
         false: InputMenu = UNSET,
         true: InputMenu = UNSET,
     ) -> Switch[MenuSocket]:
@@ -1260,7 +1288,7 @@ class Switch[T](_SwitchMixin, BaseNode):
     @classmethod
     def shader(
         cls,
-        switch: InputBoolean = False,
+        switch: InputBoolean = UNSET,
         false: InputShader = UNSET,
         true: InputShader = UNSET,
     ) -> Switch[ShaderSocket]:
@@ -1270,7 +1298,7 @@ class Switch[T](_SwitchMixin, BaseNode):
     @classmethod
     def bundle(
         cls,
-        switch: InputBoolean = False,
+        switch: InputBoolean = UNSET,
         false: InputBundle = UNSET,
         true: InputBundle = UNSET,
     ) -> Switch[BundleSocket]:
@@ -1280,7 +1308,7 @@ class Switch[T](_SwitchMixin, BaseNode):
     @classmethod
     def closure(
         cls,
-        switch: InputBoolean = False,
+        switch: InputBoolean = UNSET,
         false: InputClosure = UNSET,
         true: InputClosure = UNSET,
     ) -> Switch[ClosureSocket]:
@@ -1331,6 +1359,7 @@ class Wavelength(BaseNode):
     ----------
     wavelength : InputFloat
         Wavelength
+        Default in Blender 5.3: ``500.0``.
 
     Inputs
     ------
@@ -1361,7 +1390,7 @@ class Wavelength(BaseNode):
         @property
         def o(self) -> _Outputs: ...
 
-    def __init__(self, wavelength: InputFloat = 500.0):
+    def __init__(self, wavelength: InputFloat = UNSET):
         super().__init__()
         key_args = {"Wavelength": wavelength}
 

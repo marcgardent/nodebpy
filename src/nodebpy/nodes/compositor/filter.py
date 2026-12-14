@@ -23,6 +23,7 @@ from ...types import (
     InputInteger,
     InputMenu,
     InputVector,
+    Unset,
 )
 
 
@@ -36,10 +37,13 @@ class AntiAliasing(BaseNode):
         Image
     threshold : InputFloat
         Threshold
+        Default in Blender 5.3: ``0.2``.
     contrast_limit : InputFloat
         Contrast Limit
+        Default in Blender 5.3: ``2.0``.
     corner_rounding : InputFloat
         Corner Rounding
+        Default in Blender 5.3: ``0.25``.
 
     Inputs
     ------
@@ -85,9 +89,9 @@ class AntiAliasing(BaseNode):
     def __init__(
         self,
         image: InputColor = UNSET,
-        threshold: InputFloat = 0.2,
-        contrast_limit: InputFloat = 2.0,
-        corner_rounding: InputFloat = 0.25,
+        threshold: InputFloat = UNSET,
+        contrast_limit: InputFloat = UNSET,
+        corner_rounding: InputFloat = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -110,10 +114,13 @@ class BilateralBlur(BaseNode):
         Image
     determinator : InputColor
         Determinator
+        Default in Blender 5.3: ``(1.0, 1.0, 1.0, 1.0)``.
     size : InputInteger
         Size
+        Default in Blender 5.3: ``0``.
     threshold : InputFloat
         Threshold
+        Default in Blender 5.3: ``0.1``.
 
     Inputs
     ------
@@ -159,9 +166,9 @@ class BilateralBlur(BaseNode):
     def __init__(
         self,
         image: InputColor = UNSET,
-        determinator: InputColor = (1.0, 1.0, 1.0, 1.0),
-        size: InputInteger = 0,
-        threshold: InputFloat = 0.1,
+        determinator: InputColor = UNSET,
+        size: InputInteger = UNSET,
+        threshold: InputFloat = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -184,12 +191,16 @@ class Blur(BaseNode):
         Image
     size : InputVector
         Size
+        Default in Blender 5.3: ``(0.0, 0.0)``.
     type : InputMenu | Literal['Flat', 'Tent', 'Quadratic', 'Cubic', 'Gaussian', 'Fast Gaussian', 'Catrom', 'Mitch']
         Type
+        Default in Blender 5.3: ``"Gaussian"``.
     extend_bounds : InputBoolean
         Extend Bounds
+        Default in Blender 5.3: ``False``.
     separable : InputBoolean
         Separable
+        Default in Blender 5.3: ``True``.
 
     Inputs
     ------
@@ -239,7 +250,7 @@ class Blur(BaseNode):
     def __init__(
         self,
         image: InputColor = UNSET,
-        size: InputVector = (0.0, 0.0),
+        size: InputVector = UNSET,
         type: InputMenu
         | Literal[
             "Flat",
@@ -250,9 +261,9 @@ class Blur(BaseNode):
             "Fast Gaussian",
             "Catrom",
             "Mitch",
-        ] = "Gaussian",
-        extend_bounds: InputBoolean = False,
-        separable: InputBoolean = True,
+        ] = UNSET,
+        extend_bounds: InputBoolean = UNSET,
+        separable: InputBoolean = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -269,9 +280,9 @@ class Blur(BaseNode):
     def flat(
         cls,
         image: InputColor = UNSET,
-        size: InputVector = (0.0, 0.0),
-        extend_bounds: InputBoolean = False,
-        separable: InputBoolean = True,
+        size: InputVector = UNSET,
+        extend_bounds: InputBoolean = UNSET,
+        separable: InputBoolean = UNSET,
     ) -> Blur:
         """Create Blur node with type 'Flat'."""
         return cls(
@@ -286,9 +297,9 @@ class Blur(BaseNode):
     def tent(
         cls,
         image: InputColor = UNSET,
-        size: InputVector = (0.0, 0.0),
-        extend_bounds: InputBoolean = False,
-        separable: InputBoolean = True,
+        size: InputVector = UNSET,
+        extend_bounds: InputBoolean = UNSET,
+        separable: InputBoolean = UNSET,
     ) -> Blur:
         """Create Blur node with type 'Tent'."""
         return cls(
@@ -303,9 +314,9 @@ class Blur(BaseNode):
     def quadratic(
         cls,
         image: InputColor = UNSET,
-        size: InputVector = (0.0, 0.0),
-        extend_bounds: InputBoolean = False,
-        separable: InputBoolean = True,
+        size: InputVector = UNSET,
+        extend_bounds: InputBoolean = UNSET,
+        separable: InputBoolean = UNSET,
     ) -> Blur:
         """Create Blur node with type 'Quadratic'."""
         return cls(
@@ -320,9 +331,9 @@ class Blur(BaseNode):
     def cubic(
         cls,
         image: InputColor = UNSET,
-        size: InputVector = (0.0, 0.0),
-        extend_bounds: InputBoolean = False,
-        separable: InputBoolean = True,
+        size: InputVector = UNSET,
+        extend_bounds: InputBoolean = UNSET,
+        separable: InputBoolean = UNSET,
     ) -> Blur:
         """Create Blur node with type 'Cubic'."""
         return cls(
@@ -337,9 +348,9 @@ class Blur(BaseNode):
     def gaussian(
         cls,
         image: InputColor = UNSET,
-        size: InputVector = (0.0, 0.0),
-        extend_bounds: InputBoolean = False,
-        separable: InputBoolean = True,
+        size: InputVector = UNSET,
+        extend_bounds: InputBoolean = UNSET,
+        separable: InputBoolean = UNSET,
     ) -> Blur:
         """Create Blur node with type 'Gaussian'."""
         return cls(
@@ -354,9 +365,9 @@ class Blur(BaseNode):
     def fast_gaussian(
         cls,
         image: InputColor = UNSET,
-        size: InputVector = (0.0, 0.0),
-        extend_bounds: InputBoolean = False,
-        separable: InputBoolean = True,
+        size: InputVector = UNSET,
+        extend_bounds: InputBoolean = UNSET,
+        separable: InputBoolean = UNSET,
     ) -> Blur:
         """Create Blur node with type 'Fast Gaussian'."""
         return cls(
@@ -371,9 +382,9 @@ class Blur(BaseNode):
     def catrom(
         cls,
         image: InputColor = UNSET,
-        size: InputVector = (0.0, 0.0),
-        extend_bounds: InputBoolean = False,
-        separable: InputBoolean = True,
+        size: InputVector = UNSET,
+        extend_bounds: InputBoolean = UNSET,
+        separable: InputBoolean = UNSET,
     ) -> Blur:
         """Create Blur node with type 'Catrom'."""
         return cls(
@@ -388,9 +399,9 @@ class Blur(BaseNode):
     def mitch(
         cls,
         image: InputColor = UNSET,
-        size: InputVector = (0.0, 0.0),
-        extend_bounds: InputBoolean = False,
-        separable: InputBoolean = True,
+        size: InputVector = UNSET,
+        extend_bounds: InputBoolean = UNSET,
+        separable: InputBoolean = UNSET,
     ) -> Blur:
         """Create Blur node with type 'Mitch'."""
         return cls(
@@ -412,12 +423,16 @@ class BokehBlur(BaseNode):
         Image
     bokeh : InputColor
         Bokeh
+        Default in Blender 5.3: ``(1.0, 1.0, 1.0, 1.0)``.
     size : InputFloat
         Size
+        Default in Blender 5.3: ``0.0``.
     mask : InputFloat
         Mask
+        Default in Blender 5.3: ``1.0``.
     extend_bounds : InputBoolean
         Extend Bounds
+        Default in Blender 5.3: ``False``.
 
     Inputs
     ------
@@ -467,10 +482,10 @@ class BokehBlur(BaseNode):
     def __init__(
         self,
         image: InputColor = UNSET,
-        bokeh: InputColor = (1.0, 1.0, 1.0, 1.0),
-        size: InputFloat = 0.0,
-        mask: InputFloat = 1.0,
-        extend_bounds: InputBoolean = False,
+        bokeh: InputColor = UNSET,
+        size: InputFloat = UNSET,
+        mask: InputFloat = UNSET,
+        extend_bounds: InputBoolean = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -494,12 +509,14 @@ class Convolve(BaseNode):
         Image
     kernel_data_type : InputMenu | Literal['Float', 'Color']
         Kernel Data Type
+        Default in Blender 5.3: ``"Float"``.
     float_kernel : InputFloat
         Kernel
     color_kernel : InputColor
         Kernel
     normalize_kernel : InputBoolean
         Normalize Kernel
+        Default in Blender 5.3: ``True``.
 
     Inputs
     ------
@@ -549,10 +566,10 @@ class Convolve(BaseNode):
     def __init__(
         self,
         image: InputColor = UNSET,
-        kernel_data_type: InputMenu | Literal["Float", "Color"] = "Float",
+        kernel_data_type: InputMenu | Literal["Float", "Color"] = UNSET,
         float_kernel: InputFloat = UNSET,
         color_kernel: InputColor = UNSET,
-        normalize_kernel: InputBoolean = True,
+        normalize_kernel: InputBoolean = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -574,8 +591,10 @@ class Defocus(BaseNode):
     ----------
     image : InputColor
         Image
+        Default in Blender 5.3: ``(1.0, 1.0, 1.0, 1.0)``.
     z : InputFloat
         Z
+        Default in Blender 5.3: ``1.0``.
 
     Inputs
     ------
@@ -612,27 +631,28 @@ class Defocus(BaseNode):
 
     def __init__(
         self,
-        image: InputColor = (1.0, 1.0, 1.0, 1.0),
-        z: InputFloat = 1.0,
+        image: InputColor = UNSET,
+        z: InputFloat = UNSET,
         *,
         scene: bpy.types.Scene | None = None,
         bokeh: Literal[
             "OCTAGON", "HEPTAGON", "HEXAGON", "PENTAGON", "SQUARE", "TRIANGLE", "CIRCLE"
-        ] = "CIRCLE",
-        angle: float = 0.0,
-        f_stop: float = 128.0,
-        blur_max: float = 16.0,
-        use_zbuffer: bool = False,
-        z_scale: float = 1.0,
+        ]
+        | Unset = UNSET,
+        angle: float | Unset = UNSET,
+        f_stop: float | Unset = UNSET,
+        blur_max: float | Unset = UNSET,
+        use_zbuffer: bool | Unset = UNSET,
+        z_scale: float | Unset = UNSET,
     ):
         super().__init__()
         key_args = {"Image": image, "Z": z}
-        self.bokeh = bokeh
-        self.angle = angle
-        self.f_stop = f_stop
-        self.blur_max = blur_max
-        self.use_zbuffer = use_zbuffer
-        self.z_scale = z_scale
+        self._init_setting("bokeh", "bokeh", bokeh)
+        self._init_setting("angle", "angle", angle)
+        self._init_setting("f_stop", "f_stop", f_stop)
+        self._init_setting("blur_max", "blur_max", blur_max)
+        self._init_setting("use_zbuffer", "use_zbuffer", use_zbuffer)
+        self._init_setting("z_scale", "z_scale", z_scale)
         self._establish_links(**key_args)
         if scene is not None:
             self.scene = scene
@@ -717,10 +737,13 @@ class Denoise(BaseNode):
         Normal
     hdr : InputBoolean
         HDR
+        Default in Blender 5.3: ``True``.
     prefilter : InputMenu | Literal['None', 'Fast', 'Accurate']
         Prefilter
+        Default in Blender 5.3: ``"Accurate"``.
     quality : InputMenu | Literal['Follow Scene', 'High', 'Balanced', 'Fast']
         Quality
+        Default in Blender 5.3: ``"Follow Scene"``.
 
     Inputs
     ------
@@ -776,10 +799,10 @@ class Denoise(BaseNode):
         image: InputColor = UNSET,
         albedo: InputColor = UNSET,
         normal: InputVector = UNSET,
-        hdr: InputBoolean = True,
-        prefilter: InputMenu | Literal["None", "Fast", "Accurate"] = "Accurate",
+        hdr: InputBoolean = UNSET,
+        prefilter: InputMenu | Literal["None", "Fast", "Accurate"] = UNSET,
         quality: InputMenu
-        | Literal["Follow Scene", "High", "Balanced", "Fast"] = "Follow Scene",
+        | Literal["Follow Scene", "High", "Balanced", "Fast"] = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -804,10 +827,13 @@ class Despeckle(BaseNode):
         Image
     factor : InputFloat
         Factor. Renamed from ``Fac``; ``i.fac`` still resolves to it.
+        Default in Blender 5.3: ``1.0``.
     color_threshold : InputFloat
         Color Threshold
+        Default in Blender 5.3: ``0.5``.
     neighbor_threshold : InputFloat
         Neighbor Threshold
+        Default in Blender 5.3: ``0.5``.
 
     Inputs
     ------
@@ -854,9 +880,9 @@ class Despeckle(BaseNode):
     def __init__(
         self,
         image: InputColor = UNSET,
-        factor: InputFloat = 1.0,
-        color_threshold: InputFloat = 0.5,
-        neighbor_threshold: InputFloat = 0.5,
+        factor: InputFloat = UNSET,
+        color_threshold: InputFloat = UNSET,
+        neighbor_threshold: InputFloat = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -877,14 +903,19 @@ class DilateErode(BaseNode):
     ----------
     mask : InputFloat
         Mask
+        Default in Blender 5.3: ``0.0``.
     size : InputInteger
         Size
+        Default in Blender 5.3: ``0``.
     type : InputMenu | Literal['Steps', 'Threshold', 'Distance', 'Feather']
         Type
+        Default in Blender 5.3: ``"Steps"``.
     falloff_size : InputFloat
         Falloff Size
+        Default in Blender 5.3: ``0.0``.
     falloff : InputMenu | Literal['Smooth', 'Sphere', 'Root', 'Inverse Square', 'Sharp', 'Linear']
         Falloff
+        Default in Blender 5.3: ``"Smooth"``.
 
     Inputs
     ------
@@ -933,15 +964,14 @@ class DilateErode(BaseNode):
 
     def __init__(
         self,
-        mask: InputFloat = 0.0,
-        size: InputInteger = 0,
-        type: InputMenu
-        | Literal["Steps", "Threshold", "Distance", "Feather"] = "Steps",
-        falloff_size: InputFloat = 0.0,
+        mask: InputFloat = UNSET,
+        size: InputInteger = UNSET,
+        type: InputMenu | Literal["Steps", "Threshold", "Distance", "Feather"] = UNSET,
+        falloff_size: InputFloat = UNSET,
         falloff: InputMenu
         | Literal[
             "Smooth", "Sphere", "Root", "Inverse Square", "Sharp", "Linear"
-        ] = "Smooth",
+        ] = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -955,34 +985,36 @@ class DilateErode(BaseNode):
         self._establish_links(**key_args)
 
     @classmethod
-    def steps(cls, mask: InputFloat = 0.0, size: InputInteger = 0) -> DilateErode:
+    def steps(cls, mask: InputFloat = UNSET, size: InputInteger = UNSET) -> DilateErode:
         """Create Dilate/Erode node with type 'Steps'."""
         return cls(mask=mask, size=size, type="Steps")
 
     @classmethod
     def threshold(
         cls,
-        mask: InputFloat = 0.0,
-        size: InputInteger = 0,
-        falloff_size: InputFloat = 0.0,
+        mask: InputFloat = UNSET,
+        size: InputInteger = UNSET,
+        falloff_size: InputFloat = UNSET,
     ) -> DilateErode:
         """Create Dilate/Erode node with type 'Threshold'."""
         return cls(mask=mask, size=size, falloff_size=falloff_size, type="Threshold")
 
     @classmethod
-    def distance(cls, mask: InputFloat = 0.0, size: InputInteger = 0) -> DilateErode:
+    def distance(
+        cls, mask: InputFloat = UNSET, size: InputInteger = UNSET
+    ) -> DilateErode:
         """Create Dilate/Erode node with type 'Distance'."""
         return cls(mask=mask, size=size, type="Distance")
 
     @classmethod
     def feather(
         cls,
-        mask: InputFloat = 0.0,
-        size: InputInteger = 0,
+        mask: InputFloat = UNSET,
+        size: InputInteger = UNSET,
         falloff: InputMenu
         | Literal[
             "Smooth", "Sphere", "Root", "Inverse Square", "Sharp", "Linear"
-        ] = "Smooth",
+        ] = UNSET,
     ) -> DilateErode:
         """Create Dilate/Erode node with type 'Feather'."""
         return cls(mask=mask, size=size, falloff=falloff, type="Feather")
@@ -998,16 +1030,22 @@ class DirectionalBlur(BaseNode):
         Image
     samples : InputInteger
         Samples
+        Default in Blender 5.3: ``1``.
     center : InputVector
         Center
+        Default in Blender 5.3: ``(0.5, 0.5)``.
     rotation : InputFloat
         Rotation
+        Default in Blender 5.3: ``0.0``.
     scale : InputFloat
         Scale
+        Default in Blender 5.3: ``1.0``.
     amount : InputFloat
         Amount. Renamed from ``Translation Amount``; ``i.translation_amount`` still resolves to it.
+        Default in Blender 5.3: ``0.0``.
     direction : InputFloat
         Direction. Renamed from ``Translation Direction``; ``i.translation_direction`` still resolves to it.
+        Default in Blender 5.3: ``0.0``.
 
     Inputs
     ------
@@ -1069,12 +1107,12 @@ class DirectionalBlur(BaseNode):
     def __init__(
         self,
         image: InputColor = UNSET,
-        samples: InputInteger = 1,
-        center: InputVector = (0.5, 0.5),
-        rotation: InputFloat = 0.0,
-        scale: InputFloat = 1.0,
-        amount: InputFloat = 0.0,
-        direction: InputFloat = 0.0,
+        samples: InputInteger = UNSET,
+        center: InputVector = UNSET,
+        rotation: InputFloat = UNSET,
+        scale: InputFloat = UNSET,
+        amount: InputFloat = UNSET,
+        direction: InputFloat = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -1100,8 +1138,10 @@ class Filter(BaseNode):
         Image
     factor : InputFloat
         Factor. Renamed from ``Fac``; ``i.fac`` still resolves to it.
+        Default in Blender 5.3: ``1.0``.
     type : InputMenu | Literal['Soften', 'Box Sharpen', 'Diamond Sharpen', 'Laplace', 'Sobel', 'Prewitt', 'Kirsch', 'Shadow']
         Type
+        Default in Blender 5.3: ``"Soften"``.
 
     Inputs
     ------
@@ -1144,7 +1184,7 @@ class Filter(BaseNode):
     def __init__(
         self,
         image: InputColor = UNSET,
-        factor: InputFloat = 1.0,
+        factor: InputFloat = UNSET,
         type: InputMenu
         | Literal[
             "Soften",
@@ -1155,7 +1195,7 @@ class Filter(BaseNode):
             "Prewitt",
             "Kirsch",
             "Shadow",
-        ] = "Soften",
+        ] = UNSET,
     ):
         super().__init__()
         key_args = {"Image": image, "Fac": factor, "Type": type}
@@ -1163,44 +1203,46 @@ class Filter(BaseNode):
         self._establish_links(**key_args)
 
     @classmethod
-    def soften(cls, image: InputColor = UNSET, factor: InputFloat = 1.0) -> Filter:
+    def soften(cls, image: InputColor = UNSET, factor: InputFloat = UNSET) -> Filter:
         """Create Filter node with type 'Soften'."""
         return cls(image=image, factor=factor, type="Soften")
 
     @classmethod
-    def box_sharpen(cls, image: InputColor = UNSET, factor: InputFloat = 1.0) -> Filter:
+    def box_sharpen(
+        cls, image: InputColor = UNSET, factor: InputFloat = UNSET
+    ) -> Filter:
         """Create Filter node with type 'Box Sharpen'."""
         return cls(image=image, factor=factor, type="Box Sharpen")
 
     @classmethod
     def diamond_sharpen(
-        cls, image: InputColor = UNSET, factor: InputFloat = 1.0
+        cls, image: InputColor = UNSET, factor: InputFloat = UNSET
     ) -> Filter:
         """Create Filter node with type 'Diamond Sharpen'."""
         return cls(image=image, factor=factor, type="Diamond Sharpen")
 
     @classmethod
-    def laplace(cls, image: InputColor = UNSET, factor: InputFloat = 1.0) -> Filter:
+    def laplace(cls, image: InputColor = UNSET, factor: InputFloat = UNSET) -> Filter:
         """Create Filter node with type 'Laplace'."""
         return cls(image=image, factor=factor, type="Laplace")
 
     @classmethod
-    def sobel(cls, image: InputColor = UNSET, factor: InputFloat = 1.0) -> Filter:
+    def sobel(cls, image: InputColor = UNSET, factor: InputFloat = UNSET) -> Filter:
         """Create Filter node with type 'Sobel'."""
         return cls(image=image, factor=factor, type="Sobel")
 
     @classmethod
-    def prewitt(cls, image: InputColor = UNSET, factor: InputFloat = 1.0) -> Filter:
+    def prewitt(cls, image: InputColor = UNSET, factor: InputFloat = UNSET) -> Filter:
         """Create Filter node with type 'Prewitt'."""
         return cls(image=image, factor=factor, type="Prewitt")
 
     @classmethod
-    def kirsch(cls, image: InputColor = UNSET, factor: InputFloat = 1.0) -> Filter:
+    def kirsch(cls, image: InputColor = UNSET, factor: InputFloat = UNSET) -> Filter:
         """Create Filter node with type 'Kirsch'."""
         return cls(image=image, factor=factor, type="Kirsch")
 
     @classmethod
-    def shadow(cls, image: InputColor = UNSET, factor: InputFloat = 1.0) -> Filter:
+    def shadow(cls, image: InputColor = UNSET, factor: InputFloat = UNSET) -> Filter:
         """Create Filter node with type 'Shadow'."""
         return cls(image=image, factor=factor, type="Shadow")
 
@@ -1215,42 +1257,61 @@ class Glare(BaseNode):
         Image
     type : InputMenu | Literal['Bloom', 'Ghosts', 'Streaks', 'Fog Glow', 'Simple Star', 'Sun Beams', 'Kernel']
         Type
+        Default in Blender 5.3: ``"Streaks"``.
     quality : InputMenu | Literal['High', 'Medium', 'Low']
         Quality
+        Default in Blender 5.3: ``"Medium"``.
     threshold : InputFloat
         Threshold. Renamed from ``Highlights Threshold``; ``i.highlights_threshold`` still resolves to it.
+        Default in Blender 5.3: ``1.0``.
     smoothness : InputFloat
         Smoothness. Renamed from ``Highlights Smoothness``; ``i.highlights_smoothness`` still resolves to it.
+        Default in Blender 5.3: ``0.1``.
     clamp : InputBoolean
         Clamp
+        Default in Blender 5.3: ``False``.
     maximum : InputFloat
         Maximum
+        Default in Blender 5.3: ``10.0``.
     strength : InputFloat
         Strength
+        Default in Blender 5.3: ``1.0``.
     saturation : InputFloat
         Saturation
+        Default in Blender 5.3: ``1.0``.
     tint : InputColor
         Tint
+        Default in Blender 5.3: ``(1.0, 1.0, 1.0, 1.0)``.
     size : InputFloat
         Size
+        Default in Blender 5.3: ``0.5``.
     streaks : InputInteger
         Streaks
+        Default in Blender 5.3: ``4``.
     streaks_angle : InputFloat
         Streaks Angle
+        Default in Blender 5.3: ``0.0``.
     iterations : InputInteger
         Iterations
+        Default in Blender 5.3: ``3``.
     fade : InputFloat
         Fade
+        Default in Blender 5.3: ``0.9``.
     color_modulation : InputFloat
         Color Modulation
+        Default in Blender 5.3: ``0.25``.
     diagonal : InputBoolean
         Diagonal
+        Default in Blender 5.3: ``True``.
     sun_position : InputVector
         Sun Position
+        Default in Blender 5.3: ``(0.5, 0.5)``.
     jitter : InputFloat
         Jitter
+        Default in Blender 5.3: ``0.0``.
     kernel_data_type : InputMenu | Literal['Float', 'Color']
         Kernel Data Type
+        Default in Blender 5.3: ``"Float"``.
     float_kernel : InputFloat
         Kernel
     color_kernel : InputColor
@@ -1396,25 +1457,25 @@ class Glare(BaseNode):
             "Simple Star",
             "Sun Beams",
             "Kernel",
-        ] = "Streaks",
-        quality: InputMenu | Literal["High", "Medium", "Low"] = "Medium",
-        threshold: InputFloat = 1.0,
-        smoothness: InputFloat = 0.1,
-        clamp: InputBoolean = False,
-        maximum: InputFloat = 10.0,
-        strength: InputFloat = 1.0,
-        saturation: InputFloat = 1.0,
-        tint: InputColor = (1.0, 1.0, 1.0, 1.0),
-        size: InputFloat = 0.5,
-        streaks: InputInteger = 4,
-        streaks_angle: InputFloat = 0.0,
-        iterations: InputInteger = 3,
-        fade: InputFloat = 0.9,
-        color_modulation: InputFloat = 0.25,
-        diagonal: InputBoolean = True,
-        sun_position: InputVector = (0.5, 0.5),
-        jitter: InputFloat = 0.0,
-        kernel_data_type: InputMenu | Literal["Float", "Color"] = "Float",
+        ] = UNSET,
+        quality: InputMenu | Literal["High", "Medium", "Low"] = UNSET,
+        threshold: InputFloat = UNSET,
+        smoothness: InputFloat = UNSET,
+        clamp: InputBoolean = UNSET,
+        maximum: InputFloat = UNSET,
+        strength: InputFloat = UNSET,
+        saturation: InputFloat = UNSET,
+        tint: InputColor = UNSET,
+        size: InputFloat = UNSET,
+        streaks: InputInteger = UNSET,
+        streaks_angle: InputFloat = UNSET,
+        iterations: InputInteger = UNSET,
+        fade: InputFloat = UNSET,
+        color_modulation: InputFloat = UNSET,
+        diagonal: InputBoolean = UNSET,
+        sun_position: InputVector = UNSET,
+        jitter: InputFloat = UNSET,
+        kernel_data_type: InputMenu | Literal["Float", "Color"] = UNSET,
         float_kernel: InputFloat = UNSET,
         color_kernel: InputColor = UNSET,
     ):
@@ -1450,15 +1511,15 @@ class Glare(BaseNode):
     def bloom(
         cls,
         image: InputColor = UNSET,
-        quality: InputMenu | Literal["High", "Medium", "Low"] = "Medium",
-        threshold: InputFloat = 1.0,
-        smoothness: InputFloat = 0.1,
-        clamp: InputBoolean = False,
-        maximum: InputFloat = 10.0,
-        strength: InputFloat = 1.0,
-        saturation: InputFloat = 1.0,
-        tint: InputColor = (1.0, 1.0, 1.0, 1.0),
-        size: InputFloat = 0.5,
+        quality: InputMenu | Literal["High", "Medium", "Low"] = UNSET,
+        threshold: InputFloat = UNSET,
+        smoothness: InputFloat = UNSET,
+        clamp: InputBoolean = UNSET,
+        maximum: InputFloat = UNSET,
+        strength: InputFloat = UNSET,
+        saturation: InputFloat = UNSET,
+        tint: InputColor = UNSET,
+        size: InputFloat = UNSET,
     ) -> Glare:
         """Create Glare node with type 'Bloom'."""
         return cls(
@@ -1479,16 +1540,16 @@ class Glare(BaseNode):
     def ghosts(
         cls,
         image: InputColor = UNSET,
-        quality: InputMenu | Literal["High", "Medium", "Low"] = "Medium",
-        threshold: InputFloat = 1.0,
-        smoothness: InputFloat = 0.1,
-        clamp: InputBoolean = False,
-        maximum: InputFloat = 10.0,
-        strength: InputFloat = 1.0,
-        saturation: InputFloat = 1.0,
-        tint: InputColor = (1.0, 1.0, 1.0, 1.0),
-        iterations: InputInteger = 3,
-        color_modulation: InputFloat = 0.25,
+        quality: InputMenu | Literal["High", "Medium", "Low"] = UNSET,
+        threshold: InputFloat = UNSET,
+        smoothness: InputFloat = UNSET,
+        clamp: InputBoolean = UNSET,
+        maximum: InputFloat = UNSET,
+        strength: InputFloat = UNSET,
+        saturation: InputFloat = UNSET,
+        tint: InputColor = UNSET,
+        iterations: InputInteger = UNSET,
+        color_modulation: InputFloat = UNSET,
     ) -> Glare:
         """Create Glare node with type 'Ghosts'."""
         return cls(
@@ -1510,19 +1571,19 @@ class Glare(BaseNode):
     def streaks(
         cls,
         image: InputColor = UNSET,
-        quality: InputMenu | Literal["High", "Medium", "Low"] = "Medium",
-        threshold: InputFloat = 1.0,
-        smoothness: InputFloat = 0.1,
-        clamp: InputBoolean = False,
-        maximum: InputFloat = 10.0,
-        strength: InputFloat = 1.0,
-        saturation: InputFloat = 1.0,
-        tint: InputColor = (1.0, 1.0, 1.0, 1.0),
-        streaks: InputInteger = 4,
-        streaks_angle: InputFloat = 0.0,
-        iterations: InputInteger = 3,
-        fade: InputFloat = 0.9,
-        color_modulation: InputFloat = 0.25,
+        quality: InputMenu | Literal["High", "Medium", "Low"] = UNSET,
+        threshold: InputFloat = UNSET,
+        smoothness: InputFloat = UNSET,
+        clamp: InputBoolean = UNSET,
+        maximum: InputFloat = UNSET,
+        strength: InputFloat = UNSET,
+        saturation: InputFloat = UNSET,
+        tint: InputColor = UNSET,
+        streaks: InputInteger = UNSET,
+        streaks_angle: InputFloat = UNSET,
+        iterations: InputInteger = UNSET,
+        fade: InputFloat = UNSET,
+        color_modulation: InputFloat = UNSET,
     ) -> Glare:
         """Create Glare node with type 'Streaks'."""
         return cls(
@@ -1547,15 +1608,15 @@ class Glare(BaseNode):
     def fog_glow(
         cls,
         image: InputColor = UNSET,
-        quality: InputMenu | Literal["High", "Medium", "Low"] = "Medium",
-        threshold: InputFloat = 1.0,
-        smoothness: InputFloat = 0.1,
-        clamp: InputBoolean = False,
-        maximum: InputFloat = 10.0,
-        strength: InputFloat = 1.0,
-        saturation: InputFloat = 1.0,
-        tint: InputColor = (1.0, 1.0, 1.0, 1.0),
-        size: InputFloat = 0.5,
+        quality: InputMenu | Literal["High", "Medium", "Low"] = UNSET,
+        threshold: InputFloat = UNSET,
+        smoothness: InputFloat = UNSET,
+        clamp: InputBoolean = UNSET,
+        maximum: InputFloat = UNSET,
+        strength: InputFloat = UNSET,
+        saturation: InputFloat = UNSET,
+        tint: InputColor = UNSET,
+        size: InputFloat = UNSET,
     ) -> Glare:
         """Create Glare node with type 'Fog Glow'."""
         return cls(
@@ -1576,17 +1637,17 @@ class Glare(BaseNode):
     def simple_star(
         cls,
         image: InputColor = UNSET,
-        quality: InputMenu | Literal["High", "Medium", "Low"] = "Medium",
-        threshold: InputFloat = 1.0,
-        smoothness: InputFloat = 0.1,
-        clamp: InputBoolean = False,
-        maximum: InputFloat = 10.0,
-        strength: InputFloat = 1.0,
-        saturation: InputFloat = 1.0,
-        tint: InputColor = (1.0, 1.0, 1.0, 1.0),
-        iterations: InputInteger = 3,
-        fade: InputFloat = 0.9,
-        diagonal: InputBoolean = True,
+        quality: InputMenu | Literal["High", "Medium", "Low"] = UNSET,
+        threshold: InputFloat = UNSET,
+        smoothness: InputFloat = UNSET,
+        clamp: InputBoolean = UNSET,
+        maximum: InputFloat = UNSET,
+        strength: InputFloat = UNSET,
+        saturation: InputFloat = UNSET,
+        tint: InputColor = UNSET,
+        iterations: InputInteger = UNSET,
+        fade: InputFloat = UNSET,
+        diagonal: InputBoolean = UNSET,
     ) -> Glare:
         """Create Glare node with type 'Simple Star'."""
         return cls(
@@ -1609,17 +1670,17 @@ class Glare(BaseNode):
     def sun_beams(
         cls,
         image: InputColor = UNSET,
-        quality: InputMenu | Literal["High", "Medium", "Low"] = "Medium",
-        threshold: InputFloat = 1.0,
-        smoothness: InputFloat = 0.1,
-        clamp: InputBoolean = False,
-        maximum: InputFloat = 10.0,
-        strength: InputFloat = 1.0,
-        saturation: InputFloat = 1.0,
-        tint: InputColor = (1.0, 1.0, 1.0, 1.0),
-        size: InputFloat = 0.5,
-        sun_position: InputVector = (0.5, 0.5),
-        jitter: InputFloat = 0.0,
+        quality: InputMenu | Literal["High", "Medium", "Low"] = UNSET,
+        threshold: InputFloat = UNSET,
+        smoothness: InputFloat = UNSET,
+        clamp: InputBoolean = UNSET,
+        maximum: InputFloat = UNSET,
+        strength: InputFloat = UNSET,
+        saturation: InputFloat = UNSET,
+        tint: InputColor = UNSET,
+        size: InputFloat = UNSET,
+        sun_position: InputVector = UNSET,
+        jitter: InputFloat = UNSET,
     ) -> Glare:
         """Create Glare node with type 'Sun Beams'."""
         return cls(
@@ -1642,15 +1703,15 @@ class Glare(BaseNode):
     def kernel(
         cls,
         image: InputColor = UNSET,
-        quality: InputMenu | Literal["High", "Medium", "Low"] = "Medium",
-        threshold: InputFloat = 1.0,
-        smoothness: InputFloat = 0.1,
-        clamp: InputBoolean = False,
-        maximum: InputFloat = 10.0,
-        strength: InputFloat = 1.0,
-        saturation: InputFloat = 1.0,
-        tint: InputColor = (1.0, 1.0, 1.0, 1.0),
-        kernel_data_type: InputMenu | Literal["Float", "Color"] = "Float",
+        quality: InputMenu | Literal["High", "Medium", "Low"] = UNSET,
+        threshold: InputFloat = UNSET,
+        smoothness: InputFloat = UNSET,
+        clamp: InputBoolean = UNSET,
+        maximum: InputFloat = UNSET,
+        strength: InputFloat = UNSET,
+        saturation: InputFloat = UNSET,
+        tint: InputColor = UNSET,
+        kernel_data_type: InputMenu | Literal["Float", "Color"] = UNSET,
         float_kernel: InputFloat = UNSET,
     ) -> Glare:
         """Create Glare node with type 'Kernel'."""
@@ -1680,6 +1741,7 @@ class Inpaint(BaseNode):
         Image
     size : InputInteger
         Size
+        Default in Blender 5.3: ``0``.
 
     Inputs
     ------
@@ -1717,7 +1779,7 @@ class Inpaint(BaseNode):
     def __init__(
         self,
         image: InputColor = UNSET,
-        size: InputInteger = 0,
+        size: InputInteger = UNSET,
     ):
         super().__init__()
         key_args = {"Image": image, "Size": size}
@@ -1735,16 +1797,22 @@ class Kuwahara(BaseNode):
         Image
     size : InputFloat
         Size
+        Default in Blender 5.3: ``6.0``.
     type : InputMenu | Literal['Classic', 'Anisotropic']
         Type
+        Default in Blender 5.3: ``"Anisotropic"``.
     uniformity : InputInteger
         Uniformity
+        Default in Blender 5.3: ``4``.
     sharpness : InputFloat
         Sharpness
+        Default in Blender 5.3: ``1.0``.
     eccentricity : InputFloat
         Eccentricity
+        Default in Blender 5.3: ``1.0``.
     high_precision : InputBoolean
         High Precision
+        Default in Blender 5.3: ``False``.
 
     Inputs
     ------
@@ -1802,12 +1870,12 @@ class Kuwahara(BaseNode):
     def __init__(
         self,
         image: InputColor = UNSET,
-        size: InputFloat = 6.0,
-        type: InputMenu | Literal["Classic", "Anisotropic"] = "Anisotropic",
-        uniformity: InputInteger = 4,
-        sharpness: InputFloat = 1.0,
-        eccentricity: InputFloat = 1.0,
-        high_precision: InputBoolean = False,
+        size: InputFloat = UNSET,
+        type: InputMenu | Literal["Classic", "Anisotropic"] = UNSET,
+        uniformity: InputInteger = UNSET,
+        sharpness: InputFloat = UNSET,
+        eccentricity: InputFloat = UNSET,
+        high_precision: InputBoolean = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -1826,8 +1894,8 @@ class Kuwahara(BaseNode):
     def classic(
         cls,
         image: InputColor = UNSET,
-        size: InputFloat = 6.0,
-        high_precision: InputBoolean = False,
+        size: InputFloat = UNSET,
+        high_precision: InputBoolean = UNSET,
     ) -> Kuwahara:
         """Create Kuwahara node with type 'Classic'."""
         return cls(
@@ -1838,10 +1906,10 @@ class Kuwahara(BaseNode):
     def anisotropic(
         cls,
         image: InputColor = UNSET,
-        size: InputFloat = 6.0,
-        uniformity: InputInteger = 4,
-        sharpness: InputFloat = 1.0,
-        eccentricity: InputFloat = 1.0,
+        size: InputFloat = UNSET,
+        uniformity: InputInteger = UNSET,
+        sharpness: InputFloat = UNSET,
+        eccentricity: InputFloat = UNSET,
     ) -> Kuwahara:
         """Create Kuwahara node with type 'Anisotropic'."""
         return cls(
@@ -1913,6 +1981,7 @@ class Pixelate(BaseNode):
         Color
     size : InputInteger
         Size
+        Default in Blender 5.3: ``1``.
 
     Inputs
     ------
@@ -1950,7 +2019,7 @@ class Pixelate(BaseNode):
     def __init__(
         self,
         color: InputColor = UNSET,
-        size: InputInteger = 1,
+        size: InputInteger = UNSET,
     ):
         super().__init__()
         key_args = {"Color": color, "Size": size}
@@ -1968,12 +2037,16 @@ class VectorBlur(BaseNode):
         Image
     speed : InputVector
         Speed
+        Default in Blender 5.3: ``(0.0, 0.0, 0.0, 0.0)``.
     depth : InputFloat
         Depth. Renamed from ``Z``; ``i.z`` still resolves to it.
+        Default in Blender 5.3: ``0.0``.
     samples : InputInteger
         Samples
+        Default in Blender 5.3: ``32``.
     shutter : InputFloat
         Shutter
+        Default in Blender 5.3: ``0.5``.
 
     Inputs
     ------
@@ -2024,10 +2097,10 @@ class VectorBlur(BaseNode):
     def __init__(
         self,
         image: InputColor = UNSET,
-        speed: InputVector = (0.0, 0.0, 0.0, 0.0),
-        depth: InputFloat = 0.0,
-        samples: InputInteger = 32,
-        shutter: InputFloat = 0.5,
+        speed: InputVector = UNSET,
+        depth: InputFloat = UNSET,
+        samples: InputInteger = UNSET,
+        shutter: InputFloat = UNSET,
     ):
         super().__init__()
         key_args = {

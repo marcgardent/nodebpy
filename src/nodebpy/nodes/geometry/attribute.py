@@ -29,6 +29,7 @@ from ...types import (
     InputMenu,
     InputString,
     InputVector,
+    Unset,
 )
 
 
@@ -42,8 +43,10 @@ class BlurAttribute[T](BaseNode):
         Value
     iterations : InputInteger
         Iterations
+        Default in Blender 5.3: ``1``.
     weight : InputFloat
         Weight
+        Default in Blender 5.3: ``1.0``.
 
     Inputs
     ------
@@ -85,22 +88,23 @@ class BlurAttribute[T](BaseNode):
     def __init__(
         self,
         value: InputAny = UNSET,
-        iterations: InputInteger = 1,
-        weight: InputFloat = 1.0,
+        iterations: InputInteger = UNSET,
+        weight: InputFloat = UNSET,
         *,
-        data_type: Literal["FLOAT", "INT", "FLOAT_VECTOR", "FLOAT_COLOR"] = "FLOAT",
+        data_type: Literal["FLOAT", "INT", "FLOAT_VECTOR", "FLOAT_COLOR"]
+        | Unset = UNSET,
     ):
         super().__init__()
         key_args = {"Value": value, "Iterations": iterations, "Weight": weight}
-        self.data_type = data_type
+        self._init_setting("data_type", "data_type", data_type)
         self._establish_links(**key_args)
 
     @classmethod
     def float(
         cls,
         value: InputFloat = UNSET,
-        iterations: InputInteger = 1,
-        weight: InputFloat = 1.0,
+        iterations: InputInteger = UNSET,
+        weight: InputFloat = UNSET,
     ) -> BlurAttribute[FloatSocket]:
         """Create Blur Attribute with operation 'Float'. Floating-point value"""
         return BlurAttribute(
@@ -111,8 +115,8 @@ class BlurAttribute[T](BaseNode):
     def integer(
         cls,
         value: InputInteger = UNSET,
-        iterations: InputInteger = 1,
-        weight: InputFloat = 1.0,
+        iterations: InputInteger = UNSET,
+        weight: InputFloat = UNSET,
     ) -> BlurAttribute[IntegerSocket]:
         """Create Blur Attribute with operation 'Integer'. 32-bit integer"""
         return BlurAttribute(
@@ -123,8 +127,8 @@ class BlurAttribute[T](BaseNode):
     def vector(
         cls,
         value: InputVector = UNSET,
-        iterations: InputInteger = 1,
-        weight: InputFloat = 1.0,
+        iterations: InputInteger = UNSET,
+        weight: InputFloat = UNSET,
     ) -> BlurAttribute[VectorSocket]:
         """Create Blur Attribute with operation 'Vector'. 3D vector with floating-point values"""
         return BlurAttribute(
@@ -135,8 +139,8 @@ class BlurAttribute[T](BaseNode):
     def color(
         cls,
         value: InputColor = UNSET,
-        iterations: InputInteger = 1,
-        weight: InputFloat = 1.0,
+        iterations: InputInteger = UNSET,
+        weight: InputFloat = UNSET,
     ) -> BlurAttribute[ColorSocket]:
         """Create Blur Attribute with operation 'Color'. RGBA color with 32-bit floating-point values"""
         return BlurAttribute(
@@ -220,13 +224,12 @@ class DomainSize(BaseNode):
         self,
         geometry: InputGeometry = UNSET,
         *,
-        component: Literal[
-            "MESH", "POINTCLOUD", "CURVE", "INSTANCES", "GREASEPENCIL"
-        ] = "MESH",
+        component: Literal["MESH", "POINTCLOUD", "CURVE", "INSTANCES", "GREASEPENCIL"]
+        | Unset = UNSET,
     ):
         super().__init__()
         key_args = {"Geometry": geometry}
-        self.component = component
+        self._init_setting("component", "component", component)
         self._establish_links(**key_args)
 
     @property
@@ -252,12 +255,16 @@ class GetAttributeNames(BaseNode):
         Geometry
     filter_data_type : InputBoolean
         Filter Data Type
+        Default in Blender 5.3: ``False``.
     data_type : InputMenu | Literal['Float', 'Integer', 'Boolean', 'Vector', 'Color', 'Quaternion', '4x4 Matrix', 'String', '8-Bit Integer', '2D 16-Bit Integer Vector', '2D Integer Vector', '2D Vector', '4D Vector', 'Byte Color']
         Data Type
+        Default in Blender 5.3: ``"Float"``.
     filter_domain : InputBoolean
         Filter Domain
+        Default in Blender 5.3: ``False``.
     domain : InputMenu | Literal['Point', 'Edge', 'Face', 'Face Corner', 'Spline', 'Instance', 'Layer']
         Domain
+        Default in Blender 5.3: ``"Point"``.
 
     Inputs
     ------
@@ -307,7 +314,7 @@ class GetAttributeNames(BaseNode):
     def __init__(
         self,
         geometry: InputGeometry = UNSET,
-        filter_data_type: InputBoolean = False,
+        filter_data_type: InputBoolean = UNSET,
         data_type: InputMenu
         | Literal[
             "Float",
@@ -324,12 +331,12 @@ class GetAttributeNames(BaseNode):
             "2D Vector",
             "4D Vector",
             "Byte Color",
-        ] = "Float",
-        filter_domain: InputBoolean = False,
+        ] = UNSET,
+        filter_domain: InputBoolean = UNSET,
         domain: InputMenu
         | Literal[
             "Point", "Edge", "Face", "Face Corner", "Spline", "Instance", "Layer"
-        ] = "Point",
+        ] = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -353,8 +360,10 @@ class RemoveNamedAttribute(BaseNode):
         Geometry
     pattern_mode : InputMenu | Literal['Exact', 'Wildcard']
         Pattern Mode
+        Default in Blender 5.3: ``"Exact"``.
     name : InputString
         Name
+        Default in Blender 5.3: ``""``.
 
     Inputs
     ------
@@ -396,8 +405,8 @@ class RemoveNamedAttribute(BaseNode):
     def __init__(
         self,
         geometry: InputGeometry = UNSET,
-        pattern_mode: InputMenu | Literal["Exact", "Wildcard"] = "Exact",
-        name: InputString = "",
+        pattern_mode: InputMenu | Literal["Exact", "Wildcard"] = UNSET,
+        name: InputString = UNSET,
     ):
         super().__init__()
         key_args = {"Geometry": geometry, "Pattern Mode": pattern_mode, "Name": name}

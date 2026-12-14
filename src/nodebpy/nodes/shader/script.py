@@ -7,6 +7,10 @@ from typing import TYPE_CHECKING, Literal
 import bpy
 
 from ...builder import BaseNode, SocketAccessor
+from ...types import (
+    UNSET,
+    Unset,
+)
 
 
 class Script(BaseNode):
@@ -34,19 +38,19 @@ class Script(BaseNode):
     def __init__(
         self,
         script: bpy.types.Text | None = None,
-        filepath: str = "",
-        mode: Literal["INTERNAL", "EXTERNAL"] = "INTERNAL",
-        use_auto_update: bool = False,
-        bytecode: str = "",
-        bytecode_hash: str = "",
+        filepath: str | Unset = UNSET,
+        mode: Literal["INTERNAL", "EXTERNAL"] | Unset = UNSET,
+        use_auto_update: bool | Unset = UNSET,
+        bytecode: str | Unset = UNSET,
+        bytecode_hash: str | Unset = UNSET,
     ):
         super().__init__()
         key_args = {}
-        self.filepath = filepath
-        self.mode = mode
-        self.use_auto_update = use_auto_update
-        self.bytecode = bytecode
-        self.bytecode_hash = bytecode_hash
+        self._init_setting("filepath", "filepath", filepath)
+        self._init_setting("mode", "mode", mode)
+        self._init_setting("use_auto_update", "use_auto_update", use_auto_update)
+        self._init_setting("bytecode", "bytecode", bytecode)
+        self._init_setting("bytecode_hash", "bytecode_hash", bytecode_hash)
         self._establish_links(**key_args)
         if script is not None:
             self.script = script
@@ -56,8 +60,8 @@ class Script(BaseNode):
         cls,
         *,
         script: bpy.types.Text | None = None,
-        bytecode: str = "",
-        bytecode_hash: str = "",
+        bytecode: str | Unset = UNSET,
+        bytecode_hash: str | Unset = UNSET,
     ) -> Script:
         """Create Script with operation 'Internal'. Use internal text data-block"""
         return cls(
@@ -71,10 +75,10 @@ class Script(BaseNode):
     def external(
         cls,
         *,
-        filepath: str = "",
-        use_auto_update: bool = False,
-        bytecode: str = "",
-        bytecode_hash: str = "",
+        filepath: str | Unset = UNSET,
+        use_auto_update: bool | Unset = UNSET,
+        bytecode: str | Unset = UNSET,
+        bytecode_hash: str | Unset = UNSET,
     ) -> Script:
         """Create Script with operation 'External'. Use external .osl or .oso file"""
         return cls(

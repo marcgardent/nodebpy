@@ -37,6 +37,7 @@ from ...types import (
     InputObject,
     InputString,
     InputVector,
+    Unset,
 )
 from .._mixins import _HandleModeMixin
 
@@ -144,10 +145,12 @@ class ActiveElement(BaseNode):
         @property
         def o(self) -> _Outputs: ...
 
-    def __init__(self, domain: Literal["POINT", "EDGE", "FACE", "LAYER"] = "POINT"):
+    def __init__(
+        self, domain: Literal["POINT", "EDGE", "FACE", "LAYER"] | Unset = UNSET
+    ):
         super().__init__()
         key_args = {}
-        self.domain = domain
+        self._init_setting("domain", "domain", domain)
         self._establish_links(**key_args)
 
     @classmethod
@@ -189,6 +192,7 @@ class BoneInfo(BaseNode):
         Armature
     bone_name : InputString
         Bone Name
+        Default in Blender 5.3: ``""``.
 
     Inputs
     ------
@@ -258,13 +262,13 @@ class BoneInfo(BaseNode):
     def __init__(
         self,
         armature: InputObject = UNSET,
-        bone_name: InputString = "",
+        bone_name: InputString = UNSET,
         *,
-        transform_space: Literal["ORIGINAL", "RELATIVE"] = "ORIGINAL",
+        transform_space: Literal["ORIGINAL", "RELATIVE"] | Unset = UNSET,
     ):
         super().__init__()
         key_args = {"Armature": armature, "Bone Name": bone_name}
-        self.transform_space = transform_space
+        self._init_setting("transform_space", "transform_space", transform_space)
         self._establish_links(**key_args)
 
     @property
@@ -303,10 +307,10 @@ class Boolean(BaseNode):
         @property
         def o(self) -> _Outputs: ...
 
-    def __init__(self, boolean: bool = False):
+    def __init__(self, boolean: bool | Unset = UNSET):
         super().__init__()
         key_args = {}
-        self.boolean = boolean
+        self._init_setting("boolean", "boolean", boolean)
         self._establish_links(**key_args)
 
     @property
@@ -405,6 +409,7 @@ class CollectionChildren(BaseNode):
         Collection
     recursive : InputBoolean
         Recursive
+        Default in Blender 5.3: ``False``.
 
     Inputs
     ------
@@ -446,7 +451,7 @@ class CollectionChildren(BaseNode):
     def __init__(
         self,
         collection: InputCollection = UNSET,
-        recursive: InputBoolean = False,
+        recursive: InputBoolean = UNSET,
     ):
         super().__init__()
         key_args = {"Collection": collection, "Recursive": recursive}
@@ -464,8 +469,10 @@ class CollectionInfo(BaseNode):
         Collection
     separate_children : InputBoolean
         Separate Children
+        Default in Blender 5.3: ``False``.
     reset_children : InputBoolean
         Reset Children
+        Default in Blender 5.3: ``False``.
 
     Inputs
     ------
@@ -507,10 +514,10 @@ class CollectionInfo(BaseNode):
     def __init__(
         self,
         collection: InputCollection = UNSET,
-        separate_children: InputBoolean = False,
-        reset_children: InputBoolean = False,
+        separate_children: InputBoolean = UNSET,
+        reset_children: InputBoolean = UNSET,
         *,
-        transform_space: Literal["ORIGINAL", "RELATIVE"] = "ORIGINAL",
+        transform_space: Literal["ORIGINAL", "RELATIVE"] | Unset = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -518,7 +525,7 @@ class CollectionInfo(BaseNode):
             "Separate Children": separate_children,
             "Reset Children": reset_children,
         }
-        self.transform_space = transform_space
+        self._init_setting("transform_space", "transform_space", transform_space)
         self._establish_links(**key_args)
 
     @property
@@ -557,10 +564,10 @@ class Color(BaseNode):
         @property
         def o(self) -> _Outputs: ...
 
-    def __init__(self, value: tuple[float, float, float, float] = (0.5, 0.5, 0.5, 1.0)):
+    def __init__(self, value: tuple[float, float, float, float] | Unset = UNSET):
         super().__init__()
         key_args = {}
-        self.value = value
+        self._init_setting("value", "value", value)
         self._establish_links(**key_args)
 
     @property
@@ -584,6 +591,7 @@ class CornersOfEdge(BaseNode):
         Weights
     sort_index : InputInteger
         Sort Index
+        Default in Blender 5.3: ``0``.
 
     Inputs
     ------
@@ -630,7 +638,7 @@ class CornersOfEdge(BaseNode):
         self,
         edge_index: InputInteger = UNSET,
         weights: InputFloat = UNSET,
-        sort_index: InputInteger = 0,
+        sort_index: InputInteger = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -654,6 +662,7 @@ class CornersOfFace(BaseNode):
         Weights
     sort_index : InputInteger
         Sort Index
+        Default in Blender 5.3: ``0``.
 
     Inputs
     ------
@@ -700,7 +709,7 @@ class CornersOfFace(BaseNode):
         self,
         face_index: InputInteger = UNSET,
         weights: InputFloat = UNSET,
-        sort_index: InputInteger = 0,
+        sort_index: InputInteger = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -724,6 +733,7 @@ class CornersOfVertex(BaseNode):
         Weights
     sort_index : InputInteger
         Sort Index
+        Default in Blender 5.3: ``0``.
 
     Inputs
     ------
@@ -770,7 +780,7 @@ class CornersOfVertex(BaseNode):
         self,
         vertex_index: InputInteger = UNSET,
         weights: InputFloat = UNSET,
-        sort_index: InputInteger = 0,
+        sort_index: InputInteger = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -790,6 +800,7 @@ class CurveHandlePositions(BaseNode):
     ----------
     relative : InputBoolean
         Relative
+        Default in Blender 5.3: ``False``.
 
     Inputs
     ------
@@ -824,7 +835,7 @@ class CurveHandlePositions(BaseNode):
         @property
         def o(self) -> _Outputs: ...
 
-    def __init__(self, relative: InputBoolean = False):
+    def __init__(self, relative: InputBoolean = UNSET):
         super().__init__()
         key_args = {"Relative": relative}
 
@@ -1185,6 +1196,7 @@ class EdgesOfVertex(BaseNode):
         Weights
     sort_index : InputInteger
         Sort Index
+        Default in Blender 5.3: ``0``.
 
     Inputs
     ------
@@ -1231,7 +1243,7 @@ class EdgesOfVertex(BaseNode):
         self,
         vertex_index: InputInteger = UNSET,
         weights: InputFloat = UNSET,
-        sort_index: InputInteger = 0,
+        sort_index: InputInteger = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -1296,8 +1308,10 @@ class EndpointSelection(BaseNode):
     ----------
     start_size : InputInteger
         Start Size
+        Default in Blender 5.3: ``1``.
     end_size : InputInteger
         End Size
+        Default in Blender 5.3: ``1``.
 
     Inputs
     ------
@@ -1334,8 +1348,8 @@ class EndpointSelection(BaseNode):
 
     def __init__(
         self,
-        start_size: InputInteger = 1,
-        end_size: InputInteger = 1,
+        start_size: InputInteger = UNSET,
+        end_size: InputInteger = UNSET,
     ):
         super().__init__()
         key_args = {"Start Size": start_size, "End Size": end_size}
@@ -1963,6 +1977,7 @@ class ImageInfo(BaseNode):
         Image
     frame : InputInteger
         Frame
+        Default in Blender 5.3: ``0``.
 
     Inputs
     ------
@@ -2016,7 +2031,7 @@ class ImageInfo(BaseNode):
     def __init__(
         self,
         image: InputImage = UNSET,
-        frame: InputInteger = 0,
+        frame: InputInteger = UNSET,
     ):
         super().__init__()
         key_args = {"Image": image, "Frame": frame}
@@ -2032,8 +2047,10 @@ class ImportCSV(BaseNode):
     ----------
     path : InputString
         Path
+        Default in Blender 5.3: ``""``.
     delimiter : InputString
         Delimiter
+        Default in Blender 5.3: ``","``.
 
     Inputs
     ------
@@ -2070,8 +2087,8 @@ class ImportCSV(BaseNode):
 
     def __init__(
         self,
-        path: InputString = "",
-        delimiter: InputString = ",",
+        path: InputString = UNSET,
+        delimiter: InputString = UNSET,
     ):
         super().__init__()
         key_args = {"Path": path, "Delimiter": delimiter}
@@ -2087,6 +2104,7 @@ class ImportOBJ(BaseNode):
     ----------
     path : InputString
         Path
+        Default in Blender 5.3: ``""``.
 
     Inputs
     ------
@@ -2117,7 +2135,7 @@ class ImportOBJ(BaseNode):
         @property
         def o(self) -> _Outputs: ...
 
-    def __init__(self, path: InputString = ""):
+    def __init__(self, path: InputString = UNSET):
         super().__init__()
         key_args = {"Path": path}
 
@@ -2132,6 +2150,7 @@ class ImportPLY(BaseNode):
     ----------
     path : InputString
         Path
+        Default in Blender 5.3: ``""``.
 
     Inputs
     ------
@@ -2162,7 +2181,7 @@ class ImportPLY(BaseNode):
         @property
         def o(self) -> _Outputs: ...
 
-    def __init__(self, path: InputString = ""):
+    def __init__(self, path: InputString = UNSET):
         super().__init__()
         key_args = {"Path": path}
 
@@ -2177,6 +2196,7 @@ class ImportSpz(BaseNode):
     ----------
     path : InputString
         Path
+        Default in Blender 5.3: ``""``.
 
     Inputs
     ------
@@ -2207,7 +2227,7 @@ class ImportSpz(BaseNode):
         @property
         def o(self) -> _Outputs: ...
 
-    def __init__(self, path: InputString = ""):
+    def __init__(self, path: InputString = UNSET):
         super().__init__()
         key_args = {"Path": path}
 
@@ -2222,6 +2242,7 @@ class ImportSTL(BaseNode):
     ----------
     path : InputString
         Path
+        Default in Blender 5.3: ``""``.
 
     Inputs
     ------
@@ -2252,7 +2273,7 @@ class ImportSTL(BaseNode):
         @property
         def o(self) -> _Outputs: ...
 
-    def __init__(self, path: InputString = ""):
+    def __init__(self, path: InputString = UNSET):
         super().__init__()
         key_args = {"Path": path}
 
@@ -2267,6 +2288,7 @@ class ImportText(BaseNode):
     ----------
     path : InputString
         Path
+        Default in Blender 5.3: ``""``.
 
     Inputs
     ------
@@ -2297,7 +2319,7 @@ class ImportText(BaseNode):
         @property
         def o(self) -> _Outputs: ...
 
-    def __init__(self, path: InputString = ""):
+    def __init__(self, path: InputString = UNSET):
         super().__init__()
         key_args = {"Path": path}
 
@@ -2312,6 +2334,7 @@ class ImportVDB(BaseNode):
     ----------
     path : InputString
         Path
+        Default in Blender 5.3: ``""``.
 
     Inputs
     ------
@@ -2342,7 +2365,7 @@ class ImportVDB(BaseNode):
         @property
         def o(self) -> _Outputs: ...
 
-    def __init__(self, path: InputString = ""):
+    def __init__(self, path: InputString = UNSET):
         super().__init__()
         key_args = {"Path": path}
 
@@ -2391,6 +2414,7 @@ class InstanceBounds(BaseNode):
     ----------
     use_radius : InputBoolean
         Use Radius
+        Default in Blender 5.3: ``True``.
 
     Inputs
     ------
@@ -2425,7 +2449,7 @@ class InstanceBounds(BaseNode):
         @property
         def o(self) -> _Outputs: ...
 
-    def __init__(self, use_radius: InputBoolean = True):
+    def __init__(self, use_radius: InputBoolean = UNSET):
         super().__init__()
         key_args = {"Use Radius": use_radius}
 
@@ -2595,10 +2619,10 @@ class Integer(BaseNode):
         @property
         def o(self) -> _Outputs: ...
 
-    def __init__(self, integer: int = 0):
+    def __init__(self, integer: int | Unset = UNSET):
         super().__init__()
         key_args = {}
-        self.integer = integer
+        self._init_setting("integer", "integer", integer)
         self._establish_links(**key_args)
 
     @property
@@ -2652,6 +2676,7 @@ class IsFacePlanar(BaseNode):
     ----------
     threshold : InputFloat
         Threshold
+        Default in Blender 5.3: ``0.01``.
 
     Inputs
     ------
@@ -2682,7 +2707,7 @@ class IsFacePlanar(BaseNode):
         @property
         def o(self) -> _Outputs: ...
 
-    def __init__(self, threshold: InputFloat = 0.01):
+    def __init__(self, threshold: InputFloat = UNSET):
         super().__init__()
         key_args = {"Threshold": threshold}
 
@@ -2985,6 +3010,7 @@ class NamedAttribute[T](BaseNode):
     ----------
     name : InputString
         Name
+        Default in Blender 5.3: ``""``.
 
     Inputs
     ------
@@ -3021,7 +3047,7 @@ class NamedAttribute[T](BaseNode):
 
     def __init__(
         self,
-        name: InputString = "",
+        name: InputString = UNSET,
         *,
         data_type: Literal[
             "FLOAT",
@@ -3031,45 +3057,46 @@ class NamedAttribute[T](BaseNode):
             "FLOAT_COLOR",
             "QUATERNION",
             "FLOAT4X4",
-        ] = "FLOAT",
+        ]
+        | Unset = UNSET,
     ):
         super().__init__()
         key_args = {"Name": name}
-        self.data_type = data_type
+        self._init_setting("data_type", "data_type", data_type)
         self._establish_links(**key_args)
 
     @classmethod
-    def float(cls, name: InputString = "") -> NamedAttribute[FloatSocket]:
+    def float(cls, name: InputString = UNSET) -> NamedAttribute[FloatSocket]:
         """Create Named Attribute with operation 'Float'. Floating-point value"""
         return NamedAttribute(data_type="FLOAT", name=name)
 
     @classmethod
-    def integer(cls, name: InputString = "") -> NamedAttribute[IntegerSocket]:
+    def integer(cls, name: InputString = UNSET) -> NamedAttribute[IntegerSocket]:
         """Create Named Attribute with operation 'Integer'. 32-bit integer"""
         return NamedAttribute(data_type="INT", name=name)
 
     @classmethod
-    def boolean(cls, name: InputString = "") -> NamedAttribute[BooleanSocket]:
+    def boolean(cls, name: InputString = UNSET) -> NamedAttribute[BooleanSocket]:
         """Create Named Attribute with operation 'Boolean'. True or false"""
         return NamedAttribute(data_type="BOOLEAN", name=name)
 
     @classmethod
-    def vector(cls, name: InputString = "") -> NamedAttribute[VectorSocket]:
+    def vector(cls, name: InputString = UNSET) -> NamedAttribute[VectorSocket]:
         """Create Named Attribute with operation 'Vector'. 3D vector with floating-point values"""
         return NamedAttribute(data_type="FLOAT_VECTOR", name=name)
 
     @classmethod
-    def color(cls, name: InputString = "") -> NamedAttribute[ColorSocket]:
+    def color(cls, name: InputString = UNSET) -> NamedAttribute[ColorSocket]:
         """Create Named Attribute with operation 'Color'. RGBA color with 32-bit floating-point values"""
         return NamedAttribute(data_type="FLOAT_COLOR", name=name)
 
     @classmethod
-    def quaternion(cls, name: InputString = "") -> NamedAttribute[RotationSocket]:
+    def quaternion(cls, name: InputString = UNSET) -> NamedAttribute[RotationSocket]:
         """Create Named Attribute with operation 'Quaternion'. Floating point quaternion rotation"""
         return NamedAttribute(data_type="QUATERNION", name=name)
 
     @classmethod
-    def matrix(cls, name: InputString = "") -> NamedAttribute[MatrixSocket]:
+    def matrix(cls, name: InputString = UNSET) -> NamedAttribute[MatrixSocket]:
         """Create Named Attribute with operation '4x4 Matrix'. Floating point matrix"""
         return NamedAttribute(data_type="FLOAT4X4", name=name)
 
@@ -3111,6 +3138,7 @@ class NamedLayerSelection(BaseNode):
     ----------
     name : InputString
         Name
+        Default in Blender 5.3: ``""``.
 
     Inputs
     ------
@@ -3141,7 +3169,7 @@ class NamedLayerSelection(BaseNode):
         @property
         def o(self) -> _Outputs: ...
 
-    def __init__(self, name: InputString = ""):
+    def __init__(self, name: InputString = UNSET):
         super().__init__()
         key_args = {"Name": name}
 
@@ -3179,10 +3207,12 @@ class Normal(BaseNode):
         @property
         def o(self) -> _Outputs: ...
 
-    def __init__(self, legacy_corner_normals: bool = False):
+    def __init__(self, legacy_corner_normals: bool | Unset = UNSET):
         super().__init__()
         key_args = {}
-        self.legacy_corner_normals = legacy_corner_normals
+        self._init_setting(
+            "legacy_corner_normals", "legacy_corner_normals", legacy_corner_normals
+        )
         self._establish_links(**key_args)
 
     @property
@@ -3204,6 +3234,7 @@ class ObjectInfo(BaseNode):
         Object
     as_instance : InputBoolean
         As Instance
+        Default in Blender 5.3: ``False``.
 
     Inputs
     ------
@@ -3257,13 +3288,13 @@ class ObjectInfo(BaseNode):
     def __init__(
         self,
         object: InputObject = UNSET,
-        as_instance: InputBoolean = False,
+        as_instance: InputBoolean = UNSET,
         *,
-        transform_space: Literal["ORIGINAL", "RELATIVE"] = "ORIGINAL",
+        transform_space: Literal["ORIGINAL", "RELATIVE"] | Unset = UNSET,
     ):
         super().__init__()
         key_args = {"Object": object, "As Instance": as_instance}
-        self.transform_space = transform_space
+        self._init_setting("transform_space", "transform_space", transform_space)
         self._establish_links(**key_args)
 
     @property
@@ -3285,6 +3316,7 @@ class OffsetCornerInFace(BaseNode):
         Corner Index
     offset : InputInteger
         Offset
+        Default in Blender 5.3: ``0``.
 
     Inputs
     ------
@@ -3322,7 +3354,7 @@ class OffsetCornerInFace(BaseNode):
     def __init__(
         self,
         corner_index: InputInteger = UNSET,
-        offset: InputInteger = 0,
+        offset: InputInteger = UNSET,
     ):
         super().__init__()
         key_args = {"Corner Index": corner_index, "Offset": offset}
@@ -3340,6 +3372,7 @@ class OffsetPointInCurve(BaseNode):
         Point Index
     offset : InputInteger
         Offset
+        Default in Blender 5.3: ``0``.
 
     Inputs
     ------
@@ -3381,7 +3414,7 @@ class OffsetPointInCurve(BaseNode):
     def __init__(
         self,
         point_index: InputInteger = UNSET,
-        offset: InputInteger = 0,
+        offset: InputInteger = UNSET,
     ):
         super().__init__()
         key_args = {"Point Index": point_index, "Offset": offset}
@@ -3401,6 +3434,7 @@ class PointsOfCurve(BaseNode):
         Weights
     sort_index : InputInteger
         Sort Index
+        Default in Blender 5.3: ``0``.
 
     Inputs
     ------
@@ -3447,7 +3481,7 @@ class PointsOfCurve(BaseNode):
         self,
         curve_index: InputInteger = UNSET,
         weights: InputFloat = UNSET,
-        sort_index: InputInteger = 0,
+        sort_index: InputInteger = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -3554,10 +3588,10 @@ class Rotation(BaseNode):
         @property
         def o(self) -> _Outputs: ...
 
-    def __init__(self, rotation_euler: tuple[float, float, float] = (0.0, 0.0, 0.0)):
+    def __init__(self, rotation_euler: tuple[float, float, float] | Unset = UNSET):
         super().__init__()
         key_args = {}
-        self.rotation_euler = rotation_euler
+        self._init_setting("rotation_euler", "rotation_euler", rotation_euler)
         self._establish_links(**key_args)
 
     @property
@@ -3919,10 +3953,10 @@ class String(BaseNode):
         @property
         def o(self) -> _Outputs: ...
 
-    def __init__(self, string: str = ""):
+    def __init__(self, string: str | Unset = UNSET):
         super().__init__()
         key_args = {}
-        self.string = string
+        self._init_setting("string", "string", string)
         self._establish_links(**key_args)
 
     @property
@@ -3942,8 +3976,10 @@ class UVTangent(BaseNode):
     ----------
     method : InputMenu | Literal['Exact', 'Fast']
         Method
+        Default in Blender 5.3: ``"Exact"``.
     uv : InputVector
         UV
+        Default in Blender 5.3: ``(0.0, 0.0)``.
 
     Inputs
     ------
@@ -3980,8 +4016,8 @@ class UVTangent(BaseNode):
 
     def __init__(
         self,
-        method: InputMenu | Literal["Exact", "Fast"] = "Exact",
-        uv: InputVector = (0.0, 0.0),
+        method: InputMenu | Literal["Exact", "Fast"] = UNSET,
+        uv: InputVector = UNSET,
     ):
         super().__init__()
         key_args = {"Method": method, "UV": uv}

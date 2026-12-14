@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import contextlib
 import inspect
 from abc import ABC, abstractmethod
 from collections.abc import Iterable
@@ -320,8 +321,79 @@ class BaseNode(_NodeLike, OperatorMixin, LinkingMixin):
             input.default_value = value  # ty: ignore[invalid-assignment]
 
     def _establish_links(self, **kwargs: InputAny):
+        left_out = []
         for name, value in kwargs.items():
+            if value is UNSET:
+                left_out.append(name)
+                continue
             self._apply_input(name, value)
+        if left_out:
+            self._bake_inputs(left_out)
+
+    def _reference(self) -> tuple[int, int] | None:
+        """The Blender whose defaults this node takes for what its script
+        leaves out, or ``None`` when that is the running Blender: a fresh
+        node already holds them."""
+        from ..targets import _bake
+
+        version = getattr(self.tree, "_defaults_version", None)
+        if version is None:  # a builder made without __init__
+            version = _bake.reference(None)
+        return None if version == _bake.running() else version
+
+    def _reference_setting(self, identifier: str) -> Any:
+        """A setting's value on a fresh node of the reference Blender, or
+        ``MISSING`` (``targets._bake``) when the running Blender's is it."""
+        from ..targets import _bake
+
+        version = self._reference()
+        if version is None:
+            return _bake.MISSING
+        tree_type = cast("bpy.types.NodeTree", self.node.id_data).bl_idname
+        return _bake.setting(version, tree_type, self.node.bl_idname, identifier)
+
+    def _bake_inputs(self, names: list[str]) -> None:
+        """Give the inputs a script left out the reference Blender's values."""
+        from ..targets import _bake
+
+        version = self._reference()
+        if version is None:
+            return
+        tree_type = cast("bpy.types.NodeTree", self.node.id_data).bl_idname
+        for name in names:
+            try:
+                socket = _find_socket_from_name(self.node.inputs, name)
+            except ValueError:
+                continue  # an input the running Blender lacks
+            if not hasattr(socket, "default_value"):
+                continue
+            value = _bake.input_value(
+                version, tree_type, self.node.bl_idname, socket.identifier, socket.type
+            )
+            if value is _bake.MISSING:
+                continue
+            # a value the running Blender can't hold (a menu item it lacks)
+            # leaves its own
+            with contextlib.suppress(TypeError, ValueError):
+                self._set_input_default_value(socket, value)
+
+    def _init_setting(self, attr: str, identifier: str, value: Any) -> None:
+        """A constructor's setting: ``UNSET`` takes the reference Blender's
+        value, any other value is set through the ``attr`` property."""
+        if value is UNSET:
+            from ..targets import _bake
+
+            value = self._reference_setting(identifier)
+            if value is _bake.MISSING:
+                return
+            if isinstance(value, list) and getattr(
+                self.node.bl_rna.properties[identifier], "is_enum_flag", False
+            ):
+                value = set(value)
+            with contextlib.suppress(TypeError, ValueError):
+                setattr(self.node, identifier, value)
+            return
+        setattr(self, attr, value)
 
     def _apply_input(self, target: str | NodeSocket, value: InputAny):
         """Link or default-set ``value`` onto an input.

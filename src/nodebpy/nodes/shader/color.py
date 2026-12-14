@@ -12,6 +12,7 @@ from ...builder.socket import (
     FloatSocket,
 )
 from ...types import (
+    UNSET,
     InputColor,
     InputFloat,
 )
@@ -25,10 +26,13 @@ class BrightnessContrast(BaseNode):
     ----------
     color : InputColor
         Color
+        Default in Blender 5.3: ``(1.0, 1.0, 1.0, 1.0)``.
     brightness : InputFloat
         Brightness. Renamed from ``Bright``; ``i.bright`` still resolves to it.
+        Default in Blender 5.3: ``0.0``.
     contrast : InputFloat
         Contrast
+        Default in Blender 5.3: ``0.0``.
 
     Inputs
     ------
@@ -70,9 +74,9 @@ class BrightnessContrast(BaseNode):
 
     def __init__(
         self,
-        color: InputColor = (1.0, 1.0, 1.0, 1.0),
-        brightness: InputFloat = 0.0,
-        contrast: InputFloat = 0.0,
+        color: InputColor = UNSET,
+        brightness: InputFloat = UNSET,
+        contrast: InputFloat = UNSET,
     ):
         super().__init__()
         key_args = {"Color": color, "Bright": brightness, "Contrast": contrast}
@@ -88,14 +92,19 @@ class HueSaturationValue(BaseNode):
     ----------
     hue : InputFloat
         Hue
+        Default in Blender 5.3: ``0.5``.
     saturation : InputFloat
         Saturation
+        Default in Blender 5.3: ``1.0``.
     value : InputFloat
         Value
+        Default in Blender 5.3: ``1.0``.
     factor : InputFloat
         Factor. Renamed from ``Fac``; ``i.fac`` still resolves to it.
+        Default in Blender 5.3: ``1.0``.
     color : InputColor
         Color
+        Default in Blender 5.3: ``(0.8, 0.8, 0.8, 1.0)``.
 
     Inputs
     ------
@@ -145,11 +154,11 @@ class HueSaturationValue(BaseNode):
 
     def __init__(
         self,
-        hue: InputFloat = 0.5,
-        saturation: InputFloat = 1.0,
-        value: InputFloat = 1.0,
-        factor: InputFloat = 1.0,
-        color: InputColor = (0.8, 0.8, 0.8, 1.0),
+        hue: InputFloat = UNSET,
+        saturation: InputFloat = UNSET,
+        value: InputFloat = UNSET,
+        factor: InputFloat = UNSET,
+        color: InputColor = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -171,8 +180,10 @@ class InvertColor(BaseNode):
     ----------
     factor : InputFloat
         Factor. Renamed from ``Fac``; ``i.fac`` still resolves to it.
+        Default in Blender 5.3: ``1.0``.
     color : InputColor
         Color
+        Default in Blender 5.3: ``(0.0, 0.0, 0.0, 1.0)``.
 
     Inputs
     ------
@@ -210,8 +221,8 @@ class InvertColor(BaseNode):
 
     def __init__(
         self,
-        factor: InputFloat = 1.0,
-        color: InputColor = (0.0, 0.0, 0.0, 1.0),
+        factor: InputFloat = UNSET,
+        color: InputColor = UNSET,
     ):
         super().__init__()
         key_args = {"Fac": factor, "Color": color}
@@ -227,8 +238,10 @@ class LightFalloff(BaseNode):
     ----------
     strength : InputFloat
         Strength
+        Default in Blender 5.3: ``100.0``.
     smooth : InputFloat
         Smooth
+        Default in Blender 5.3: ``0.0``.
 
     Inputs
     ------
@@ -273,8 +286,8 @@ class LightFalloff(BaseNode):
 
     def __init__(
         self,
-        strength: InputFloat = 100.0,
-        smooth: InputFloat = 0.0,
+        strength: InputFloat = UNSET,
+        smooth: InputFloat = UNSET,
     ):
         super().__init__()
         key_args = {"Strength": strength, "Smooth": smooth}

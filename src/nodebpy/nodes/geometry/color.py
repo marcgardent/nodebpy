@@ -28,6 +28,7 @@ class Gamma(BaseNode):
         Color
     gamma : InputFloat
         Gamma
+        Default in Blender 5.3: ``1.0``.
 
     Inputs
     ------
@@ -65,7 +66,7 @@ class Gamma(BaseNode):
     def __init__(
         self,
         color: InputColor = UNSET,
-        gamma: InputFloat = 1.0,
+        gamma: InputFloat = UNSET,
     ):
         super().__init__()
         key_args = {"Color": color, "Gamma": gamma}
@@ -81,8 +82,10 @@ class RGBCurves(BaseNode):
     ----------
     factor : InputFloat
         Factor. Renamed from ``Fac``; ``i.fac`` still resolves to it.
+        Default in Blender 5.3: ``1.0``.
     color : InputColor
         Color
+        Default in Blender 5.3: ``(1.0, 1.0, 1.0, 1.0)``.
 
     Inputs
     ------
@@ -120,8 +123,8 @@ class RGBCurves(BaseNode):
 
     def __init__(
         self,
-        factor: InputFloat = 1.0,
-        color: InputColor = (1.0, 1.0, 1.0, 1.0),
+        factor: InputFloat = UNSET,
+        color: InputColor = UNSET,
     ):
         super().__init__()
         key_args = {"Fac": factor, "Color": color}

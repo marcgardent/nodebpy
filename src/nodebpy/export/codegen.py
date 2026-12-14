@@ -45,6 +45,7 @@ from bpy.types import (
     World,
 )
 
+from ..targets import _bake
 from ..types import UNSET, Default
 from ._floats import (
     fmt_float as _fmt_float,
@@ -755,7 +756,16 @@ def _with_probe_tree[T](tree_idname: str, fn: Callable[[Any], T], default: T) ->
 type _Mode = tuple[tuple[str, object], ...]
 """A node's settings as ``(bpy property, value)`` pairs, in the order to set them."""
 
-_BLENDER_SOCKET_DEFAULTS: dict[tuple[str, str, _Mode], dict[str, object]] = {}
+_BLENDER_SOCKET_DEFAULTS: dict[
+    tuple[str, str, _Mode, tuple[int, int] | None], dict[str, object]
+] = {}
+
+
+def _reference() -> tuple[int, int] | None:
+    """The Blender whose defaults the written script bakes, when it is not
+    the running one (``nodebpy.targets``)."""
+    version = _bake.reference(_bake.caller_file())
+    return None if version == _bake.running() else version
 
 
 def _get_blender_socket_defaults(
@@ -764,7 +774,8 @@ def _get_blender_socket_defaults(
     """Socket identifier → default value for a freshly created node of this
     type, with the settings of ``mode`` applied first: a socket's default can
     depend on them (Random Value's Max is 1.0 for FLOAT but 100 for INT)."""
-    key = (tree_idname, bl_idname, mode)
+    reference = _reference()
+    key = (tree_idname, bl_idname, mode, reference)
     if key in _BLENDER_SOCKET_DEFAULTS:
         return _BLENDER_SOCKET_DEFAULTS[key]
 
@@ -780,6 +791,13 @@ def _get_blender_socket_defaults(
             if not hasattr(s, "default_value"):
                 continue
             val = s.default_value
+            if reference is not None:
+                # the rebuilt script bakes the reference Blender's value
+                baked = _bake.input_value(
+                    reference, tree_idname, bl_idname, s.identifier, s.type
+                )
+                if baked is not _bake.MISSING:
+                    val = baked
             try:
                 defaults[s.identifier] = tuple(val)
             except TypeError:
@@ -1742,10 +1760,11 @@ def _non_default_props(node, cls: type) -> dict[str, Any]:
             continue
         if rna_name in _DERIVED_PROPS:
             continue
-        if param.default is None:
+        if param.default is None or param.default is UNSET:
             # left to Blender unless passed, so compare with what Blender sets
             # on a new node in this kind of tree (Noise Texture is 2D in the
-            # compositor and 3D elsewhere)
+            # compositor and 3D elsewhere), or the reference Blender's value
+            # the rebuilt script bakes
             fresh = _fresh_property(node, rna_name)
             if fresh is not _UNKNOWN and current == fresh:
                 continue
@@ -1785,6 +1804,11 @@ _FRESH_PROPERTIES: dict[tuple[str, str, str], object] = {}
 def _fresh_property(node, rna_name: str) -> object:
     """``rna_name`` on a freshly added node of this type in this kind of tree."""
     tree_idname = getattr(getattr(node, "id_data", None), "bl_idname", "")
+    reference = _reference()
+    if reference is not None:
+        baked = _bake.setting(reference, tree_idname, node.bl_idname, rna_name)
+        if baked is not _bake.MISSING:
+            return set(baked) if isinstance(baked, list) else baked
     key = (tree_idname, node.bl_idname, rna_name)
     if key not in _FRESH_PROPERTIES:
 

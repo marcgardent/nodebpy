@@ -1775,6 +1775,11 @@ class TreeBuilder[TreeT: NodeTree]:
         # edits made to the tree since it was last arranged (moved, resized,
         # collapsed, framed or relabelled nodes) over to the rebuild, onto
         # the nodes that match; see nodebpy.layout.keep.
+        # what the script leaves out takes the defaults of one Blender: the
+        # project declares it, or the one the classes are generated from
+        from ..targets import _bake
+
+        self._defaults_version = _bake.reference(_bake.caller_file())
         if isinstance(tree, str):
             existing = bpy.data.node_groups.get(tree) if clear else None
             if existing is not None and existing.bl_idname == tree_type:

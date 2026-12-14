@@ -32,6 +32,7 @@ from ...types import (
     InputShader,
     InputString,
     InputVector,
+    Unset,
 )
 
 
@@ -43,6 +44,7 @@ class EnableOutput[T](BaseNode):
     ----------
     enable : InputBoolean
         Enable
+        Default in Blender 5.3: ``False``.
     value : InputFloat
         Value
 
@@ -81,7 +83,7 @@ class EnableOutput[T](BaseNode):
 
     def __init__(
         self,
-        enable: InputBoolean = False,
+        enable: InputBoolean = UNSET,
         value: InputAny = UNSET,
         *,
         data_type: Literal[
@@ -95,79 +97,80 @@ class EnableOutput[T](BaseNode):
             "SHADER",
             "BUNDLE",
             "CLOSURE",
-        ] = "FLOAT",
+        ]
+        | Unset = UNSET,
     ):
         super().__init__()
         key_args = {"Enable": enable, "Value": value}
-        self.data_type = data_type
+        self._init_setting("data_type", "data_type", data_type)
         self._establish_links(**key_args)
 
     @classmethod
     def float(
-        cls, enable: InputBoolean = False, value: InputFloat = UNSET
+        cls, enable: InputBoolean = UNSET, value: InputFloat = UNSET
     ) -> EnableOutput[FloatSocket]:
         """Create Enable Output with operation 'Float'."""
         return EnableOutput(data_type="FLOAT", enable=enable, value=value)
 
     @classmethod
     def integer(
-        cls, enable: InputBoolean = False, value: InputInteger = UNSET
+        cls, enable: InputBoolean = UNSET, value: InputInteger = UNSET
     ) -> EnableOutput[IntegerSocket]:
         """Create Enable Output with operation 'Integer'."""
         return EnableOutput(data_type="INT", enable=enable, value=value)
 
     @classmethod
     def boolean(
-        cls, enable: InputBoolean = False, value: InputBoolean = UNSET
+        cls, enable: InputBoolean = UNSET, value: InputBoolean = UNSET
     ) -> EnableOutput[BooleanSocket]:
         """Create Enable Output with operation 'Boolean'."""
         return EnableOutput(data_type="BOOLEAN", enable=enable, value=value)
 
     @classmethod
     def vector(
-        cls, enable: InputBoolean = False, value: InputVector = UNSET
+        cls, enable: InputBoolean = UNSET, value: InputVector = UNSET
     ) -> EnableOutput[VectorSocket]:
         """Create Enable Output with operation 'Vector'."""
         return EnableOutput(data_type="VECTOR", enable=enable, value=value)
 
     @classmethod
     def color(
-        cls, enable: InputBoolean = False, value: InputColor = UNSET
+        cls, enable: InputBoolean = UNSET, value: InputColor = UNSET
     ) -> EnableOutput[ColorSocket]:
         """Create Enable Output with operation 'Color'."""
         return EnableOutput(data_type="RGBA", enable=enable, value=value)
 
     @classmethod
     def string(
-        cls, enable: InputBoolean = False, value: InputString = UNSET
+        cls, enable: InputBoolean = UNSET, value: InputString = UNSET
     ) -> EnableOutput[StringSocket]:
         """Create Enable Output with operation 'String'."""
         return EnableOutput(data_type="STRING", enable=enable, value=value)
 
     @classmethod
     def menu(
-        cls, enable: InputBoolean = False, value: InputMenu = UNSET
+        cls, enable: InputBoolean = UNSET, value: InputMenu = UNSET
     ) -> EnableOutput[MenuSocket]:
         """Create Enable Output with operation 'Menu'."""
         return EnableOutput(data_type="MENU", enable=enable, value=value)
 
     @classmethod
     def shader(
-        cls, enable: InputBoolean = False, value: InputShader = UNSET
+        cls, enable: InputBoolean = UNSET, value: InputShader = UNSET
     ) -> EnableOutput[ShaderSocket]:
         """Create Enable Output with operation 'Shader'."""
         return EnableOutput(data_type="SHADER", enable=enable, value=value)
 
     @classmethod
     def bundle(
-        cls, enable: InputBoolean = False, value: InputBundle = UNSET
+        cls, enable: InputBoolean = UNSET, value: InputBundle = UNSET
     ) -> EnableOutput[BundleSocket]:
         """Create Enable Output with operation 'Bundle'."""
         return EnableOutput(data_type="BUNDLE", enable=enable, value=value)
 
     @classmethod
     def closure(
-        cls, enable: InputBoolean = False, value: InputClosure = UNSET
+        cls, enable: InputBoolean = UNSET, value: InputClosure = UNSET
     ) -> EnableOutput[ClosureSocket]:
         """Create Enable Output with operation 'Closure'."""
         return EnableOutput(data_type="CLOSURE", enable=enable, value=value)

@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import math
 from typing import TYPE_CHECKING, Literal
 
 import bpy
@@ -40,6 +39,7 @@ from ...types import (
     InputRotation,
     InputString,
     InputVector,
+    Unset,
 )
 from .._mixins import _SwitchMixin
 
@@ -54,6 +54,7 @@ class AlphaConvert(BaseNode):
         Image
     type : InputMenu | Literal['To Premultiplied', 'To Straight']
         Type
+        Default in Blender 5.3: ``"To Premultiplied"``.
 
     Inputs
     ------
@@ -91,8 +92,7 @@ class AlphaConvert(BaseNode):
     def __init__(
         self,
         image: InputColor = UNSET,
-        type: InputMenu
-        | Literal["To Premultiplied", "To Straight"] = "To Premultiplied",
+        type: InputMenu | Literal["To Premultiplied", "To Straight"] = UNSET,
     ):
         super().__init__()
         key_args = {"Image": image, "Type": type}
@@ -118,12 +118,16 @@ class CombineColor(BaseNode):
     ----------
     red : InputFloat
         Red
+        Default in Blender 5.3: ``0.0``.
     green : InputFloat
         Green
+        Default in Blender 5.3: ``0.0``.
     blue : InputFloat
         Blue
+        Default in Blender 5.3: ``0.0``.
     alpha : InputFloat
         Alpha
+        Default in Blender 5.3: ``1.0``.
 
     Inputs
     ------
@@ -168,29 +172,29 @@ class CombineColor(BaseNode):
 
     def __init__(
         self,
-        red: InputFloat = 0.0,
-        green: InputFloat = 0.0,
-        blue: InputFloat = 0.0,
-        alpha: InputFloat = 1.0,
+        red: InputFloat = UNSET,
+        green: InputFloat = UNSET,
+        blue: InputFloat = UNSET,
+        alpha: InputFloat = UNSET,
         *,
-        mode: Literal["RGB", "HSV", "HSL", "YCC", "YUV"] = "RGB",
-        ycc_mode: Literal["ITUBT601", "ITUBT709", "JFIF"] = "ITUBT709",
+        mode: Literal["RGB", "HSV", "HSL", "YCC", "YUV"] | Unset = UNSET,
+        ycc_mode: Literal["ITUBT601", "ITUBT709", "JFIF"] | Unset = UNSET,
     ):
         super().__init__()
         key_args = {"Red": red, "Green": green, "Blue": blue, "Alpha": alpha}
-        self.mode = mode
-        self.ycc_mode = ycc_mode
+        self._init_setting("mode", "mode", mode)
+        self._init_setting("ycc_mode", "ycc_mode", ycc_mode)
         self._establish_links(**key_args)
 
     @classmethod
     def rgb(
         cls,
-        red: InputFloat = 0.0,
-        green: InputFloat = 0.0,
-        blue: InputFloat = 0.0,
-        alpha: InputFloat = 1.0,
+        red: InputFloat = UNSET,
+        green: InputFloat = UNSET,
+        blue: InputFloat = UNSET,
+        alpha: InputFloat = UNSET,
         *,
-        ycc_mode: Literal["ITUBT601", "ITUBT709", "JFIF"] = "ITUBT709",
+        ycc_mode: Literal["ITUBT601", "ITUBT709", "JFIF"] | Unset = UNSET,
     ) -> CombineColor:
         """Create Combine Color with operation 'RGB'. Use RGB (Red, Green, Blue) color processing"""
         return cls(
@@ -200,12 +204,12 @@ class CombineColor(BaseNode):
     @classmethod
     def hsv(
         cls,
-        red: InputFloat = 0.0,
-        green: InputFloat = 0.0,
-        blue: InputFloat = 0.0,
-        alpha: InputFloat = 1.0,
+        red: InputFloat = UNSET,
+        green: InputFloat = UNSET,
+        blue: InputFloat = UNSET,
+        alpha: InputFloat = UNSET,
         *,
-        ycc_mode: Literal["ITUBT601", "ITUBT709", "JFIF"] = "ITUBT709",
+        ycc_mode: Literal["ITUBT601", "ITUBT709", "JFIF"] | Unset = UNSET,
     ) -> CombineColor:
         """Create Combine Color with operation 'HSV'. Use HSV (Hue, Saturation, Value) color processing"""
         return cls(
@@ -215,12 +219,12 @@ class CombineColor(BaseNode):
     @classmethod
     def hsl(
         cls,
-        red: InputFloat = 0.0,
-        green: InputFloat = 0.0,
-        blue: InputFloat = 0.0,
-        alpha: InputFloat = 1.0,
+        red: InputFloat = UNSET,
+        green: InputFloat = UNSET,
+        blue: InputFloat = UNSET,
+        alpha: InputFloat = UNSET,
         *,
-        ycc_mode: Literal["ITUBT601", "ITUBT709", "JFIF"] = "ITUBT709",
+        ycc_mode: Literal["ITUBT601", "ITUBT709", "JFIF"] | Unset = UNSET,
     ) -> CombineColor:
         """Create Combine Color with operation 'HSL'. Use HSL (Hue, Saturation, Lightness) color processing"""
         return cls(
@@ -230,12 +234,12 @@ class CombineColor(BaseNode):
     @classmethod
     def ycbcr(
         cls,
-        red: InputFloat = 0.0,
-        green: InputFloat = 0.0,
-        blue: InputFloat = 0.0,
-        alpha: InputFloat = 1.0,
+        red: InputFloat = UNSET,
+        green: InputFloat = UNSET,
+        blue: InputFloat = UNSET,
+        alpha: InputFloat = UNSET,
         *,
-        ycc_mode: Literal["ITUBT601", "ITUBT709", "JFIF"] = "ITUBT709",
+        ycc_mode: Literal["ITUBT601", "ITUBT709", "JFIF"] | Unset = UNSET,
     ) -> CombineColor:
         """Create Combine Color with operation 'YCbCr'. Use YCbCr (Y - luma, Cb - blue-difference chroma, Cr - red-difference chroma) color processing"""
         return cls(
@@ -245,12 +249,12 @@ class CombineColor(BaseNode):
     @classmethod
     def yuv(
         cls,
-        red: InputFloat = 0.0,
-        green: InputFloat = 0.0,
-        blue: InputFloat = 0.0,
-        alpha: InputFloat = 1.0,
+        red: InputFloat = UNSET,
+        green: InputFloat = UNSET,
+        blue: InputFloat = UNSET,
+        alpha: InputFloat = UNSET,
         *,
-        ycc_mode: Literal["ITUBT601", "ITUBT709", "JFIF"] = "ITUBT709",
+        ycc_mode: Literal["ITUBT601", "ITUBT709", "JFIF"] | Unset = UNSET,
     ) -> CombineColor:
         """Create Combine Color with operation 'YUV'. Use YUV (Y - luma, U V - chroma) color processing"""
         return cls(
@@ -286,6 +290,7 @@ class Compare[T](BaseNode):
         B
     epsilon : InputFloat
         Epsilon
+        Default in Blender 5.3: ``0.001``.
 
     Inputs
     ------
@@ -328,7 +333,7 @@ class Compare[T](BaseNode):
         self,
         a: InputAny = UNSET,
         b: InputAny = UNSET,
-        epsilon: InputFloat = None,
+        epsilon: InputFloat = UNSET,
         *,
         operation: Literal[
             "LESS_THAN",
@@ -337,18 +342,17 @@ class Compare[T](BaseNode):
             "GREATER_EQUAL",
             "EQUAL",
             "NOT_EQUAL",
-        ] = "GREATER_THAN",
-        data_type: Literal[
-            "FLOAT", "INT", "VECTOR", "RGBA", "STRING", "OBJECT", "FONT"
-        ] = "FLOAT",
-        mode: Literal[
-            "ELEMENT", "LENGTH", "AVERAGE", "DOT_PRODUCT", "DIRECTION"
-        ] = "ELEMENT",
+        ]
+        | Unset = UNSET,
+        data_type: Literal["FLOAT", "INT", "VECTOR", "RGBA", "STRING", "OBJECT", "FONT"]
+        | Unset = UNSET,
+        mode: Literal["ELEMENT", "LENGTH", "AVERAGE", "DOT_PRODUCT", "DIRECTION"]
+        | Unset = UNSET,
     ):
         super().__init__()
-        self.operation = operation
-        self.data_type = data_type
-        self.mode = mode
+        self._init_setting("operation", "operation", operation)
+        self._init_setting("data_type", "data_type", data_type)
+        self._init_setting("mode", "mode", mode)
         _all_args = {"A": a, "B": b, "Epsilon": epsilon}
         assert self.node.inputs is not None
         _socket_ids = {s.identifier for s in self.node.inputs}
@@ -358,15 +362,13 @@ class Compare[T](BaseNode):
     @classmethod
     def less_than(
         cls,
-        a: InputFloat = 0.0,
-        b: InputFloat = 0.0,
+        a: InputFloat = UNSET,
+        b: InputFloat = UNSET,
         *,
-        data_type: Literal[
-            "FLOAT", "INT", "VECTOR", "RGBA", "STRING", "OBJECT", "FONT"
-        ] = "FLOAT",
-        mode: Literal[
-            "ELEMENT", "LENGTH", "AVERAGE", "DOT_PRODUCT", "DIRECTION"
-        ] = "ELEMENT",
+        data_type: Literal["FLOAT", "INT", "VECTOR", "RGBA", "STRING", "OBJECT", "FONT"]
+        | Unset = UNSET,
+        mode: Literal["ELEMENT", "LENGTH", "AVERAGE", "DOT_PRODUCT", "DIRECTION"]
+        | Unset = UNSET,
     ) -> Compare[FloatSocket]:
         """Create Compare with operation 'Less Than'. True when the first input is smaller than second input"""
         return Compare(operation="LESS_THAN", a=a, b=b, data_type=data_type, mode=mode)
@@ -374,15 +376,13 @@ class Compare[T](BaseNode):
     @classmethod
     def less_than_or_equal(
         cls,
-        a: InputFloat = 0.0,
-        b: InputFloat = 0.0,
+        a: InputFloat = UNSET,
+        b: InputFloat = UNSET,
         *,
-        data_type: Literal[
-            "FLOAT", "INT", "VECTOR", "RGBA", "STRING", "OBJECT", "FONT"
-        ] = "FLOAT",
-        mode: Literal[
-            "ELEMENT", "LENGTH", "AVERAGE", "DOT_PRODUCT", "DIRECTION"
-        ] = "ELEMENT",
+        data_type: Literal["FLOAT", "INT", "VECTOR", "RGBA", "STRING", "OBJECT", "FONT"]
+        | Unset = UNSET,
+        mode: Literal["ELEMENT", "LENGTH", "AVERAGE", "DOT_PRODUCT", "DIRECTION"]
+        | Unset = UNSET,
     ) -> Compare[FloatSocket]:
         """Create Compare with operation 'Less Than or Equal'. True when the first input is smaller than the second input or equal"""
         return Compare(operation="LESS_EQUAL", a=a, b=b, data_type=data_type, mode=mode)
@@ -390,15 +390,13 @@ class Compare[T](BaseNode):
     @classmethod
     def greater_than(
         cls,
-        a: InputFloat = 0.0,
-        b: InputFloat = 0.0,
+        a: InputFloat = UNSET,
+        b: InputFloat = UNSET,
         *,
-        data_type: Literal[
-            "FLOAT", "INT", "VECTOR", "RGBA", "STRING", "OBJECT", "FONT"
-        ] = "FLOAT",
-        mode: Literal[
-            "ELEMENT", "LENGTH", "AVERAGE", "DOT_PRODUCT", "DIRECTION"
-        ] = "ELEMENT",
+        data_type: Literal["FLOAT", "INT", "VECTOR", "RGBA", "STRING", "OBJECT", "FONT"]
+        | Unset = UNSET,
+        mode: Literal["ELEMENT", "LENGTH", "AVERAGE", "DOT_PRODUCT", "DIRECTION"]
+        | Unset = UNSET,
     ) -> Compare[FloatSocket]:
         """Create Compare with operation 'Greater Than'. True when the first input is greater than the second input"""
         return Compare(
@@ -408,15 +406,13 @@ class Compare[T](BaseNode):
     @classmethod
     def greater_than_or_equal(
         cls,
-        a: InputFloat = 0.0,
-        b: InputFloat = 0.0,
+        a: InputFloat = UNSET,
+        b: InputFloat = UNSET,
         *,
-        data_type: Literal[
-            "FLOAT", "INT", "VECTOR", "RGBA", "STRING", "OBJECT", "FONT"
-        ] = "FLOAT",
-        mode: Literal[
-            "ELEMENT", "LENGTH", "AVERAGE", "DOT_PRODUCT", "DIRECTION"
-        ] = "ELEMENT",
+        data_type: Literal["FLOAT", "INT", "VECTOR", "RGBA", "STRING", "OBJECT", "FONT"]
+        | Unset = UNSET,
+        mode: Literal["ELEMENT", "LENGTH", "AVERAGE", "DOT_PRODUCT", "DIRECTION"]
+        | Unset = UNSET,
     ) -> Compare[FloatSocket]:
         """Create Compare with operation 'Greater Than or Equal'. True when the first input is greater than the second input or equal"""
         return Compare(
@@ -426,16 +422,14 @@ class Compare[T](BaseNode):
     @classmethod
     def equal(
         cls,
-        a: InputFloat = 0.0,
-        b: InputFloat = 0.0,
-        epsilon: InputFloat = 0.001,
+        a: InputFloat = UNSET,
+        b: InputFloat = UNSET,
+        epsilon: InputFloat = UNSET,
         *,
-        data_type: Literal[
-            "FLOAT", "INT", "VECTOR", "RGBA", "STRING", "OBJECT", "FONT"
-        ] = "FLOAT",
-        mode: Literal[
-            "ELEMENT", "LENGTH", "AVERAGE", "DOT_PRODUCT", "DIRECTION"
-        ] = "ELEMENT",
+        data_type: Literal["FLOAT", "INT", "VECTOR", "RGBA", "STRING", "OBJECT", "FONT"]
+        | Unset = UNSET,
+        mode: Literal["ELEMENT", "LENGTH", "AVERAGE", "DOT_PRODUCT", "DIRECTION"]
+        | Unset = UNSET,
     ) -> Compare[FloatSocket]:
         """Create Compare with operation 'Equal'. True when both inputs are approximately equal"""
         return Compare(
@@ -445,16 +439,14 @@ class Compare[T](BaseNode):
     @classmethod
     def not_equal(
         cls,
-        a: InputFloat = 0.0,
-        b: InputFloat = 0.0,
-        epsilon: InputFloat = 0.001,
+        a: InputFloat = UNSET,
+        b: InputFloat = UNSET,
+        epsilon: InputFloat = UNSET,
         *,
-        data_type: Literal[
-            "FLOAT", "INT", "VECTOR", "RGBA", "STRING", "OBJECT", "FONT"
-        ] = "FLOAT",
-        mode: Literal[
-            "ELEMENT", "LENGTH", "AVERAGE", "DOT_PRODUCT", "DIRECTION"
-        ] = "ELEMENT",
+        data_type: Literal["FLOAT", "INT", "VECTOR", "RGBA", "STRING", "OBJECT", "FONT"]
+        | Unset = UNSET,
+        mode: Literal["ELEMENT", "LENGTH", "AVERAGE", "DOT_PRODUCT", "DIRECTION"]
+        | Unset = UNSET,
     ) -> Compare[FloatSocket]:
         """Create Compare with operation 'Not Equal'. True when both inputs are not approximately equal"""
         return Compare(
@@ -469,8 +461,8 @@ class Compare[T](BaseNode):
     @classmethod
     def float(
         cls,
-        a: InputFloat = 0.0,
-        b: InputFloat = 0.0,
+        a: InputFloat = UNSET,
+        b: InputFloat = UNSET,
         *,
         operation: Literal[
             "LESS_THAN",
@@ -479,10 +471,10 @@ class Compare[T](BaseNode):
             "GREATER_EQUAL",
             "EQUAL",
             "NOT_EQUAL",
-        ] = "GREATER_THAN",
-        mode: Literal[
-            "ELEMENT", "LENGTH", "AVERAGE", "DOT_PRODUCT", "DIRECTION"
-        ] = "ELEMENT",
+        ]
+        | Unset = UNSET,
+        mode: Literal["ELEMENT", "LENGTH", "AVERAGE", "DOT_PRODUCT", "DIRECTION"]
+        | Unset = UNSET,
     ) -> Compare[FloatSocket]:
         """Create Compare with operation 'Float'."""
         return Compare(data_type="FLOAT", a=a, b=b, operation=operation, mode=mode)
@@ -490,8 +482,8 @@ class Compare[T](BaseNode):
     @classmethod
     def integer(
         cls,
-        a: InputInteger = 0,
-        b: InputInteger = 0,
+        a: InputInteger = UNSET,
+        b: InputInteger = UNSET,
         *,
         operation: Literal[
             "LESS_THAN",
@@ -500,10 +492,10 @@ class Compare[T](BaseNode):
             "GREATER_EQUAL",
             "EQUAL",
             "NOT_EQUAL",
-        ] = "GREATER_THAN",
-        mode: Literal[
-            "ELEMENT", "LENGTH", "AVERAGE", "DOT_PRODUCT", "DIRECTION"
-        ] = "ELEMENT",
+        ]
+        | Unset = UNSET,
+        mode: Literal["ELEMENT", "LENGTH", "AVERAGE", "DOT_PRODUCT", "DIRECTION"]
+        | Unset = UNSET,
     ) -> Compare[IntegerSocket]:
         """Create Compare with operation 'Integer'."""
         return Compare(data_type="INT", a=a, b=b, operation=operation, mode=mode)
@@ -511,8 +503,8 @@ class Compare[T](BaseNode):
     @classmethod
     def vector(
         cls,
-        a: InputVector = (0.0, 0.0, 0.0),
-        b: InputVector = (0.0, 0.0, 0.0),
+        a: InputVector = UNSET,
+        b: InputVector = UNSET,
         *,
         operation: Literal[
             "LESS_THAN",
@@ -521,10 +513,10 @@ class Compare[T](BaseNode):
             "GREATER_EQUAL",
             "EQUAL",
             "NOT_EQUAL",
-        ] = "GREATER_THAN",
-        mode: Literal[
-            "ELEMENT", "LENGTH", "AVERAGE", "DOT_PRODUCT", "DIRECTION"
-        ] = "ELEMENT",
+        ]
+        | Unset = UNSET,
+        mode: Literal["ELEMENT", "LENGTH", "AVERAGE", "DOT_PRODUCT", "DIRECTION"]
+        | Unset = UNSET,
     ) -> Compare[VectorSocket]:
         """Create Compare with operation 'Vector'."""
         return Compare(data_type="VECTOR", a=a, b=b, operation=operation, mode=mode)
@@ -532,9 +524,9 @@ class Compare[T](BaseNode):
     @classmethod
     def color(
         cls,
-        a: InputColor = (0.8, 0.8, 0.8, 1.0),
-        b: InputColor = (0.8, 0.8, 0.8, 1.0),
-        epsilon: InputFloat = 0.001,
+        a: InputColor = UNSET,
+        b: InputColor = UNSET,
+        epsilon: InputFloat = UNSET,
         *,
         operation: Literal[
             "LESS_THAN",
@@ -543,10 +535,10 @@ class Compare[T](BaseNode):
             "GREATER_EQUAL",
             "EQUAL",
             "NOT_EQUAL",
-        ] = "GREATER_THAN",
-        mode: Literal[
-            "ELEMENT", "LENGTH", "AVERAGE", "DOT_PRODUCT", "DIRECTION"
-        ] = "ELEMENT",
+        ]
+        | Unset = UNSET,
+        mode: Literal["ELEMENT", "LENGTH", "AVERAGE", "DOT_PRODUCT", "DIRECTION"]
+        | Unset = UNSET,
     ) -> Compare[ColorSocket]:
         """Create Compare with operation 'Color'."""
         return Compare(
@@ -556,8 +548,8 @@ class Compare[T](BaseNode):
     @classmethod
     def string(
         cls,
-        a: InputString = "",
-        b: InputString = "",
+        a: InputString = UNSET,
+        b: InputString = UNSET,
         *,
         operation: Literal[
             "LESS_THAN",
@@ -566,10 +558,10 @@ class Compare[T](BaseNode):
             "GREATER_EQUAL",
             "EQUAL",
             "NOT_EQUAL",
-        ] = "GREATER_THAN",
-        mode: Literal[
-            "ELEMENT", "LENGTH", "AVERAGE", "DOT_PRODUCT", "DIRECTION"
-        ] = "ELEMENT",
+        ]
+        | Unset = UNSET,
+        mode: Literal["ELEMENT", "LENGTH", "AVERAGE", "DOT_PRODUCT", "DIRECTION"]
+        | Unset = UNSET,
     ) -> Compare[StringSocket]:
         """Create Compare with operation 'String'."""
         return Compare(data_type="STRING", a=a, b=b, operation=operation, mode=mode)
@@ -587,10 +579,10 @@ class Compare[T](BaseNode):
             "GREATER_EQUAL",
             "EQUAL",
             "NOT_EQUAL",
-        ] = "GREATER_THAN",
-        mode: Literal[
-            "ELEMENT", "LENGTH", "AVERAGE", "DOT_PRODUCT", "DIRECTION"
-        ] = "ELEMENT",
+        ]
+        | Unset = UNSET,
+        mode: Literal["ELEMENT", "LENGTH", "AVERAGE", "DOT_PRODUCT", "DIRECTION"]
+        | Unset = UNSET,
     ) -> Compare[ObjectSocket]:
         """Create Compare with operation 'Object'."""
         return Compare(data_type="OBJECT", a=a, b=b, operation=operation, mode=mode)
@@ -608,10 +600,10 @@ class Compare[T](BaseNode):
             "GREATER_EQUAL",
             "EQUAL",
             "NOT_EQUAL",
-        ] = "GREATER_THAN",
-        mode: Literal[
-            "ELEMENT", "LENGTH", "AVERAGE", "DOT_PRODUCT", "DIRECTION"
-        ] = "ELEMENT",
+        ]
+        | Unset = UNSET,
+        mode: Literal["ELEMENT", "LENGTH", "AVERAGE", "DOT_PRODUCT", "DIRECTION"]
+        | Unset = UNSET,
     ) -> Compare[FontSocket]:
         """Create Compare with operation 'Font'."""
         return Compare(data_type="FONT", a=a, b=b, operation=operation, mode=mode)
@@ -619,9 +611,9 @@ class Compare[T](BaseNode):
     @classmethod
     def element_wise(
         cls,
-        a: InputFloat = 0.0,
-        b: InputFloat = 0.0,
-        epsilon: InputFloat = 0.001,
+        a: InputFloat = UNSET,
+        b: InputFloat = UNSET,
+        epsilon: InputFloat = UNSET,
         *,
         operation: Literal[
             "LESS_THAN",
@@ -630,10 +622,10 @@ class Compare[T](BaseNode):
             "GREATER_EQUAL",
             "EQUAL",
             "NOT_EQUAL",
-        ] = "GREATER_THAN",
-        data_type: Literal[
-            "FLOAT", "INT", "VECTOR", "RGBA", "STRING", "OBJECT", "FONT"
-        ] = "FLOAT",
+        ]
+        | Unset = UNSET,
+        data_type: Literal["FLOAT", "INT", "VECTOR", "RGBA", "STRING", "OBJECT", "FONT"]
+        | Unset = UNSET,
     ) -> Compare[FloatSocket]:
         """Create Compare with operation 'Element-Wise'. Compare each element of the input vectors"""
         return Compare(
@@ -648,9 +640,9 @@ class Compare[T](BaseNode):
     @classmethod
     def length(
         cls,
-        a: InputFloat = 0.0,
-        b: InputFloat = 0.0,
-        epsilon: InputFloat = 0.001,
+        a: InputFloat = UNSET,
+        b: InputFloat = UNSET,
+        epsilon: InputFloat = UNSET,
         *,
         operation: Literal[
             "LESS_THAN",
@@ -659,10 +651,10 @@ class Compare[T](BaseNode):
             "GREATER_EQUAL",
             "EQUAL",
             "NOT_EQUAL",
-        ] = "GREATER_THAN",
-        data_type: Literal[
-            "FLOAT", "INT", "VECTOR", "RGBA", "STRING", "OBJECT", "FONT"
-        ] = "FLOAT",
+        ]
+        | Unset = UNSET,
+        data_type: Literal["FLOAT", "INT", "VECTOR", "RGBA", "STRING", "OBJECT", "FONT"]
+        | Unset = UNSET,
     ) -> Compare[FloatSocket]:
         """Create Compare with operation 'Length'. Compare the length of the input vectors"""
         return Compare(
@@ -677,9 +669,9 @@ class Compare[T](BaseNode):
     @classmethod
     def average(
         cls,
-        a: InputFloat = 0.0,
-        b: InputFloat = 0.0,
-        epsilon: InputFloat = 0.001,
+        a: InputFloat = UNSET,
+        b: InputFloat = UNSET,
+        epsilon: InputFloat = UNSET,
         *,
         operation: Literal[
             "LESS_THAN",
@@ -688,10 +680,10 @@ class Compare[T](BaseNode):
             "GREATER_EQUAL",
             "EQUAL",
             "NOT_EQUAL",
-        ] = "GREATER_THAN",
-        data_type: Literal[
-            "FLOAT", "INT", "VECTOR", "RGBA", "STRING", "OBJECT", "FONT"
-        ] = "FLOAT",
+        ]
+        | Unset = UNSET,
+        data_type: Literal["FLOAT", "INT", "VECTOR", "RGBA", "STRING", "OBJECT", "FONT"]
+        | Unset = UNSET,
     ) -> Compare[FloatSocket]:
         """Create Compare with operation 'Average'. Compare the average of the input vectors elements"""
         return Compare(
@@ -706,9 +698,9 @@ class Compare[T](BaseNode):
     @classmethod
     def dot_product(
         cls,
-        a: InputFloat = 0.0,
-        b: InputFloat = 0.0,
-        epsilon: InputFloat = 0.001,
+        a: InputFloat = UNSET,
+        b: InputFloat = UNSET,
+        epsilon: InputFloat = UNSET,
         *,
         operation: Literal[
             "LESS_THAN",
@@ -717,10 +709,10 @@ class Compare[T](BaseNode):
             "GREATER_EQUAL",
             "EQUAL",
             "NOT_EQUAL",
-        ] = "GREATER_THAN",
-        data_type: Literal[
-            "FLOAT", "INT", "VECTOR", "RGBA", "STRING", "OBJECT", "FONT"
-        ] = "FLOAT",
+        ]
+        | Unset = UNSET,
+        data_type: Literal["FLOAT", "INT", "VECTOR", "RGBA", "STRING", "OBJECT", "FONT"]
+        | Unset = UNSET,
     ) -> Compare[FloatSocket]:
         """Create Compare with operation 'Dot Product'. Compare the dot products of the input vectors"""
         return Compare(
@@ -735,9 +727,9 @@ class Compare[T](BaseNode):
     @classmethod
     def direction(
         cls,
-        a: InputFloat = 0.0,
-        b: InputFloat = 0.0,
-        epsilon: InputFloat = 0.001,
+        a: InputFloat = UNSET,
+        b: InputFloat = UNSET,
+        epsilon: InputFloat = UNSET,
         *,
         operation: Literal[
             "LESS_THAN",
@@ -746,10 +738,10 @@ class Compare[T](BaseNode):
             "GREATER_EQUAL",
             "EQUAL",
             "NOT_EQUAL",
-        ] = "GREATER_THAN",
-        data_type: Literal[
-            "FLOAT", "INT", "VECTOR", "RGBA", "STRING", "OBJECT", "FONT"
-        ] = "FLOAT",
+        ]
+        | Unset = UNSET,
+        data_type: Literal["FLOAT", "INT", "VECTOR", "RGBA", "STRING", "OBJECT", "FONT"]
+        | Unset = UNSET,
     ) -> Compare[FloatSocket]:
         """Create Compare with operation 'Direction'. Compare the direction of the input vectors"""
         return Compare(
@@ -817,8 +809,10 @@ class ConvertToDisplay(BaseNode):
     ----------
     image : InputColor
         Image
+        Default in Blender 5.3: ``(1.0, 1.0, 1.0, 1.0)``.
     invert : InputBoolean
         Invert
+        Default in Blender 5.3: ``False``.
 
     Inputs
     ------
@@ -855,8 +849,8 @@ class ConvertToDisplay(BaseNode):
 
     def __init__(
         self,
-        image: InputColor = (1.0, 1.0, 1.0, 1.0),
-        invert: InputBoolean = False,
+        image: InputColor = UNSET,
+        invert: InputBoolean = UNSET,
     ):
         super().__init__()
         key_args = {"Image": image, "Invert": invert}
@@ -874,8 +868,10 @@ class GetBundleItem[T](BaseNode):
         Bundle
     path : InputString
         Path
+        Default in Blender 5.3: ``""``.
     remove : InputBoolean
         Remove
+        Default in Blender 5.3: ``False``.
 
     Inputs
     ------
@@ -925,8 +921,8 @@ class GetBundleItem[T](BaseNode):
     def __init__(
         self,
         bundle: InputBundle = UNSET,
-        path: InputString = "",
-        remove: InputBoolean = False,
+        path: InputString = UNSET,
+        remove: InputBoolean = UNSET,
         *,
         socket_type: Literal[
             "FLOAT",
@@ -942,27 +938,26 @@ class GetBundleItem[T](BaseNode):
             "BUNDLE",
             "FONT",
             "INT_VECTOR",
-        ] = "FLOAT",
-        structure_type: Literal[
-            "AUTO", "DYNAMIC", "FIELD", "GRID", "LIST", "SINGLE"
-        ] = "AUTO",
+        ]
+        | Unset = UNSET,
+        structure_type: Literal["AUTO", "DYNAMIC", "FIELD", "GRID", "LIST", "SINGLE"]
+        | Unset = UNSET,
     ):
         super().__init__()
         key_args = {"Bundle": bundle, "Path": path, "Remove": remove}
-        self.socket_type = socket_type
-        self.structure_type = structure_type
+        self._init_setting("socket_type", "socket_type", socket_type)
+        self._init_setting("structure_type", "structure_type", structure_type)
         self._establish_links(**key_args)
 
     @classmethod
     def float(
         cls,
         bundle: InputBundle = UNSET,
-        path: InputString = "",
-        remove: InputBoolean = False,
+        path: InputString = UNSET,
+        remove: InputBoolean = UNSET,
         *,
-        structure_type: Literal[
-            "AUTO", "DYNAMIC", "FIELD", "GRID", "LIST", "SINGLE"
-        ] = "AUTO",
+        structure_type: Literal["AUTO", "DYNAMIC", "FIELD", "GRID", "LIST", "SINGLE"]
+        | Unset = UNSET,
     ) -> GetBundleItem[FloatSocket]:
         """Create Get Bundle Item with operation 'Float'."""
         return GetBundleItem(
@@ -977,12 +972,11 @@ class GetBundleItem[T](BaseNode):
     def integer(
         cls,
         bundle: InputBundle = UNSET,
-        path: InputString = "",
-        remove: InputBoolean = False,
+        path: InputString = UNSET,
+        remove: InputBoolean = UNSET,
         *,
-        structure_type: Literal[
-            "AUTO", "DYNAMIC", "FIELD", "GRID", "LIST", "SINGLE"
-        ] = "AUTO",
+        structure_type: Literal["AUTO", "DYNAMIC", "FIELD", "GRID", "LIST", "SINGLE"]
+        | Unset = UNSET,
     ) -> GetBundleItem[IntegerSocket]:
         """Create Get Bundle Item with operation 'Integer'."""
         return GetBundleItem(
@@ -997,12 +991,11 @@ class GetBundleItem[T](BaseNode):
     def boolean(
         cls,
         bundle: InputBundle = UNSET,
-        path: InputString = "",
-        remove: InputBoolean = False,
+        path: InputString = UNSET,
+        remove: InputBoolean = UNSET,
         *,
-        structure_type: Literal[
-            "AUTO", "DYNAMIC", "FIELD", "GRID", "LIST", "SINGLE"
-        ] = "AUTO",
+        structure_type: Literal["AUTO", "DYNAMIC", "FIELD", "GRID", "LIST", "SINGLE"]
+        | Unset = UNSET,
     ) -> GetBundleItem[BooleanSocket]:
         """Create Get Bundle Item with operation 'Boolean'."""
         return GetBundleItem(
@@ -1017,12 +1010,11 @@ class GetBundleItem[T](BaseNode):
     def vector(
         cls,
         bundle: InputBundle = UNSET,
-        path: InputString = "",
-        remove: InputBoolean = False,
+        path: InputString = UNSET,
+        remove: InputBoolean = UNSET,
         *,
-        structure_type: Literal[
-            "AUTO", "DYNAMIC", "FIELD", "GRID", "LIST", "SINGLE"
-        ] = "AUTO",
+        structure_type: Literal["AUTO", "DYNAMIC", "FIELD", "GRID", "LIST", "SINGLE"]
+        | Unset = UNSET,
     ) -> GetBundleItem[VectorSocket]:
         """Create Get Bundle Item with operation 'Vector'."""
         return GetBundleItem(
@@ -1037,12 +1029,11 @@ class GetBundleItem[T](BaseNode):
     def color(
         cls,
         bundle: InputBundle = UNSET,
-        path: InputString = "",
-        remove: InputBoolean = False,
+        path: InputString = UNSET,
+        remove: InputBoolean = UNSET,
         *,
-        structure_type: Literal[
-            "AUTO", "DYNAMIC", "FIELD", "GRID", "LIST", "SINGLE"
-        ] = "AUTO",
+        structure_type: Literal["AUTO", "DYNAMIC", "FIELD", "GRID", "LIST", "SINGLE"]
+        | Unset = UNSET,
     ) -> GetBundleItem[ColorSocket]:
         """Create Get Bundle Item with operation 'Color'."""
         return GetBundleItem(
@@ -1057,12 +1048,11 @@ class GetBundleItem[T](BaseNode):
     def rotation(
         cls,
         bundle: InputBundle = UNSET,
-        path: InputString = "",
-        remove: InputBoolean = False,
+        path: InputString = UNSET,
+        remove: InputBoolean = UNSET,
         *,
-        structure_type: Literal[
-            "AUTO", "DYNAMIC", "FIELD", "GRID", "LIST", "SINGLE"
-        ] = "AUTO",
+        structure_type: Literal["AUTO", "DYNAMIC", "FIELD", "GRID", "LIST", "SINGLE"]
+        | Unset = UNSET,
     ) -> GetBundleItem[RotationSocket]:
         """Create Get Bundle Item with operation 'Rotation'."""
         return GetBundleItem(
@@ -1077,12 +1067,11 @@ class GetBundleItem[T](BaseNode):
     def matrix(
         cls,
         bundle: InputBundle = UNSET,
-        path: InputString = "",
-        remove: InputBoolean = False,
+        path: InputString = UNSET,
+        remove: InputBoolean = UNSET,
         *,
-        structure_type: Literal[
-            "AUTO", "DYNAMIC", "FIELD", "GRID", "LIST", "SINGLE"
-        ] = "AUTO",
+        structure_type: Literal["AUTO", "DYNAMIC", "FIELD", "GRID", "LIST", "SINGLE"]
+        | Unset = UNSET,
     ) -> GetBundleItem[MatrixSocket]:
         """Create Get Bundle Item with operation 'Matrix'."""
         return GetBundleItem(
@@ -1097,12 +1086,11 @@ class GetBundleItem[T](BaseNode):
     def string(
         cls,
         bundle: InputBundle = UNSET,
-        path: InputString = "",
-        remove: InputBoolean = False,
+        path: InputString = UNSET,
+        remove: InputBoolean = UNSET,
         *,
-        structure_type: Literal[
-            "AUTO", "DYNAMIC", "FIELD", "GRID", "LIST", "SINGLE"
-        ] = "AUTO",
+        structure_type: Literal["AUTO", "DYNAMIC", "FIELD", "GRID", "LIST", "SINGLE"]
+        | Unset = UNSET,
     ) -> GetBundleItem[StringSocket]:
         """Create Get Bundle Item with operation 'String'."""
         return GetBundleItem(
@@ -1117,12 +1105,11 @@ class GetBundleItem[T](BaseNode):
     def menu(
         cls,
         bundle: InputBundle = UNSET,
-        path: InputString = "",
-        remove: InputBoolean = False,
+        path: InputString = UNSET,
+        remove: InputBoolean = UNSET,
         *,
-        structure_type: Literal[
-            "AUTO", "DYNAMIC", "FIELD", "GRID", "LIST", "SINGLE"
-        ] = "AUTO",
+        structure_type: Literal["AUTO", "DYNAMIC", "FIELD", "GRID", "LIST", "SINGLE"]
+        | Unset = UNSET,
     ) -> GetBundleItem[MenuSocket]:
         """Create Get Bundle Item with operation 'Menu'."""
         return GetBundleItem(
@@ -1137,12 +1124,11 @@ class GetBundleItem[T](BaseNode):
     def object(
         cls,
         bundle: InputBundle = UNSET,
-        path: InputString = "",
-        remove: InputBoolean = False,
+        path: InputString = UNSET,
+        remove: InputBoolean = UNSET,
         *,
-        structure_type: Literal[
-            "AUTO", "DYNAMIC", "FIELD", "GRID", "LIST", "SINGLE"
-        ] = "AUTO",
+        structure_type: Literal["AUTO", "DYNAMIC", "FIELD", "GRID", "LIST", "SINGLE"]
+        | Unset = UNSET,
     ) -> GetBundleItem[ObjectSocket]:
         """Create Get Bundle Item with operation 'Object'."""
         return GetBundleItem(
@@ -1157,12 +1143,11 @@ class GetBundleItem[T](BaseNode):
     def bundle(
         cls,
         bundle: InputBundle = UNSET,
-        path: InputString = "",
-        remove: InputBoolean = False,
+        path: InputString = UNSET,
+        remove: InputBoolean = UNSET,
         *,
-        structure_type: Literal[
-            "AUTO", "DYNAMIC", "FIELD", "GRID", "LIST", "SINGLE"
-        ] = "AUTO",
+        structure_type: Literal["AUTO", "DYNAMIC", "FIELD", "GRID", "LIST", "SINGLE"]
+        | Unset = UNSET,
     ) -> GetBundleItem[BundleSocket]:
         """Create Get Bundle Item with operation 'Bundle'."""
         return GetBundleItem(
@@ -1177,12 +1162,11 @@ class GetBundleItem[T](BaseNode):
     def font(
         cls,
         bundle: InputBundle = UNSET,
-        path: InputString = "",
-        remove: InputBoolean = False,
+        path: InputString = UNSET,
+        remove: InputBoolean = UNSET,
         *,
-        structure_type: Literal[
-            "AUTO", "DYNAMIC", "FIELD", "GRID", "LIST", "SINGLE"
-        ] = "AUTO",
+        structure_type: Literal["AUTO", "DYNAMIC", "FIELD", "GRID", "LIST", "SINGLE"]
+        | Unset = UNSET,
     ) -> GetBundleItem[FontSocket]:
         """Create Get Bundle Item with operation 'Font'."""
         return GetBundleItem(
@@ -1197,12 +1181,11 @@ class GetBundleItem[T](BaseNode):
     def integer_vector(
         cls,
         bundle: InputBundle = UNSET,
-        path: InputString = "",
-        remove: InputBoolean = False,
+        path: InputString = UNSET,
+        remove: InputBoolean = UNSET,
         *,
-        structure_type: Literal[
-            "AUTO", "DYNAMIC", "FIELD", "GRID", "LIST", "SINGLE"
-        ] = "AUTO",
+        structure_type: Literal["AUTO", "DYNAMIC", "FIELD", "GRID", "LIST", "SINGLE"]
+        | Unset = UNSET,
     ) -> GetBundleItem[IntegerSocket]:
         """Create Get Bundle Item with operation 'Integer Vector'."""
         return GetBundleItem(
@@ -1217,8 +1200,8 @@ class GetBundleItem[T](BaseNode):
     def auto(
         cls,
         bundle: InputBundle = UNSET,
-        path: InputString = "",
-        remove: InputBoolean = False,
+        path: InputString = UNSET,
+        remove: InputBoolean = UNSET,
         *,
         socket_type: Literal[
             "FLOAT",
@@ -1234,7 +1217,8 @@ class GetBundleItem[T](BaseNode):
             "BUNDLE",
             "FONT",
             "INT_VECTOR",
-        ] = "FLOAT",
+        ]
+        | Unset = UNSET,
     ) -> GetBundleItem[FloatSocket]:
         """Create Get Bundle Item with operation 'Auto'. Automatically detect a good structure type based on how the socket is used"""
         return GetBundleItem(
@@ -1249,8 +1233,8 @@ class GetBundleItem[T](BaseNode):
     def dynamic(
         cls,
         bundle: InputBundle = UNSET,
-        path: InputString = "",
-        remove: InputBoolean = False,
+        path: InputString = UNSET,
+        remove: InputBoolean = UNSET,
         *,
         socket_type: Literal[
             "FLOAT",
@@ -1266,7 +1250,8 @@ class GetBundleItem[T](BaseNode):
             "BUNDLE",
             "FONT",
             "INT_VECTOR",
-        ] = "FLOAT",
+        ]
+        | Unset = UNSET,
     ) -> GetBundleItem[FloatSocket]:
         """Create Get Bundle Item with operation 'Dynamic'. Socket can work with different kinds of structures"""
         return GetBundleItem(
@@ -1281,8 +1266,8 @@ class GetBundleItem[T](BaseNode):
     def field(
         cls,
         bundle: InputBundle = UNSET,
-        path: InputString = "",
-        remove: InputBoolean = False,
+        path: InputString = UNSET,
+        remove: InputBoolean = UNSET,
         *,
         socket_type: Literal[
             "FLOAT",
@@ -1298,7 +1283,8 @@ class GetBundleItem[T](BaseNode):
             "BUNDLE",
             "FONT",
             "INT_VECTOR",
-        ] = "FLOAT",
+        ]
+        | Unset = UNSET,
     ) -> GetBundleItem[FloatSocket]:
         """Create Get Bundle Item with operation 'Field'. Socket expects a field"""
         return GetBundleItem(
@@ -1313,8 +1299,8 @@ class GetBundleItem[T](BaseNode):
     def grid(
         cls,
         bundle: InputBundle = UNSET,
-        path: InputString = "",
-        remove: InputBoolean = False,
+        path: InputString = UNSET,
+        remove: InputBoolean = UNSET,
         *,
         socket_type: Literal[
             "FLOAT",
@@ -1330,7 +1316,8 @@ class GetBundleItem[T](BaseNode):
             "BUNDLE",
             "FONT",
             "INT_VECTOR",
-        ] = "FLOAT",
+        ]
+        | Unset = UNSET,
     ) -> GetBundleItem[FloatSocket]:
         """Create Get Bundle Item with operation 'Grid'. Socket expects a grid"""
         return GetBundleItem(
@@ -1345,8 +1332,8 @@ class GetBundleItem[T](BaseNode):
     def list(
         cls,
         bundle: InputBundle = UNSET,
-        path: InputString = "",
-        remove: InputBoolean = False,
+        path: InputString = UNSET,
+        remove: InputBoolean = UNSET,
         *,
         socket_type: Literal[
             "FLOAT",
@@ -1362,7 +1349,8 @@ class GetBundleItem[T](BaseNode):
             "BUNDLE",
             "FONT",
             "INT_VECTOR",
-        ] = "FLOAT",
+        ]
+        | Unset = UNSET,
     ) -> GetBundleItem[FloatSocket]:
         """Create Get Bundle Item with operation 'List'. Socket expects a list"""
         return GetBundleItem(
@@ -1377,8 +1365,8 @@ class GetBundleItem[T](BaseNode):
     def single(
         cls,
         bundle: InputBundle = UNSET,
-        path: InputString = "",
-        remove: InputBoolean = False,
+        path: InputString = UNSET,
+        remove: InputBoolean = UNSET,
         *,
         socket_type: Literal[
             "FLOAT",
@@ -1394,7 +1382,8 @@ class GetBundleItem[T](BaseNode):
             "BUNDLE",
             "FONT",
             "INT_VECTOR",
-        ] = "FLOAT",
+        ]
+        | Unset = UNSET,
     ) -> GetBundleItem[FloatSocket]:
         """Create Get Bundle Item with operation 'Single'. Socket expects a single value"""
         return GetBundleItem(
@@ -1467,10 +1456,13 @@ class IDMask(BaseNode):
     ----------
     id_value : InputFloat
         ID value
+        Default in Blender 5.3: ``1.0``.
     index : InputInteger
         Index
+        Default in Blender 5.3: ``0``.
     anti_alias : InputBoolean
         Anti-Alias
+        Default in Blender 5.3: ``False``.
 
     Inputs
     ------
@@ -1511,9 +1503,9 @@ class IDMask(BaseNode):
 
     def __init__(
         self,
-        id_value: InputFloat = 1.0,
-        index: InputInteger = 0,
-        anti_alias: InputBoolean = False,
+        id_value: InputFloat = UNSET,
+        index: InputInteger = UNSET,
+        anti_alias: InputBoolean = UNSET,
     ):
         super().__init__()
         key_args = {"ID value": id_value, "Index": index, "Anti-Alias": anti_alias}
@@ -1577,45 +1569,42 @@ class ImplicitConversion[T](BaseNode):
             "BUNDLE",
             "FONT",
             "INT_VECTOR",
-        ] = "RGBA",
+        ]
+        | Unset = UNSET,
     ):
         super().__init__()
         key_args = {"Value": value}
-        self.data_type = data_type
+        self._init_setting("data_type", "data_type", data_type)
         self._establish_links(**key_args)
 
     @classmethod
-    def float(cls, value: InputFloat = 0.0) -> ImplicitConversion[FloatSocket]:
+    def float(cls, value: InputFloat = UNSET) -> ImplicitConversion[FloatSocket]:
         """Create Implicit Conversion with operation 'Float'."""
         return ImplicitConversion(data_type="FLOAT", value=value)
 
     @classmethod
-    def integer(cls, value: InputInteger = 0) -> ImplicitConversion[IntegerSocket]:
+    def integer(cls, value: InputInteger = UNSET) -> ImplicitConversion[IntegerSocket]:
         """Create Implicit Conversion with operation 'Integer'."""
         return ImplicitConversion(data_type="INT", value=value)
 
     @classmethod
-    def boolean(cls, value: InputBoolean = False) -> ImplicitConversion[BooleanSocket]:
+    def boolean(cls, value: InputBoolean = UNSET) -> ImplicitConversion[BooleanSocket]:
         """Create Implicit Conversion with operation 'Boolean'."""
         return ImplicitConversion(data_type="BOOLEAN", value=value)
 
     @classmethod
-    def vector(
-        cls, value: InputVector = (0.0, 0.0, 0.0)
-    ) -> ImplicitConversion[VectorSocket]:
+    def vector(cls, value: InputVector = UNSET) -> ImplicitConversion[VectorSocket]:
         """Create Implicit Conversion with operation 'Vector'."""
         return ImplicitConversion(data_type="VECTOR", value=value)
 
     @classmethod
-    def color(
-        cls, value: InputColor = (0.0, 0.0, 0.0, 1.0)
-    ) -> ImplicitConversion[ColorSocket]:
+    def color(cls, value: InputColor = UNSET) -> ImplicitConversion[ColorSocket]:
         """Create Implicit Conversion with operation 'Color'."""
         return ImplicitConversion(data_type="RGBA", value=value)
 
     @classmethod
     def rotation(
-        cls, value: InputRotation = (0.0, 0.0, 0.0)
+        cls, value: InputRotation = UNSET
     ) -> ImplicitConversion[RotationSocket]:
         """Create Implicit Conversion with operation 'Rotation'."""
         return ImplicitConversion(data_type="ROTATION", value=value)
@@ -1626,7 +1615,7 @@ class ImplicitConversion[T](BaseNode):
         return ImplicitConversion(data_type="MATRIX", value=value)
 
     @classmethod
-    def string(cls, value: InputString = "") -> ImplicitConversion[StringSocket]:
+    def string(cls, value: InputString = UNSET) -> ImplicitConversion[StringSocket]:
         """Create Implicit Conversion with operation 'String'."""
         return ImplicitConversion(data_type="STRING", value=value)
 
@@ -1652,7 +1641,7 @@ class ImplicitConversion[T](BaseNode):
 
     @classmethod
     def integer_vector(
-        cls, value: InputIntegerVector = (0, 0, 0)
+        cls, value: InputIntegerVector = UNSET
     ) -> ImplicitConversion[IntegerSocket]:
         """Create Implicit Conversion with operation 'Integer Vector'."""
         return ImplicitConversion(data_type="INT_VECTOR", value=value)
@@ -1707,8 +1696,10 @@ class Levels(BaseNode):
     ----------
     image : InputColor
         Image
+        Default in Blender 5.3: ``(0.0, 0.0, 0.0, 1.0)``.
     channel : InputMenu | Literal['Combined', 'Red', 'Green', 'Blue', 'Luminance']
         Channel
+        Default in Blender 5.3: ``"Combined"``.
 
     Inputs
     ------
@@ -1757,9 +1748,9 @@ class Levels(BaseNode):
 
     def __init__(
         self,
-        image: InputColor = (0.0, 0.0, 0.0, 1.0),
+        image: InputColor = UNSET,
         channel: InputMenu
-        | Literal["Combined", "Red", "Green", "Blue", "Luminance"] = "Combined",
+        | Literal["Combined", "Red", "Green", "Blue", "Luminance"] = UNSET,
     ):
         super().__init__()
         key_args = {"Image": image, "Channel": channel}
@@ -1775,6 +1766,7 @@ class RGBToBW(BaseNode):
     ----------
     image : InputColor
         Image
+        Default in Blender 5.3: ``(0.8, 0.8, 0.8, 1.0)``.
 
     Inputs
     ------
@@ -1805,7 +1797,7 @@ class RGBToBW(BaseNode):
         @property
         def o(self) -> _Outputs: ...
 
-    def __init__(self, image: InputColor = (0.8, 0.8, 0.8, 1.0)):
+    def __init__(self, image: InputColor = UNSET):
         super().__init__()
         key_args = {"Image": image}
 
@@ -1820,10 +1812,13 @@ class RelativeToPixel(BaseNode):
     ----------
     vector_value : InputVector
         Value
+        Default in Blender 5.3: ``(0.0, 0.0)``.
     float_value : InputFloat
         Value
+        Default in Blender 5.3: ``0.0``.
     image : InputColor
         Image
+        Default in Blender 5.3: ``(0.8, 0.8, 0.8, 1.0)``.
 
     Inputs
     ------
@@ -1868,14 +1863,15 @@ class RelativeToPixel(BaseNode):
 
     def __init__(
         self,
-        vector_value: InputVector = (0.0, 0.0),
-        float_value: InputFloat = 0.0,
-        image: InputColor = (0.8, 0.8, 0.8, 1.0),
+        vector_value: InputVector = UNSET,
+        float_value: InputFloat = UNSET,
+        image: InputColor = UNSET,
         *,
-        data_type: Literal["FLOAT", "VECTOR"] = "FLOAT",
+        data_type: Literal["FLOAT", "VECTOR"] | Unset = UNSET,
         reference_dimension: Literal[
             "PER_DIMENSION", "X", "Y", "Greater", "Smaller", "Diagonal"
-        ] = "X",
+        ]
+        | Unset = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -1883,19 +1879,22 @@ class RelativeToPixel(BaseNode):
             "Float Value": float_value,
             "Image": image,
         }
-        self.data_type = data_type
-        self.reference_dimension = reference_dimension
+        self._init_setting("data_type", "data_type", data_type)
+        self._init_setting(
+            "reference_dimension", "reference_dimension", reference_dimension
+        )
         self._establish_links(**key_args)
 
     @classmethod
     def float(
         cls,
-        float_value: InputFloat = 0.0,
-        image: InputColor = (0.8, 0.8, 0.8, 1.0),
+        float_value: InputFloat = UNSET,
+        image: InputColor = UNSET,
         *,
         reference_dimension: Literal[
             "PER_DIMENSION", "X", "Y", "Greater", "Smaller", "Diagonal"
-        ] = "X",
+        ]
+        | Unset = UNSET,
     ) -> RelativeToPixel:
         """Create Relative To Pixel with operation 'Float'. Float value"""
         return cls(
@@ -1908,12 +1907,13 @@ class RelativeToPixel(BaseNode):
     @classmethod
     def vector(
         cls,
-        vector_value: InputVector = (0.0, 0.0),
-        image: InputColor = (0.8, 0.8, 0.8, 1.0),
+        vector_value: InputVector = UNSET,
+        image: InputColor = UNSET,
         *,
         reference_dimension: Literal[
             "PER_DIMENSION", "X", "Y", "Greater", "Smaller", "Diagonal"
-        ] = "X",
+        ]
+        | Unset = UNSET,
     ) -> RelativeToPixel:
         """Create Relative To Pixel with operation 'Vector'. Vector value"""
         return cls(
@@ -1953,6 +1953,7 @@ class SeparateColor(BaseNode):
     ----------
     image : InputColor
         Image
+        Default in Blender 5.3: ``(1.0, 1.0, 1.0, 1.0)``.
 
     Inputs
     ------
@@ -1997,23 +1998,23 @@ class SeparateColor(BaseNode):
 
     def __init__(
         self,
-        image: InputColor = (1.0, 1.0, 1.0, 1.0),
+        image: InputColor = UNSET,
         *,
-        mode: Literal["RGB", "HSV", "HSL", "YCC", "YUV"] = "RGB",
-        ycc_mode: Literal["ITUBT601", "ITUBT709", "JFIF"] = "ITUBT709",
+        mode: Literal["RGB", "HSV", "HSL", "YCC", "YUV"] | Unset = UNSET,
+        ycc_mode: Literal["ITUBT601", "ITUBT709", "JFIF"] | Unset = UNSET,
     ):
         super().__init__()
         key_args = {"Image": image}
-        self.mode = mode
-        self.ycc_mode = ycc_mode
+        self._init_setting("mode", "mode", mode)
+        self._init_setting("ycc_mode", "ycc_mode", ycc_mode)
         self._establish_links(**key_args)
 
     @classmethod
     def rgb(
         cls,
-        image: InputColor = (1.0, 1.0, 1.0, 1.0),
+        image: InputColor = UNSET,
         *,
-        ycc_mode: Literal["ITUBT601", "ITUBT709", "JFIF"] = "ITUBT709",
+        ycc_mode: Literal["ITUBT601", "ITUBT709", "JFIF"] | Unset = UNSET,
     ) -> SeparateColor:
         """Create Separate Color with operation 'RGB'. Use RGB (Red, Green, Blue) color processing"""
         return cls(mode="RGB", image=image, ycc_mode=ycc_mode)
@@ -2021,9 +2022,9 @@ class SeparateColor(BaseNode):
     @classmethod
     def hsv(
         cls,
-        image: InputColor = (1.0, 1.0, 1.0, 1.0),
+        image: InputColor = UNSET,
         *,
-        ycc_mode: Literal["ITUBT601", "ITUBT709", "JFIF"] = "ITUBT709",
+        ycc_mode: Literal["ITUBT601", "ITUBT709", "JFIF"] | Unset = UNSET,
     ) -> SeparateColor:
         """Create Separate Color with operation 'HSV'. Use HSV (Hue, Saturation, Value) color processing"""
         return cls(mode="HSV", image=image, ycc_mode=ycc_mode)
@@ -2031,9 +2032,9 @@ class SeparateColor(BaseNode):
     @classmethod
     def hsl(
         cls,
-        image: InputColor = (1.0, 1.0, 1.0, 1.0),
+        image: InputColor = UNSET,
         *,
-        ycc_mode: Literal["ITUBT601", "ITUBT709", "JFIF"] = "ITUBT709",
+        ycc_mode: Literal["ITUBT601", "ITUBT709", "JFIF"] | Unset = UNSET,
     ) -> SeparateColor:
         """Create Separate Color with operation 'HSL'. Use HSL (Hue, Saturation, Lightness) color processing"""
         return cls(mode="HSL", image=image, ycc_mode=ycc_mode)
@@ -2041,9 +2042,9 @@ class SeparateColor(BaseNode):
     @classmethod
     def ycbcr(
         cls,
-        image: InputColor = (1.0, 1.0, 1.0, 1.0),
+        image: InputColor = UNSET,
         *,
-        ycc_mode: Literal["ITUBT601", "ITUBT709", "JFIF"] = "ITUBT709",
+        ycc_mode: Literal["ITUBT601", "ITUBT709", "JFIF"] | Unset = UNSET,
     ) -> SeparateColor:
         """Create Separate Color with operation 'YCbCr'. Use YCbCr (Y - luma, Cb - blue-difference chroma, Cr - red-difference chroma) color processing"""
         return cls(mode="YCC", image=image, ycc_mode=ycc_mode)
@@ -2051,9 +2052,9 @@ class SeparateColor(BaseNode):
     @classmethod
     def yuv(
         cls,
-        image: InputColor = (1.0, 1.0, 1.0, 1.0),
+        image: InputColor = UNSET,
         *,
-        ycc_mode: Literal["ITUBT601", "ITUBT709", "JFIF"] = "ITUBT709",
+        ycc_mode: Literal["ITUBT601", "ITUBT709", "JFIF"] | Unset = UNSET,
     ) -> SeparateColor:
         """Create Separate Color with operation 'YUV'. Use YUV (Y - luma, U V - chroma) color processing"""
         return cls(mode="YUV", image=image, ycc_mode=ycc_mode)
@@ -2085,8 +2086,10 @@ class SetAlpha(BaseNode):
         Image
     alpha : InputFloat
         Alpha
+        Default in Blender 5.3: ``1.0``.
     type : InputMenu | Literal['Apply Mask', 'Replace Alpha']
         Type
+        Default in Blender 5.3: ``"Apply Mask"``.
 
     Inputs
     ------
@@ -2128,8 +2131,8 @@ class SetAlpha(BaseNode):
     def __init__(
         self,
         image: InputColor = UNSET,
-        alpha: InputFloat = 1.0,
-        type: InputMenu | Literal["Apply Mask", "Replace Alpha"] = "Apply Mask",
+        alpha: InputFloat = UNSET,
+        type: InputMenu | Literal["Apply Mask", "Replace Alpha"] = UNSET,
     ):
         super().__init__()
         key_args = {"Image": image, "Alpha": alpha, "Type": type}
@@ -2137,13 +2140,15 @@ class SetAlpha(BaseNode):
         self._establish_links(**key_args)
 
     @classmethod
-    def apply_mask(cls, image: InputColor = UNSET, alpha: InputFloat = 1.0) -> SetAlpha:
+    def apply_mask(
+        cls, image: InputColor = UNSET, alpha: InputFloat = UNSET
+    ) -> SetAlpha:
         """Create Set Alpha node with type 'Apply Mask'."""
         return cls(image=image, alpha=alpha, type="Apply Mask")
 
     @classmethod
     def replace_alpha(
-        cls, image: InputColor = UNSET, alpha: InputFloat = 1.0
+        cls, image: InputColor = UNSET, alpha: InputFloat = UNSET
     ) -> SetAlpha:
         """Create Set Alpha node with type 'Replace Alpha'."""
         return cls(image=image, alpha=alpha, type="Replace Alpha")
@@ -2157,12 +2162,16 @@ class Split(BaseNode):
     ----------
     position : InputVector
         Position
+        Default in Blender 5.3: ``(0.5, 0.5)``.
     rotation : InputFloat
         Rotation
+        Default in Blender 5.3: ``math.pi / 4``.
     image : InputColor
         Image
+        Default in Blender 5.3: ``(0.8, 0.8, 0.8, 1.0)``.
     image_001 : InputColor
         Image
+        Default in Blender 5.3: ``(0.8, 0.8, 0.8, 1.0)``.
 
     Inputs
     ------
@@ -2207,10 +2216,10 @@ class Split(BaseNode):
 
     def __init__(
         self,
-        position: InputVector = (0.5, 0.5),
-        rotation: InputFloat = math.pi / 4,
-        image: InputColor = (0.8, 0.8, 0.8, 1.0),
-        image_001: InputColor = (0.8, 0.8, 0.8, 1.0),
+        position: InputVector = UNSET,
+        rotation: InputFloat = UNSET,
+        image: InputColor = UNSET,
+        image_001: InputColor = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -2233,6 +2242,7 @@ class StoreBundleItem[T](BaseNode):
         Bundle
     path : InputString
         Path
+        Default in Blender 5.3: ``""``.
     item : InputFloat
         Item
 
@@ -2276,7 +2286,7 @@ class StoreBundleItem[T](BaseNode):
     def __init__(
         self,
         bundle: InputBundle = UNSET,
-        path: InputString = "",
+        path: InputString = UNSET,
         item: InputAny = UNSET,
         *,
         socket_type: Literal[
@@ -2293,27 +2303,26 @@ class StoreBundleItem[T](BaseNode):
             "BUNDLE",
             "FONT",
             "INT_VECTOR",
-        ] = "FLOAT",
-        structure_type: Literal[
-            "AUTO", "DYNAMIC", "FIELD", "GRID", "LIST", "SINGLE"
-        ] = "AUTO",
+        ]
+        | Unset = UNSET,
+        structure_type: Literal["AUTO", "DYNAMIC", "FIELD", "GRID", "LIST", "SINGLE"]
+        | Unset = UNSET,
     ):
         super().__init__()
         key_args = {"Bundle": bundle, "Path": path, "Item": item}
-        self.socket_type = socket_type
-        self.structure_type = structure_type
+        self._init_setting("socket_type", "socket_type", socket_type)
+        self._init_setting("structure_type", "structure_type", structure_type)
         self._establish_links(**key_args)
 
     @classmethod
     def float(
         cls,
         bundle: InputBundle = UNSET,
-        path: InputString = "",
-        item: InputFloat = 0.0,
+        path: InputString = UNSET,
+        item: InputFloat = UNSET,
         *,
-        structure_type: Literal[
-            "AUTO", "DYNAMIC", "FIELD", "GRID", "LIST", "SINGLE"
-        ] = "AUTO",
+        structure_type: Literal["AUTO", "DYNAMIC", "FIELD", "GRID", "LIST", "SINGLE"]
+        | Unset = UNSET,
     ) -> StoreBundleItem[FloatSocket]:
         """Create Store Bundle Item with operation 'Float'."""
         return StoreBundleItem(
@@ -2328,12 +2337,11 @@ class StoreBundleItem[T](BaseNode):
     def integer(
         cls,
         bundle: InputBundle = UNSET,
-        path: InputString = "",
-        item: InputInteger = 0,
+        path: InputString = UNSET,
+        item: InputInteger = UNSET,
         *,
-        structure_type: Literal[
-            "AUTO", "DYNAMIC", "FIELD", "GRID", "LIST", "SINGLE"
-        ] = "AUTO",
+        structure_type: Literal["AUTO", "DYNAMIC", "FIELD", "GRID", "LIST", "SINGLE"]
+        | Unset = UNSET,
     ) -> StoreBundleItem[IntegerSocket]:
         """Create Store Bundle Item with operation 'Integer'."""
         return StoreBundleItem(
@@ -2348,12 +2356,11 @@ class StoreBundleItem[T](BaseNode):
     def boolean(
         cls,
         bundle: InputBundle = UNSET,
-        path: InputString = "",
-        item: InputBoolean = False,
+        path: InputString = UNSET,
+        item: InputBoolean = UNSET,
         *,
-        structure_type: Literal[
-            "AUTO", "DYNAMIC", "FIELD", "GRID", "LIST", "SINGLE"
-        ] = "AUTO",
+        structure_type: Literal["AUTO", "DYNAMIC", "FIELD", "GRID", "LIST", "SINGLE"]
+        | Unset = UNSET,
     ) -> StoreBundleItem[BooleanSocket]:
         """Create Store Bundle Item with operation 'Boolean'."""
         return StoreBundleItem(
@@ -2368,12 +2375,11 @@ class StoreBundleItem[T](BaseNode):
     def vector(
         cls,
         bundle: InputBundle = UNSET,
-        path: InputString = "",
-        item: InputVector = (0.0, 0.0, 0.0),
+        path: InputString = UNSET,
+        item: InputVector = UNSET,
         *,
-        structure_type: Literal[
-            "AUTO", "DYNAMIC", "FIELD", "GRID", "LIST", "SINGLE"
-        ] = "AUTO",
+        structure_type: Literal["AUTO", "DYNAMIC", "FIELD", "GRID", "LIST", "SINGLE"]
+        | Unset = UNSET,
     ) -> StoreBundleItem[VectorSocket]:
         """Create Store Bundle Item with operation 'Vector'."""
         return StoreBundleItem(
@@ -2388,12 +2394,11 @@ class StoreBundleItem[T](BaseNode):
     def color(
         cls,
         bundle: InputBundle = UNSET,
-        path: InputString = "",
-        item: InputColor = (0.8, 0.8, 0.8, 1.0),
+        path: InputString = UNSET,
+        item: InputColor = UNSET,
         *,
-        structure_type: Literal[
-            "AUTO", "DYNAMIC", "FIELD", "GRID", "LIST", "SINGLE"
-        ] = "AUTO",
+        structure_type: Literal["AUTO", "DYNAMIC", "FIELD", "GRID", "LIST", "SINGLE"]
+        | Unset = UNSET,
     ) -> StoreBundleItem[ColorSocket]:
         """Create Store Bundle Item with operation 'Color'."""
         return StoreBundleItem(
@@ -2408,12 +2413,11 @@ class StoreBundleItem[T](BaseNode):
     def rotation(
         cls,
         bundle: InputBundle = UNSET,
-        path: InputString = "",
-        item: InputRotation = (0.0, 0.0, 0.0),
+        path: InputString = UNSET,
+        item: InputRotation = UNSET,
         *,
-        structure_type: Literal[
-            "AUTO", "DYNAMIC", "FIELD", "GRID", "LIST", "SINGLE"
-        ] = "AUTO",
+        structure_type: Literal["AUTO", "DYNAMIC", "FIELD", "GRID", "LIST", "SINGLE"]
+        | Unset = UNSET,
     ) -> StoreBundleItem[RotationSocket]:
         """Create Store Bundle Item with operation 'Rotation'."""
         return StoreBundleItem(
@@ -2428,12 +2432,11 @@ class StoreBundleItem[T](BaseNode):
     def matrix(
         cls,
         bundle: InputBundle = UNSET,
-        path: InputString = "",
+        path: InputString = UNSET,
         item: InputMatrix = UNSET,
         *,
-        structure_type: Literal[
-            "AUTO", "DYNAMIC", "FIELD", "GRID", "LIST", "SINGLE"
-        ] = "AUTO",
+        structure_type: Literal["AUTO", "DYNAMIC", "FIELD", "GRID", "LIST", "SINGLE"]
+        | Unset = UNSET,
     ) -> StoreBundleItem[MatrixSocket]:
         """Create Store Bundle Item with operation 'Matrix'."""
         return StoreBundleItem(
@@ -2448,12 +2451,11 @@ class StoreBundleItem[T](BaseNode):
     def string(
         cls,
         bundle: InputBundle = UNSET,
-        path: InputString = "",
-        item: InputString = "",
+        path: InputString = UNSET,
+        item: InputString = UNSET,
         *,
-        structure_type: Literal[
-            "AUTO", "DYNAMIC", "FIELD", "GRID", "LIST", "SINGLE"
-        ] = "AUTO",
+        structure_type: Literal["AUTO", "DYNAMIC", "FIELD", "GRID", "LIST", "SINGLE"]
+        | Unset = UNSET,
     ) -> StoreBundleItem[StringSocket]:
         """Create Store Bundle Item with operation 'String'."""
         return StoreBundleItem(
@@ -2468,12 +2470,11 @@ class StoreBundleItem[T](BaseNode):
     def menu(
         cls,
         bundle: InputBundle = UNSET,
-        path: InputString = "",
+        path: InputString = UNSET,
         item: InputMenu = UNSET,
         *,
-        structure_type: Literal[
-            "AUTO", "DYNAMIC", "FIELD", "GRID", "LIST", "SINGLE"
-        ] = "AUTO",
+        structure_type: Literal["AUTO", "DYNAMIC", "FIELD", "GRID", "LIST", "SINGLE"]
+        | Unset = UNSET,
     ) -> StoreBundleItem[MenuSocket]:
         """Create Store Bundle Item with operation 'Menu'."""
         return StoreBundleItem(
@@ -2488,12 +2489,11 @@ class StoreBundleItem[T](BaseNode):
     def object(
         cls,
         bundle: InputBundle = UNSET,
-        path: InputString = "",
+        path: InputString = UNSET,
         item: InputObject = UNSET,
         *,
-        structure_type: Literal[
-            "AUTO", "DYNAMIC", "FIELD", "GRID", "LIST", "SINGLE"
-        ] = "AUTO",
+        structure_type: Literal["AUTO", "DYNAMIC", "FIELD", "GRID", "LIST", "SINGLE"]
+        | Unset = UNSET,
     ) -> StoreBundleItem[ObjectSocket]:
         """Create Store Bundle Item with operation 'Object'."""
         return StoreBundleItem(
@@ -2508,12 +2508,11 @@ class StoreBundleItem[T](BaseNode):
     def bundle(
         cls,
         bundle: InputBundle = UNSET,
-        path: InputString = "",
+        path: InputString = UNSET,
         item: InputBundle = UNSET,
         *,
-        structure_type: Literal[
-            "AUTO", "DYNAMIC", "FIELD", "GRID", "LIST", "SINGLE"
-        ] = "AUTO",
+        structure_type: Literal["AUTO", "DYNAMIC", "FIELD", "GRID", "LIST", "SINGLE"]
+        | Unset = UNSET,
     ) -> StoreBundleItem[BundleSocket]:
         """Create Store Bundle Item with operation 'Bundle'."""
         return StoreBundleItem(
@@ -2528,12 +2527,11 @@ class StoreBundleItem[T](BaseNode):
     def font(
         cls,
         bundle: InputBundle = UNSET,
-        path: InputString = "",
+        path: InputString = UNSET,
         item: InputFont = UNSET,
         *,
-        structure_type: Literal[
-            "AUTO", "DYNAMIC", "FIELD", "GRID", "LIST", "SINGLE"
-        ] = "AUTO",
+        structure_type: Literal["AUTO", "DYNAMIC", "FIELD", "GRID", "LIST", "SINGLE"]
+        | Unset = UNSET,
     ) -> StoreBundleItem[FontSocket]:
         """Create Store Bundle Item with operation 'Font'."""
         return StoreBundleItem(
@@ -2548,12 +2546,11 @@ class StoreBundleItem[T](BaseNode):
     def integer_vector(
         cls,
         bundle: InputBundle = UNSET,
-        path: InputString = "",
-        item: InputIntegerVector = (0, 0, 0),
+        path: InputString = UNSET,
+        item: InputIntegerVector = UNSET,
         *,
-        structure_type: Literal[
-            "AUTO", "DYNAMIC", "FIELD", "GRID", "LIST", "SINGLE"
-        ] = "AUTO",
+        structure_type: Literal["AUTO", "DYNAMIC", "FIELD", "GRID", "LIST", "SINGLE"]
+        | Unset = UNSET,
     ) -> StoreBundleItem[IntegerSocket]:
         """Create Store Bundle Item with operation 'Integer Vector'."""
         return StoreBundleItem(
@@ -2568,8 +2565,8 @@ class StoreBundleItem[T](BaseNode):
     def auto(
         cls,
         bundle: InputBundle = UNSET,
-        path: InputString = "",
-        item: InputFloat = 0.0,
+        path: InputString = UNSET,
+        item: InputFloat = UNSET,
         *,
         socket_type: Literal[
             "FLOAT",
@@ -2585,7 +2582,8 @@ class StoreBundleItem[T](BaseNode):
             "BUNDLE",
             "FONT",
             "INT_VECTOR",
-        ] = "FLOAT",
+        ]
+        | Unset = UNSET,
     ) -> StoreBundleItem[FloatSocket]:
         """Create Store Bundle Item with operation 'Auto'. Automatically detect a good structure type based on how the socket is used"""
         return StoreBundleItem(
@@ -2600,8 +2598,8 @@ class StoreBundleItem[T](BaseNode):
     def dynamic(
         cls,
         bundle: InputBundle = UNSET,
-        path: InputString = "",
-        item: InputFloat = 0.0,
+        path: InputString = UNSET,
+        item: InputFloat = UNSET,
         *,
         socket_type: Literal[
             "FLOAT",
@@ -2617,7 +2615,8 @@ class StoreBundleItem[T](BaseNode):
             "BUNDLE",
             "FONT",
             "INT_VECTOR",
-        ] = "FLOAT",
+        ]
+        | Unset = UNSET,
     ) -> StoreBundleItem[FloatSocket]:
         """Create Store Bundle Item with operation 'Dynamic'. Socket can work with different kinds of structures"""
         return StoreBundleItem(
@@ -2632,8 +2631,8 @@ class StoreBundleItem[T](BaseNode):
     def field(
         cls,
         bundle: InputBundle = UNSET,
-        path: InputString = "",
-        item: InputFloat = 0.0,
+        path: InputString = UNSET,
+        item: InputFloat = UNSET,
         *,
         socket_type: Literal[
             "FLOAT",
@@ -2649,7 +2648,8 @@ class StoreBundleItem[T](BaseNode):
             "BUNDLE",
             "FONT",
             "INT_VECTOR",
-        ] = "FLOAT",
+        ]
+        | Unset = UNSET,
     ) -> StoreBundleItem[FloatSocket]:
         """Create Store Bundle Item with operation 'Field'. Socket expects a field"""
         return StoreBundleItem(
@@ -2664,7 +2664,7 @@ class StoreBundleItem[T](BaseNode):
     def grid(
         cls,
         bundle: InputBundle = UNSET,
-        path: InputString = "",
+        path: InputString = UNSET,
         item: InputFloatGrid = UNSET,
         *,
         socket_type: Literal[
@@ -2681,7 +2681,8 @@ class StoreBundleItem[T](BaseNode):
             "BUNDLE",
             "FONT",
             "INT_VECTOR",
-        ] = "FLOAT",
+        ]
+        | Unset = UNSET,
     ) -> StoreBundleItem[FloatSocket]:
         """Create Store Bundle Item with operation 'Grid'. Socket expects a grid"""
         return StoreBundleItem(
@@ -2696,7 +2697,7 @@ class StoreBundleItem[T](BaseNode):
     def list(
         cls,
         bundle: InputBundle = UNSET,
-        path: InputString = "",
+        path: InputString = UNSET,
         item: InputFloatList = UNSET,
         *,
         socket_type: Literal[
@@ -2713,7 +2714,8 @@ class StoreBundleItem[T](BaseNode):
             "BUNDLE",
             "FONT",
             "INT_VECTOR",
-        ] = "FLOAT",
+        ]
+        | Unset = UNSET,
     ) -> StoreBundleItem[FloatSocket]:
         """Create Store Bundle Item with operation 'List'. Socket expects a list"""
         return StoreBundleItem(
@@ -2728,8 +2730,8 @@ class StoreBundleItem[T](BaseNode):
     def single(
         cls,
         bundle: InputBundle = UNSET,
-        path: InputString = "",
-        item: InputFloat = 0.0,
+        path: InputString = UNSET,
+        item: InputFloat = UNSET,
         *,
         socket_type: Literal[
             "FLOAT",
@@ -2745,7 +2747,8 @@ class StoreBundleItem[T](BaseNode):
             "BUNDLE",
             "FONT",
             "INT_VECTOR",
-        ] = "FLOAT",
+        ]
+        | Unset = UNSET,
     ) -> StoreBundleItem[FloatSocket]:
         """Create Store Bundle Item with operation 'Single'. Socket expects a single value"""
         return StoreBundleItem(
@@ -2865,9 +2868,9 @@ class Switch[T](_SwitchMixin, BaseNode):
     @classmethod
     def float(
         cls,
-        switch: InputBoolean = False,
-        false: InputFloat = 0.0,
-        true: InputFloat = 0.0,
+        switch: InputBoolean = UNSET,
+        false: InputFloat = UNSET,
+        true: InputFloat = UNSET,
     ) -> Switch[FloatSocket]:
         """Create Switch with operation 'Float'."""
         return Switch(input_type="FLOAT", switch=switch, false=false, true=true)
@@ -2875,9 +2878,9 @@ class Switch[T](_SwitchMixin, BaseNode):
     @classmethod
     def integer(
         cls,
-        switch: InputBoolean = False,
-        false: InputInteger = 0,
-        true: InputInteger = 0,
+        switch: InputBoolean = UNSET,
+        false: InputInteger = UNSET,
+        true: InputInteger = UNSET,
     ) -> Switch[IntegerSocket]:
         """Create Switch with operation 'Integer'."""
         return Switch(input_type="INT", switch=switch, false=false, true=true)
@@ -2885,9 +2888,9 @@ class Switch[T](_SwitchMixin, BaseNode):
     @classmethod
     def boolean(
         cls,
-        switch: InputBoolean = False,
-        false: InputBoolean = False,
-        true: InputBoolean = False,
+        switch: InputBoolean = UNSET,
+        false: InputBoolean = UNSET,
+        true: InputBoolean = UNSET,
     ) -> Switch[BooleanSocket]:
         """Create Switch with operation 'Boolean'."""
         return Switch(input_type="BOOLEAN", switch=switch, false=false, true=true)
@@ -2895,9 +2898,9 @@ class Switch[T](_SwitchMixin, BaseNode):
     @classmethod
     def vector(
         cls,
-        switch: InputBoolean = False,
-        false: InputVector = (0.0, 0.0, 0.0),
-        true: InputVector = (0.0, 0.0, 0.0),
+        switch: InputBoolean = UNSET,
+        false: InputVector = UNSET,
+        true: InputVector = UNSET,
     ) -> Switch[VectorSocket]:
         """Create Switch with operation 'Vector'."""
         return Switch(input_type="VECTOR", switch=switch, false=false, true=true)
@@ -2905,9 +2908,9 @@ class Switch[T](_SwitchMixin, BaseNode):
     @classmethod
     def color(
         cls,
-        switch: InputBoolean = False,
-        false: InputColor = (0.8, 0.8, 0.8, 1.0),
-        true: InputColor = (0.8, 0.8, 0.8, 1.0),
+        switch: InputBoolean = UNSET,
+        false: InputColor = UNSET,
+        true: InputColor = UNSET,
     ) -> Switch[ColorSocket]:
         """Create Switch with operation 'Color'."""
         return Switch(input_type="RGBA", switch=switch, false=false, true=true)
@@ -2915,9 +2918,9 @@ class Switch[T](_SwitchMixin, BaseNode):
     @classmethod
     def rotation(
         cls,
-        switch: InputBoolean = False,
-        false: InputRotation = (0.0, 0.0, 0.0),
-        true: InputRotation = (0.0, 0.0, 0.0),
+        switch: InputBoolean = UNSET,
+        false: InputRotation = UNSET,
+        true: InputRotation = UNSET,
     ) -> Switch[RotationSocket]:
         """Create Switch with operation 'Rotation'."""
         return Switch(input_type="ROTATION", switch=switch, false=false, true=true)
@@ -2925,7 +2928,7 @@ class Switch[T](_SwitchMixin, BaseNode):
     @classmethod
     def matrix(
         cls,
-        switch: InputBoolean = False,
+        switch: InputBoolean = UNSET,
         false: InputMatrix = UNSET,
         true: InputMatrix = UNSET,
     ) -> Switch[MatrixSocket]:
@@ -2935,9 +2938,9 @@ class Switch[T](_SwitchMixin, BaseNode):
     @classmethod
     def string(
         cls,
-        switch: InputBoolean = False,
-        false: InputString = "",
-        true: InputString = "",
+        switch: InputBoolean = UNSET,
+        false: InputString = UNSET,
+        true: InputString = UNSET,
     ) -> Switch[StringSocket]:
         """Create Switch with operation 'String'."""
         return Switch(input_type="STRING", switch=switch, false=false, true=true)
@@ -2945,7 +2948,7 @@ class Switch[T](_SwitchMixin, BaseNode):
     @classmethod
     def menu(
         cls,
-        switch: InputBoolean = False,
+        switch: InputBoolean = UNSET,
         false: InputMenu = UNSET,
         true: InputMenu = UNSET,
     ) -> Switch[MenuSocket]:
@@ -2955,7 +2958,7 @@ class Switch[T](_SwitchMixin, BaseNode):
     @classmethod
     def object(
         cls,
-        switch: InputBoolean = False,
+        switch: InputBoolean = UNSET,
         false: InputObject = UNSET,
         true: InputObject = UNSET,
     ) -> Switch[ObjectSocket]:
@@ -2965,7 +2968,7 @@ class Switch[T](_SwitchMixin, BaseNode):
     @classmethod
     def bundle(
         cls,
-        switch: InputBoolean = False,
+        switch: InputBoolean = UNSET,
         false: InputBundle = UNSET,
         true: InputBundle = UNSET,
     ) -> Switch[BundleSocket]:
@@ -2975,7 +2978,7 @@ class Switch[T](_SwitchMixin, BaseNode):
     @classmethod
     def font(
         cls,
-        switch: InputBoolean = False,
+        switch: InputBoolean = UNSET,
         false: InputFont = UNSET,
         true: InputFont = UNSET,
     ) -> Switch[FontSocket]:
@@ -2985,9 +2988,9 @@ class Switch[T](_SwitchMixin, BaseNode):
     @classmethod
     def integer_vector(
         cls,
-        switch: InputBoolean = False,
-        false: InputIntegerVector = (0, 0, 0),
-        true: InputIntegerVector = (0, 0, 0),
+        switch: InputBoolean = UNSET,
+        false: InputIntegerVector = UNSET,
+        true: InputIntegerVector = UNSET,
     ) -> Switch[IntegerSocket]:
         """Create Switch with operation 'Integer Vector'."""
         return Switch(input_type="INT_VECTOR", switch=switch, false=false, true=true)
@@ -3042,8 +3045,10 @@ class SwitchView(BaseNode):
     ----------
     left : InputColor
         left
+        Default in Blender 5.3: ``(0.0, 0.0, 0.0, 1.0)``.
     right : InputColor
         right
+        Default in Blender 5.3: ``(0.0, 0.0, 0.0, 1.0)``.
 
     Inputs
     ------
@@ -3080,8 +3085,8 @@ class SwitchView(BaseNode):
 
     def __init__(
         self,
-        left: InputColor = (0.0, 0.0, 0.0, 1.0),
-        right: InputColor = (0.0, 0.0, 0.0, 1.0),
+        left: InputColor = UNSET,
+        right: InputColor = UNSET,
     ):
         super().__init__()
         key_args = {"left": left, "right": right}
