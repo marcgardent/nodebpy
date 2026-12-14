@@ -145,6 +145,16 @@ def test_compositor_switch_is_the_typed_switch():
     assert hasattr(c.Switch, "integer_vector") and not hasattr(c.Switch, "geometry")
 
 
+def test_switch_without_values_has_the_same_type_on_every_blender():
+    """Values that don't decide leave the type of a new Switch in the Blender
+    the classes come from: a new compositor Switch is Float in 5.2."""
+    with g.tree():
+        assert g.Switch().input_type == "FLOAT"
+    with c.tree():
+        assert c.Switch().input_type == "RGBA"
+        assert c.Switch(True).input_type == "RGBA"
+
+
 def test_deprecated_node_warns_at_the_callers_line():
     with g.tree():
         with pytest.warns(DeprecationWarning, match="RotateRotation") as caught:

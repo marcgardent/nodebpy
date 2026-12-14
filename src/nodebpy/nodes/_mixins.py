@@ -639,11 +639,14 @@ class _SwitchMixin:
         super().__init__()
         if input_type is None:
             # when the values don't decide, the type a new node has in this
-            # tree (Color in shader and compositor trees)
+            # tree in the Blender the classes come from; not the running
+            # Blender's, which differs (Float in 5.2's compositor)
+            tree = cast("bpy.types.NodeTree", self.node.id_data)
+            default = "FLOAT" if tree.bl_idname == "GeometryNodeTree" else "RGBA"
             input_type = cast(
                 "_SwitchType",
                 infer_node_type(
-                    self.node, "input_type", (false, true), default=self.node.input_type
+                    self.node, "input_type", (false, true), default=default
                 ),
             )
         self.input_type = input_type
