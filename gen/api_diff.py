@@ -12,13 +12,15 @@ tree, statically, and lists every public name that is gone::
 Reported: public classes and module-level functions, their public methods and
 properties, parameters (a renamed parameter shows as removed), positional
 parameters that moved to another slot or became keyword-only, ``Literal``
-values a parameter no longer takes, and the ``i.<name>`` / ``o.<name>`` socket
-attributes. Private classes are included, as the generated classes get public
+values a parameter no longer takes, a parameter's default that changed (a
+call leaving it out builds another node: Blender changed a default, as
+Blackbody's Temperature from 1500 to 6500 in 5.0), and the ``i.<name>`` /
+``o.<name>`` socket attributes. Private classes are included, as the generated classes get public
 methods from ``_...Mixin`` bases. Classes are keyed by package (``nodes.geometry.Math``), so moving
 one between modules of a package is not a removal. Additions are not listed.
 
-Exits 1 when something was removed: each entry needs a deprecation shim or a
-breaking-change entry in the changelog (see CONTRIBUTING.md, "Changing the
+Exits 1 when something was removed or a default changed: each entry needs a
+deprecation shim or a breaking-change entry in the changelog (see CONTRIBUTING.md, "Changing the
 public API").
 """
 
@@ -72,13 +74,25 @@ def _literals(annotation: ast.expr | None) -> set[str]:
 
 def _params(
     func: ast.FunctionDef,
-) -> tuple[list[str], list[str], dict[str, set[str]]]:
+) -> tuple[list[str], list[str], dict[str, set[str]], dict[str, str]]:
     """(positional parameters in order, keyword-only parameters, the
-    ``Literal`` values each parameter accepts)."""
+    ``Literal`` values each parameter accepts, the default of each parameter
+    that has one, as source)."""
     a = func.args
-    args = [x for x in a.posonlyargs + a.args if x.arg not in ("self", "cls")]
+    positional = a.posonlyargs + a.args
+    args = [x for x in positional if x.arg not in ("self", "cls")]
     literals = {x.arg: _literals(x.annotation) for x in args + a.kwonlyargs}
-    return [x.arg for x in args], [x.arg for x in a.kwonlyargs], literals
+    with_defaults = list(
+        zip(positional[len(positional) - len(a.defaults) :], a.defaults)
+    )
+    with_defaults += [(x, d) for x, d in zip(a.kwonlyargs, a.kw_defaults) if d]
+    defaults = {x.arg: ast.unparse(d) for x, d in with_defaults}
+    return [x.arg for x in args], [x.arg for x in a.kwonlyargs], literals, defaults
+
+
+def _left_out(default: str) -> str:
+    """``None`` and ``UNSET`` both leave the socket to Blender."""
+    return "UNSET" if default == "None" else default
 
 
 def _is_public(name: str) -> bool:
@@ -132,7 +146,7 @@ def removals(old_ref: str, new_ref: str | None = None) -> list[str]:
                 continue
             if params is None:
                 continue
-            (old_pos, old_kw, old_lit), (new_pos, new_kw, new_lit) = (
+            (old_pos, old_kw, old_lit, old_def), (new_pos, new_kw, new_lit, new_def) = (
                 params,
                 new[name][member],
             )
@@ -154,6 +168,11 @@ def removals(old_ref: str, new_ref: str | None = None) -> list[str]:
                 lost = values - new_lit.get(param, values)
                 if lost and new_lit.get(param):
                     found.append(f"{label}: {param}= no longer takes {sorted(lost)}")
+            # a call leaving the parameter out builds another node
+            for param, was in old_def.items():
+                now = new_def.get(param)
+                if now is not None and _left_out(now) != _left_out(was):
+                    found.append(f"{label}: {param}= default changed {was} -> {now}")
     return found
 
 
