@@ -1778,10 +1778,11 @@ def _parse_args(argv: list[str] | None = None):
         "--version", action="version", version=f"nodebpy {version('nodebpy')}"
     )
     sub = parser.add_subparsers(dest="command", required=True)
-    from nodebpy import _lookup, _skill
+    from nodebpy import _lookup, _skill, targets
 
     _lookup.add_parser(sub)
     _skill.add_parser(sub)
+    targets.add_parser(sub)
 
     dump = sub.add_parser(
         "dump",
@@ -2029,7 +2030,7 @@ def _parse_args(argv: list[str] | None = None):
     )
 
     args = parser.parse_args(argv)
-    if args.command not in ("plot", "textconv", "lookup", "skill"):
+    if args.command not in ("plot", "textconv", "lookup", "skill", "targets"):
         # Fill positionals and flags from the nearest pyproject's
         # [tool.nodebpy.assets] table; explicit arguments always win.
         apply_config(args)
@@ -2082,12 +2083,16 @@ def _build_command(args) -> None:
 
 def main(argv: list[str] | None = None) -> None:  # pragma: no cover - CLI wrapper
     """CLI entry point for the ``dump``, ``build``, ``ensure``, ``check``,
-    ``plot``, ``textconv``, ``lookup`` and ``skill`` subcommands."""
+    ``plot``, ``textconv``, ``lookup``, ``skill`` and ``targets`` subcommands."""
     args = _parse_args(argv)
     if args.command == "lookup":
         from nodebpy import _lookup
 
         _lookup.run(args)
+    elif args.command == "targets":
+        from nodebpy import targets
+
+        targets.run(args)
     elif args.command == "skill":
         from nodebpy import _skill
 

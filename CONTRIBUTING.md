@@ -77,7 +77,7 @@ uv run python -m gen.catalog     # writes the catalog of the installed bpy
 uv pip install "bpy==5.2.*" && uv run python -m gen.catalog && uv sync   # and of 5.2
 ```
 
-The test jobs of each Blender check its catalog (`tests/test_targets.py`).
+The test jobs of each Blender check its catalog (`tests/test_targets.py`). After writing a new catalog, `nodebpy targets divergences` lists the defaults that changed from one version to the next.
 
 Nodes that need special handling are hand-written in `src/nodebpy/nodes/*/manual.py` (and the zone nodes in `nodes/geometry/zone.py` / `nodes/shader/zone.py`); the generator skips these and re-exports them alongside the generated classes.
 

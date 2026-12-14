@@ -87,3 +87,27 @@ def test_generated_classes_are_in_their_blender_catalog():
                 if extra:
                     missing.append(f"{bl_idname}.{option}: {sorted(extra)}")
     assert not missing, "\n".join(missing)
+
+
+def test_divergences_between_5_2_and_5_3():
+    found = targets.divergences("5.2", "5.3")
+    # the compositor's Switch starts as Float in 5.2 and as Color in 5.3
+    assert any(
+        d.tree == "CompositorNodeTree"
+        and d.node == "GeometryNodeSwitch"
+        and d.setting == "input_type"
+        and d.values == ("FLOAT", "RGBA")
+        for d in found
+    )
+
+
+def test_targets_command_warns_and_fails_on_divergences(capsys):
+    from nodebpy.assets._library import main
+
+    with pytest.raises(SystemExit) as exit:
+        main(["targets", "divergences", "5.2", "5.3"])
+    assert exit.value.code == 1
+    assert (
+        "warning: default value divergence: CompositorNodeTree GeometryNodeSwitch: input_type"
+        in capsys.readouterr().out
+    )
