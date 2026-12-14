@@ -13,12 +13,13 @@ from .builder import (
     muted,
 )
 from .nodes import compositor, geometry, shader
-from .types import Default
+from .types import UNSET, Default
 
 __version__ = _version("nodebpy")
 
 __all__ = [
     "SIMPLE_OPTIONS",
+    "UNSET",
     "ArrangeMethod",
     "Default",
     "SugiyamaOptions",

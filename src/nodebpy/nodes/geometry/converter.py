@@ -47,6 +47,7 @@ from ...builder.socket import (
     VectorSocketList,
 )
 from ...types import (
+    UNSET,
     InputAny,
     InputBoolean,
     InputBooleanList,
@@ -155,7 +156,7 @@ class AccumulateField[T](BaseNode):
     def __init__(
         self,
         value: InputAny = 1.0,
-        group_id: InputInteger = None,
+        group_id: InputInteger = UNSET,
         *,
         data_type: Literal["FLOAT", "INT", "FLOAT_VECTOR", "TRANSFORM"] = "FLOAT",
         domain: Literal[
@@ -288,7 +289,7 @@ class AlignRotationToVector(BaseNode):
 
     def __init__(
         self,
-        rotation: InputRotation = None,
+        rotation: InputRotation = UNSET,
         factor: InputFloat = 1.0,
         vector: InputVector = (0.0, 0.0, 1.0),
         *,
@@ -912,8 +913,8 @@ class ClusterByConnected(BaseNode):
 
     def __init__(
         self,
-        selection: InputBoolean = None,
-        position: InputVector = None,
+        selection: InputBoolean = UNSET,
+        position: InputVector = UNSET,
         distance: InputFloat = 0.001,
     ):
         super().__init__()
@@ -980,9 +981,9 @@ class ClusterByDistance(BaseNode):
 
     def __init__(
         self,
-        selection: InputBoolean = None,
-        group_id: InputInteger = None,
-        position: InputVector = None,
+        selection: InputBoolean = UNSET,
+        group_id: InputInteger = UNSET,
+        position: InputVector = UNSET,
         distance: InputFloat = 0.001,
     ):
         super().__init__()
@@ -1755,7 +1756,7 @@ class EvaluateAtIndex[T](BaseNode):
 
     def __init__(
         self,
-        value: InputAny = None,
+        value: InputAny = UNSET,
         index: InputInteger = 0,
         *,
         domain: Literal[
@@ -2090,7 +2091,7 @@ class FieldAverage[T](BaseNode):
     def __init__(
         self,
         value: InputAny = 0.0,
-        group_id: InputInteger = None,
+        group_id: InputInteger = UNSET,
         *,
         data_type: Literal["FLOAT", "FLOAT_VECTOR"] = "FLOAT",
         domain: Literal[
@@ -2203,7 +2204,7 @@ class FieldMinAndMax[T](BaseNode):
     def __init__(
         self,
         value: InputAny = 0.0,
-        group_id: InputInteger = None,
+        group_id: InputInteger = UNSET,
         *,
         data_type: Literal["FLOAT", "INT", "FLOAT_VECTOR"] = "FLOAT",
         domain: Literal[
@@ -2324,7 +2325,7 @@ class FieldVariance[T](BaseNode):
     def __init__(
         self,
         value: InputAny = 0.0,
-        group_id: InputInteger = None,
+        group_id: InputInteger = UNSET,
         *,
         data_type: Literal["FLOAT", "FLOAT_VECTOR"] = "FLOAT",
         domain: Literal[
@@ -2473,8 +2474,8 @@ class FilterList[T](BaseNode):
 
     def __init__(
         self,
-        list: InputAny = None,
-        selection: InputBoolean = None,
+        list: InputAny = UNSET,
+        selection: InputBoolean = UNSET,
         *,
         socket_type: Literal[
             "FLOAT",
@@ -2504,126 +2505,126 @@ class FilterList[T](BaseNode):
 
     @classmethod
     def float(
-        cls, list: InputFloatList = None, selection: InputBoolean = None
+        cls, list: InputFloatList = UNSET, selection: InputBoolean = UNSET
     ) -> FilterList[FloatSocketList]:
         """Create Filter List with operation 'Float'."""
         return FilterList(socket_type="FLOAT", list=list, selection=selection)
 
     @classmethod
     def integer(
-        cls, list: InputIntegerList = None, selection: InputBoolean = None
+        cls, list: InputIntegerList = UNSET, selection: InputBoolean = UNSET
     ) -> FilterList[IntegerSocketList]:
         """Create Filter List with operation 'Integer'."""
         return FilterList(socket_type="INT", list=list, selection=selection)
 
     @classmethod
     def boolean(
-        cls, list: InputBooleanList = None, selection: InputBoolean = None
+        cls, list: InputBooleanList = UNSET, selection: InputBoolean = UNSET
     ) -> FilterList[BooleanSocketList]:
         """Create Filter List with operation 'Boolean'."""
         return FilterList(socket_type="BOOLEAN", list=list, selection=selection)
 
     @classmethod
     def vector(
-        cls, list: InputVectorList = None, selection: InputBoolean = None
+        cls, list: InputVectorList = UNSET, selection: InputBoolean = UNSET
     ) -> FilterList[VectorSocketList]:
         """Create Filter List with operation 'Vector'."""
         return FilterList(socket_type="VECTOR", list=list, selection=selection)
 
     @classmethod
     def color(
-        cls, list: InputColorList = None, selection: InputBoolean = None
+        cls, list: InputColorList = UNSET, selection: InputBoolean = UNSET
     ) -> FilterList[ColorSocketList]:
         """Create Filter List with operation 'Color'."""
         return FilterList(socket_type="RGBA", list=list, selection=selection)
 
     @classmethod
     def rotation(
-        cls, list: InputRotationList = None, selection: InputBoolean = None
+        cls, list: InputRotationList = UNSET, selection: InputBoolean = UNSET
     ) -> FilterList[RotationSocketList]:
         """Create Filter List with operation 'Rotation'."""
         return FilterList(socket_type="ROTATION", list=list, selection=selection)
 
     @classmethod
     def matrix(
-        cls, list: InputMatrixList = None, selection: InputBoolean = None
+        cls, list: InputMatrixList = UNSET, selection: InputBoolean = UNSET
     ) -> FilterList[MatrixSocketList]:
         """Create Filter List with operation 'Matrix'."""
         return FilterList(socket_type="MATRIX", list=list, selection=selection)
 
     @classmethod
     def string(
-        cls, list: InputStringList = None, selection: InputBoolean = None
+        cls, list: InputStringList = UNSET, selection: InputBoolean = UNSET
     ) -> FilterList[StringSocketList]:
         """Create Filter List with operation 'String'."""
         return FilterList(socket_type="STRING", list=list, selection=selection)
 
     @classmethod
     def menu(
-        cls, list: InputMenuList = None, selection: InputBoolean = None
+        cls, list: InputMenuList = UNSET, selection: InputBoolean = UNSET
     ) -> FilterList[MenuSocketList]:
         """Create Filter List with operation 'Menu'."""
         return FilterList(socket_type="MENU", list=list, selection=selection)
 
     @classmethod
     def object(
-        cls, list: InputObjectList = None, selection: InputBoolean = None
+        cls, list: InputObjectList = UNSET, selection: InputBoolean = UNSET
     ) -> FilterList[ObjectSocketList]:
         """Create Filter List with operation 'Object'."""
         return FilterList(socket_type="OBJECT", list=list, selection=selection)
 
     @classmethod
     def image(
-        cls, list: InputImageList = None, selection: InputBoolean = None
+        cls, list: InputImageList = UNSET, selection: InputBoolean = UNSET
     ) -> FilterList[ImageSocketList]:
         """Create Filter List with operation 'Image'."""
         return FilterList(socket_type="IMAGE", list=list, selection=selection)
 
     @classmethod
     def geometry(
-        cls, list: InputGeometryList = None, selection: InputBoolean = None
+        cls, list: InputGeometryList = UNSET, selection: InputBoolean = UNSET
     ) -> FilterList[GeometrySocketList]:
         """Create Filter List with operation 'Geometry'."""
         return FilterList(socket_type="GEOMETRY", list=list, selection=selection)
 
     @classmethod
     def collection(
-        cls, list: InputCollectionList = None, selection: InputBoolean = None
+        cls, list: InputCollectionList = UNSET, selection: InputBoolean = UNSET
     ) -> FilterList[CollectionSocketList]:
         """Create Filter List with operation 'Collection'."""
         return FilterList(socket_type="COLLECTION", list=list, selection=selection)
 
     @classmethod
     def material(
-        cls, list: InputMaterialList = None, selection: InputBoolean = None
+        cls, list: InputMaterialList = UNSET, selection: InputBoolean = UNSET
     ) -> FilterList[MaterialSocketList]:
         """Create Filter List with operation 'Material'."""
         return FilterList(socket_type="MATERIAL", list=list, selection=selection)
 
     @classmethod
     def bundle(
-        cls, list: InputBundleList = None, selection: InputBoolean = None
+        cls, list: InputBundleList = UNSET, selection: InputBoolean = UNSET
     ) -> FilterList[BundleSocketList]:
         """Create Filter List with operation 'Bundle'."""
         return FilterList(socket_type="BUNDLE", list=list, selection=selection)
 
     @classmethod
     def closure(
-        cls, list: InputClosureList = None, selection: InputBoolean = None
+        cls, list: InputClosureList = UNSET, selection: InputBoolean = UNSET
     ) -> FilterList[ClosureSocketList]:
         """Create Filter List with operation 'Closure'."""
         return FilterList(socket_type="CLOSURE", list=list, selection=selection)
 
     @classmethod
     def font(
-        cls, list: InputFontList = None, selection: InputBoolean = None
+        cls, list: InputFontList = UNSET, selection: InputBoolean = UNSET
     ) -> FilterList[FontSocketList]:
         """Create Filter List with operation 'Font'."""
         return FilterList(socket_type="FONT", list=list, selection=selection)
 
     @classmethod
     def sound(
-        cls, list: InputSoundList = None, selection: InputBoolean = None
+        cls, list: InputSoundList = UNSET, selection: InputBoolean = UNSET
     ) -> FilterList[SoundSocketList]:
         """Create Filter List with operation 'Sound'."""
         return FilterList(socket_type="SOUND", list=list, selection=selection)
@@ -2907,7 +2908,7 @@ class GetBundleItem[T](BaseNode):
 
     def __init__(
         self,
-        bundle: InputBundle = None,
+        bundle: InputBundle = UNSET,
         path: InputString = "",
         remove: InputBoolean = False,
         *,
@@ -2944,7 +2945,7 @@ class GetBundleItem[T](BaseNode):
     @classmethod
     def float(
         cls,
-        bundle: InputBundle = None,
+        bundle: InputBundle = UNSET,
         path: InputString = "",
         remove: InputBoolean = False,
         *,
@@ -2964,7 +2965,7 @@ class GetBundleItem[T](BaseNode):
     @classmethod
     def integer(
         cls,
-        bundle: InputBundle = None,
+        bundle: InputBundle = UNSET,
         path: InputString = "",
         remove: InputBoolean = False,
         *,
@@ -2984,7 +2985,7 @@ class GetBundleItem[T](BaseNode):
     @classmethod
     def boolean(
         cls,
-        bundle: InputBundle = None,
+        bundle: InputBundle = UNSET,
         path: InputString = "",
         remove: InputBoolean = False,
         *,
@@ -3004,7 +3005,7 @@ class GetBundleItem[T](BaseNode):
     @classmethod
     def vector(
         cls,
-        bundle: InputBundle = None,
+        bundle: InputBundle = UNSET,
         path: InputString = "",
         remove: InputBoolean = False,
         *,
@@ -3024,7 +3025,7 @@ class GetBundleItem[T](BaseNode):
     @classmethod
     def color(
         cls,
-        bundle: InputBundle = None,
+        bundle: InputBundle = UNSET,
         path: InputString = "",
         remove: InputBoolean = False,
         *,
@@ -3044,7 +3045,7 @@ class GetBundleItem[T](BaseNode):
     @classmethod
     def rotation(
         cls,
-        bundle: InputBundle = None,
+        bundle: InputBundle = UNSET,
         path: InputString = "",
         remove: InputBoolean = False,
         *,
@@ -3064,7 +3065,7 @@ class GetBundleItem[T](BaseNode):
     @classmethod
     def matrix(
         cls,
-        bundle: InputBundle = None,
+        bundle: InputBundle = UNSET,
         path: InputString = "",
         remove: InputBoolean = False,
         *,
@@ -3084,7 +3085,7 @@ class GetBundleItem[T](BaseNode):
     @classmethod
     def string(
         cls,
-        bundle: InputBundle = None,
+        bundle: InputBundle = UNSET,
         path: InputString = "",
         remove: InputBoolean = False,
         *,
@@ -3104,7 +3105,7 @@ class GetBundleItem[T](BaseNode):
     @classmethod
     def menu(
         cls,
-        bundle: InputBundle = None,
+        bundle: InputBundle = UNSET,
         path: InputString = "",
         remove: InputBoolean = False,
         *,
@@ -3124,7 +3125,7 @@ class GetBundleItem[T](BaseNode):
     @classmethod
     def object(
         cls,
-        bundle: InputBundle = None,
+        bundle: InputBundle = UNSET,
         path: InputString = "",
         remove: InputBoolean = False,
         *,
@@ -3144,7 +3145,7 @@ class GetBundleItem[T](BaseNode):
     @classmethod
     def image(
         cls,
-        bundle: InputBundle = None,
+        bundle: InputBundle = UNSET,
         path: InputString = "",
         remove: InputBoolean = False,
         *,
@@ -3164,7 +3165,7 @@ class GetBundleItem[T](BaseNode):
     @classmethod
     def geometry(
         cls,
-        bundle: InputBundle = None,
+        bundle: InputBundle = UNSET,
         path: InputString = "",
         remove: InputBoolean = False,
         *,
@@ -3184,7 +3185,7 @@ class GetBundleItem[T](BaseNode):
     @classmethod
     def collection(
         cls,
-        bundle: InputBundle = None,
+        bundle: InputBundle = UNSET,
         path: InputString = "",
         remove: InputBoolean = False,
         *,
@@ -3204,7 +3205,7 @@ class GetBundleItem[T](BaseNode):
     @classmethod
     def material(
         cls,
-        bundle: InputBundle = None,
+        bundle: InputBundle = UNSET,
         path: InputString = "",
         remove: InputBoolean = False,
         *,
@@ -3224,7 +3225,7 @@ class GetBundleItem[T](BaseNode):
     @classmethod
     def bundle(
         cls,
-        bundle: InputBundle = None,
+        bundle: InputBundle = UNSET,
         path: InputString = "",
         remove: InputBoolean = False,
         *,
@@ -3244,7 +3245,7 @@ class GetBundleItem[T](BaseNode):
     @classmethod
     def closure(
         cls,
-        bundle: InputBundle = None,
+        bundle: InputBundle = UNSET,
         path: InputString = "",
         remove: InputBoolean = False,
         *,
@@ -3264,7 +3265,7 @@ class GetBundleItem[T](BaseNode):
     @classmethod
     def font(
         cls,
-        bundle: InputBundle = None,
+        bundle: InputBundle = UNSET,
         path: InputString = "",
         remove: InputBoolean = False,
         *,
@@ -3284,7 +3285,7 @@ class GetBundleItem[T](BaseNode):
     @classmethod
     def sound(
         cls,
-        bundle: InputBundle = None,
+        bundle: InputBundle = UNSET,
         path: InputString = "",
         remove: InputBoolean = False,
         *,
@@ -3304,7 +3305,7 @@ class GetBundleItem[T](BaseNode):
     @classmethod
     def auto(
         cls,
-        bundle: InputBundle = None,
+        bundle: InputBundle = UNSET,
         path: InputString = "",
         remove: InputBoolean = False,
         *,
@@ -3341,7 +3342,7 @@ class GetBundleItem[T](BaseNode):
     @classmethod
     def dynamic(
         cls,
-        bundle: InputBundle = None,
+        bundle: InputBundle = UNSET,
         path: InputString = "",
         remove: InputBoolean = False,
         *,
@@ -3378,7 +3379,7 @@ class GetBundleItem[T](BaseNode):
     @classmethod
     def field(
         cls,
-        bundle: InputBundle = None,
+        bundle: InputBundle = UNSET,
         path: InputString = "",
         remove: InputBoolean = False,
         *,
@@ -3415,7 +3416,7 @@ class GetBundleItem[T](BaseNode):
     @classmethod
     def grid(
         cls,
-        bundle: InputBundle = None,
+        bundle: InputBundle = UNSET,
         path: InputString = "",
         remove: InputBoolean = False,
         *,
@@ -3452,7 +3453,7 @@ class GetBundleItem[T](BaseNode):
     @classmethod
     def list(
         cls,
-        bundle: InputBundle = None,
+        bundle: InputBundle = UNSET,
         path: InputString = "",
         remove: InputBoolean = False,
         *,
@@ -3489,7 +3490,7 @@ class GetBundleItem[T](BaseNode):
     @classmethod
     def single(
         cls,
-        bundle: InputBundle = None,
+        bundle: InputBundle = UNSET,
         path: InputString = "",
         remove: InputBoolean = False,
         *,
@@ -3633,7 +3634,7 @@ class GetListItem[T, TList](BaseNode):
 
     def __init__(
         self,
-        list: InputAny = None,
+        list: InputAny = UNSET,
         index: InputInteger = 0,
         *,
         socket_type: Literal[
@@ -3669,7 +3670,7 @@ class GetListItem[T, TList](BaseNode):
     @classmethod
     def float(
         cls,
-        list: InputFloatList = None,
+        list: InputFloatList = UNSET,
         index: InputInteger = 0,
         *,
         structure_type: Literal[
@@ -3684,7 +3685,7 @@ class GetListItem[T, TList](BaseNode):
     @classmethod
     def integer(
         cls,
-        list: InputIntegerList = None,
+        list: InputIntegerList = UNSET,
         index: InputInteger = 0,
         *,
         structure_type: Literal[
@@ -3699,7 +3700,7 @@ class GetListItem[T, TList](BaseNode):
     @classmethod
     def boolean(
         cls,
-        list: InputBooleanList = None,
+        list: InputBooleanList = UNSET,
         index: InputInteger = 0,
         *,
         structure_type: Literal[
@@ -3714,7 +3715,7 @@ class GetListItem[T, TList](BaseNode):
     @classmethod
     def vector(
         cls,
-        list: InputVectorList = None,
+        list: InputVectorList = UNSET,
         index: InputInteger = 0,
         *,
         structure_type: Literal[
@@ -3729,7 +3730,7 @@ class GetListItem[T, TList](BaseNode):
     @classmethod
     def color(
         cls,
-        list: InputColorList = None,
+        list: InputColorList = UNSET,
         index: InputInteger = 0,
         *,
         structure_type: Literal[
@@ -3744,7 +3745,7 @@ class GetListItem[T, TList](BaseNode):
     @classmethod
     def rotation(
         cls,
-        list: InputRotationList = None,
+        list: InputRotationList = UNSET,
         index: InputInteger = 0,
         *,
         structure_type: Literal[
@@ -3762,7 +3763,7 @@ class GetListItem[T, TList](BaseNode):
     @classmethod
     def matrix(
         cls,
-        list: InputMatrixList = None,
+        list: InputMatrixList = UNSET,
         index: InputInteger = 0,
         *,
         structure_type: Literal[
@@ -3777,7 +3778,7 @@ class GetListItem[T, TList](BaseNode):
     @classmethod
     def string(
         cls,
-        list: InputStringList = None,
+        list: InputStringList = UNSET,
         index: InputInteger = 0,
         *,
         structure_type: Literal[
@@ -3792,7 +3793,7 @@ class GetListItem[T, TList](BaseNode):
     @classmethod
     def menu(
         cls,
-        list: InputMenuList = None,
+        list: InputMenuList = UNSET,
         index: InputInteger = 0,
         *,
         structure_type: Literal[
@@ -3807,7 +3808,7 @@ class GetListItem[T, TList](BaseNode):
     @classmethod
     def object(
         cls,
-        list: InputObjectList = None,
+        list: InputObjectList = UNSET,
         index: InputInteger = 0,
         *,
         structure_type: Literal[
@@ -3822,7 +3823,7 @@ class GetListItem[T, TList](BaseNode):
     @classmethod
     def image(
         cls,
-        list: InputImageList = None,
+        list: InputImageList = UNSET,
         index: InputInteger = 0,
         *,
         structure_type: Literal[
@@ -3837,7 +3838,7 @@ class GetListItem[T, TList](BaseNode):
     @classmethod
     def geometry(
         cls,
-        list: InputGeometryList = None,
+        list: InputGeometryList = UNSET,
         index: InputInteger = 0,
         *,
         structure_type: Literal[
@@ -3855,7 +3856,7 @@ class GetListItem[T, TList](BaseNode):
     @classmethod
     def collection(
         cls,
-        list: InputCollectionList = None,
+        list: InputCollectionList = UNSET,
         index: InputInteger = 0,
         *,
         structure_type: Literal[
@@ -3873,7 +3874,7 @@ class GetListItem[T, TList](BaseNode):
     @classmethod
     def material(
         cls,
-        list: InputMaterialList = None,
+        list: InputMaterialList = UNSET,
         index: InputInteger = 0,
         *,
         structure_type: Literal[
@@ -3891,7 +3892,7 @@ class GetListItem[T, TList](BaseNode):
     @classmethod
     def bundle(
         cls,
-        list: InputBundleList = None,
+        list: InputBundleList = UNSET,
         index: InputInteger = 0,
         *,
         structure_type: Literal[
@@ -3906,7 +3907,7 @@ class GetListItem[T, TList](BaseNode):
     @classmethod
     def closure(
         cls,
-        list: InputClosureList = None,
+        list: InputClosureList = UNSET,
         index: InputInteger = 0,
         *,
         structure_type: Literal[
@@ -3921,7 +3922,7 @@ class GetListItem[T, TList](BaseNode):
     @classmethod
     def font(
         cls,
-        list: InputFontList = None,
+        list: InputFontList = UNSET,
         index: InputInteger = 0,
         *,
         structure_type: Literal[
@@ -3936,7 +3937,7 @@ class GetListItem[T, TList](BaseNode):
     @classmethod
     def sound(
         cls,
-        list: InputSoundList = None,
+        list: InputSoundList = UNSET,
         index: InputInteger = 0,
         *,
         structure_type: Literal[
@@ -3951,7 +3952,7 @@ class GetListItem[T, TList](BaseNode):
     @classmethod
     def auto(
         cls,
-        list: InputFloatList = None,
+        list: InputFloatList = UNSET,
         index: InputInteger = 0,
         *,
         socket_type: Literal[
@@ -3983,7 +3984,7 @@ class GetListItem[T, TList](BaseNode):
     @classmethod
     def dynamic(
         cls,
-        list: InputFloatList = None,
+        list: InputFloatList = UNSET,
         index: InputInteger = 0,
         *,
         socket_type: Literal[
@@ -4015,7 +4016,7 @@ class GetListItem[T, TList](BaseNode):
     @classmethod
     def field(
         cls,
-        list: InputFloatList = None,
+        list: InputFloatList = UNSET,
         index: InputInteger = 0,
         *,
         socket_type: Literal[
@@ -4047,7 +4048,7 @@ class GetListItem[T, TList](BaseNode):
     @classmethod
     def grid(
         cls,
-        list: InputFloatList = None,
+        list: InputFloatList = UNSET,
         index: InputInteger = 0,
         *,
         socket_type: Literal[
@@ -4079,7 +4080,7 @@ class GetListItem[T, TList](BaseNode):
     @classmethod
     def list(
         cls,
-        list: InputFloatList = None,
+        list: InputFloatList = UNSET,
         index: InputInteger = 0,
         *,
         socket_type: Literal[
@@ -4111,7 +4112,7 @@ class GetListItem[T, TList](BaseNode):
     @classmethod
     def single(
         cls,
-        list: InputFloatList = None,
+        list: InputFloatList = UNSET,
         index: InputInteger = 0,
         *,
         socket_type: Literal[
@@ -4268,7 +4269,7 @@ class GetNestedBundlePaths(BaseNode):
 
     def __init__(
         self,
-        bundle: InputBundle = None,
+        bundle: InputBundle = UNSET,
         mode: InputMenu | Literal["All", "Bundle Type", "Data Type"] = "All",
         pattern_mode: InputMenu | Literal["Exact", "Wildcard"] = "Exact",
         bundle_type: InputString = "",
@@ -4456,7 +4457,7 @@ class HashValue[T](BaseNode):
 
     @classmethod
     def matrix(
-        cls, value: InputMatrix = None, seed: InputInteger = 0
+        cls, value: InputMatrix = UNSET, seed: InputInteger = 0
     ) -> HashValue[MatrixSocket]:
         """Create Hash Value with operation 'Matrix'."""
         return HashValue(data_type="MATRIX", value=value, seed=seed)
@@ -4589,7 +4590,7 @@ class ImplicitConversion[T](BaseNode):
         return ImplicitConversion(data_type="ROTATION", value=value)
 
     @classmethod
-    def matrix(cls, value: InputMatrix = None) -> ImplicitConversion[MatrixSocket]:
+    def matrix(cls, value: InputMatrix = UNSET) -> ImplicitConversion[MatrixSocket]:
         """Create Implicit Conversion with operation 'Matrix'."""
         return ImplicitConversion(data_type="MATRIX", value=value)
 
@@ -4599,58 +4600,58 @@ class ImplicitConversion[T](BaseNode):
         return ImplicitConversion(data_type="STRING", value=value)
 
     @classmethod
-    def menu(cls, value: InputMenu = None) -> ImplicitConversion[MenuSocket]:
+    def menu(cls, value: InputMenu = UNSET) -> ImplicitConversion[MenuSocket]:
         """Create Implicit Conversion with operation 'Menu'."""
         return ImplicitConversion(data_type="MENU", value=value)
 
     @classmethod
-    def object(cls, value: InputObject = None) -> ImplicitConversion[ObjectSocket]:
+    def object(cls, value: InputObject = UNSET) -> ImplicitConversion[ObjectSocket]:
         """Create Implicit Conversion with operation 'Object'."""
         return ImplicitConversion(data_type="OBJECT", value=value)
 
     @classmethod
-    def image(cls, value: InputImage = None) -> ImplicitConversion[ImageSocket]:
+    def image(cls, value: InputImage = UNSET) -> ImplicitConversion[ImageSocket]:
         """Create Implicit Conversion with operation 'Image'."""
         return ImplicitConversion(data_type="IMAGE", value=value)
 
     @classmethod
     def geometry(
-        cls, value: InputGeometry = None
+        cls, value: InputGeometry = UNSET
     ) -> ImplicitConversion[GeometrySocket]:
         """Create Implicit Conversion with operation 'Geometry'."""
         return ImplicitConversion(data_type="GEOMETRY", value=value)
 
     @classmethod
     def collection(
-        cls, value: InputCollection = None
+        cls, value: InputCollection = UNSET
     ) -> ImplicitConversion[CollectionSocket]:
         """Create Implicit Conversion with operation 'Collection'."""
         return ImplicitConversion(data_type="COLLECTION", value=value)
 
     @classmethod
     def material(
-        cls, value: InputMaterial = None
+        cls, value: InputMaterial = UNSET
     ) -> ImplicitConversion[MaterialSocket]:
         """Create Implicit Conversion with operation 'Material'."""
         return ImplicitConversion(data_type="MATERIAL", value=value)
 
     @classmethod
-    def bundle(cls, value: InputBundle = None) -> ImplicitConversion[BundleSocket]:
+    def bundle(cls, value: InputBundle = UNSET) -> ImplicitConversion[BundleSocket]:
         """Create Implicit Conversion with operation 'Bundle'."""
         return ImplicitConversion(data_type="BUNDLE", value=value)
 
     @classmethod
-    def closure(cls, value: InputClosure = None) -> ImplicitConversion[ClosureSocket]:
+    def closure(cls, value: InputClosure = UNSET) -> ImplicitConversion[ClosureSocket]:
         """Create Implicit Conversion with operation 'Closure'."""
         return ImplicitConversion(data_type="CLOSURE", value=value)
 
     @classmethod
-    def font(cls, value: InputFont = None) -> ImplicitConversion[FontSocket]:
+    def font(cls, value: InputFont = UNSET) -> ImplicitConversion[FontSocket]:
         """Create Implicit Conversion with operation 'Font'."""
         return ImplicitConversion(data_type="FONT", value=value)
 
     @classmethod
-    def sound(cls, value: InputSound = None) -> ImplicitConversion[SoundSocket]:
+    def sound(cls, value: InputSound = UNSET) -> ImplicitConversion[SoundSocket]:
         """Create Implicit Conversion with operation 'Sound'."""
         return ImplicitConversion(data_type="SOUND", value=value)
 
@@ -4756,8 +4757,8 @@ class IndexOfNearest(BaseNode):
 
     def __init__(
         self,
-        position: InputVector = None,
-        group_id: InputInteger = None,
+        position: InputVector = UNSET,
+        group_id: InputInteger = UNSET,
     ):
         super().__init__()
         key_args = {"Position": position, "Group ID": group_id}
@@ -5065,7 +5066,7 @@ class InvertMatrix(BaseNode):
         @property
         def o(self) -> _Outputs: ...
 
-    def __init__(self, matrix: InputMatrix = None):
+    def __init__(self, matrix: InputMatrix = UNSET):
         super().__init__()
         key_args = {"Matrix": matrix}
 
@@ -5155,7 +5156,7 @@ class JoinBundle(BaseNode):
         @property
         def o(self) -> _Outputs: ...
 
-    def __init__(self, bundle: InputBundle = None):
+    def __init__(self, bundle: InputBundle = UNSET):
         super().__init__()
         key_args = {"Bundle": bundle}
 
@@ -5202,7 +5203,7 @@ class ListLength[T](BaseNode):
 
     def __init__(
         self,
-        list: InputAny = None,
+        list: InputAny = UNSET,
         *,
         data_type: Literal[
             "FLOAT",
@@ -5231,94 +5232,100 @@ class ListLength[T](BaseNode):
         self._establish_links(**key_args)
 
     @classmethod
-    def float(cls, list: InputFloatList = None) -> ListLength[FloatSocketList]:
+    def float(cls, list: InputFloatList = UNSET) -> ListLength[FloatSocketList]:
         """Create List Length with operation 'Float'."""
         return ListLength(data_type="FLOAT", list=list)
 
     @classmethod
-    def integer(cls, list: InputIntegerList = None) -> ListLength[IntegerSocketList]:
+    def integer(cls, list: InputIntegerList = UNSET) -> ListLength[IntegerSocketList]:
         """Create List Length with operation 'Integer'."""
         return ListLength(data_type="INT", list=list)
 
     @classmethod
-    def boolean(cls, list: InputBooleanList = None) -> ListLength[BooleanSocketList]:
+    def boolean(cls, list: InputBooleanList = UNSET) -> ListLength[BooleanSocketList]:
         """Create List Length with operation 'Boolean'."""
         return ListLength(data_type="BOOLEAN", list=list)
 
     @classmethod
-    def vector(cls, list: InputVectorList = None) -> ListLength[VectorSocketList]:
+    def vector(cls, list: InputVectorList = UNSET) -> ListLength[VectorSocketList]:
         """Create List Length with operation 'Vector'."""
         return ListLength(data_type="VECTOR", list=list)
 
     @classmethod
-    def color(cls, list: InputColorList = None) -> ListLength[ColorSocketList]:
+    def color(cls, list: InputColorList = UNSET) -> ListLength[ColorSocketList]:
         """Create List Length with operation 'Color'."""
         return ListLength(data_type="RGBA", list=list)
 
     @classmethod
-    def rotation(cls, list: InputRotationList = None) -> ListLength[RotationSocketList]:
+    def rotation(
+        cls, list: InputRotationList = UNSET
+    ) -> ListLength[RotationSocketList]:
         """Create List Length with operation 'Rotation'."""
         return ListLength(data_type="ROTATION", list=list)
 
     @classmethod
-    def matrix(cls, list: InputMatrixList = None) -> ListLength[MatrixSocketList]:
+    def matrix(cls, list: InputMatrixList = UNSET) -> ListLength[MatrixSocketList]:
         """Create List Length with operation 'Matrix'."""
         return ListLength(data_type="MATRIX", list=list)
 
     @classmethod
-    def string(cls, list: InputStringList = None) -> ListLength[StringSocketList]:
+    def string(cls, list: InputStringList = UNSET) -> ListLength[StringSocketList]:
         """Create List Length with operation 'String'."""
         return ListLength(data_type="STRING", list=list)
 
     @classmethod
-    def menu(cls, list: InputMenuList = None) -> ListLength[MenuSocketList]:
+    def menu(cls, list: InputMenuList = UNSET) -> ListLength[MenuSocketList]:
         """Create List Length with operation 'Menu'."""
         return ListLength(data_type="MENU", list=list)
 
     @classmethod
-    def object(cls, list: InputObjectList = None) -> ListLength[ObjectSocketList]:
+    def object(cls, list: InputObjectList = UNSET) -> ListLength[ObjectSocketList]:
         """Create List Length with operation 'Object'."""
         return ListLength(data_type="OBJECT", list=list)
 
     @classmethod
-    def image(cls, list: InputImageList = None) -> ListLength[ImageSocketList]:
+    def image(cls, list: InputImageList = UNSET) -> ListLength[ImageSocketList]:
         """Create List Length with operation 'Image'."""
         return ListLength(data_type="IMAGE", list=list)
 
     @classmethod
-    def geometry(cls, list: InputGeometryList = None) -> ListLength[GeometrySocketList]:
+    def geometry(
+        cls, list: InputGeometryList = UNSET
+    ) -> ListLength[GeometrySocketList]:
         """Create List Length with operation 'Geometry'."""
         return ListLength(data_type="GEOMETRY", list=list)
 
     @classmethod
     def collection(
-        cls, list: InputCollectionList = None
+        cls, list: InputCollectionList = UNSET
     ) -> ListLength[CollectionSocketList]:
         """Create List Length with operation 'Collection'."""
         return ListLength(data_type="COLLECTION", list=list)
 
     @classmethod
-    def material(cls, list: InputMaterialList = None) -> ListLength[MaterialSocketList]:
+    def material(
+        cls, list: InputMaterialList = UNSET
+    ) -> ListLength[MaterialSocketList]:
         """Create List Length with operation 'Material'."""
         return ListLength(data_type="MATERIAL", list=list)
 
     @classmethod
-    def bundle(cls, list: InputBundleList = None) -> ListLength[BundleSocketList]:
+    def bundle(cls, list: InputBundleList = UNSET) -> ListLength[BundleSocketList]:
         """Create List Length with operation 'Bundle'."""
         return ListLength(data_type="BUNDLE", list=list)
 
     @classmethod
-    def closure(cls, list: InputClosureList = None) -> ListLength[ClosureSocketList]:
+    def closure(cls, list: InputClosureList = UNSET) -> ListLength[ClosureSocketList]:
         """Create List Length with operation 'Closure'."""
         return ListLength(data_type="CLOSURE", list=list)
 
     @classmethod
-    def font(cls, list: InputFontList = None) -> ListLength[FontSocketList]:
+    def font(cls, list: InputFontList = UNSET) -> ListLength[FontSocketList]:
         """Create List Length with operation 'Font'."""
         return ListLength(data_type="FONT", list=list)
 
     @classmethod
-    def sound(cls, list: InputSoundList = None) -> ListLength[SoundSocketList]:
+    def sound(cls, list: InputSoundList = UNSET) -> ListLength[SoundSocketList]:
         """Create List Length with operation 'Sound'."""
         return ListLength(data_type="SOUND", list=list)
 
@@ -5490,7 +5497,7 @@ class MapRange(BaseNode):
         to_min: InputFloat = 0.0,
         to_max: InputFloat = 1.0,
         steps: InputFloat = 4.0,
-        vector: InputVector = None,
+        vector: InputVector = UNSET,
         from_min_float3: InputVector = (0.0, 0.0, 0.0),
         from_max_float3: InputVector = (1.0, 1.0, 1.0),
         to_min_float3: InputVector = (0.0, 0.0, 0.0),
@@ -5650,7 +5657,7 @@ class MapRange(BaseNode):
     @classmethod
     def vector(
         cls,
-        vector: InputVector = None,
+        vector: InputVector = UNSET,
         from_min: InputVector = (0.0, 0.0, 0.0),
         from_max: InputVector = (1.0, 1.0, 1.0),
         to_min: InputVector = (0.0, 0.0, 0.0),
@@ -6420,7 +6427,7 @@ class MatrixDeterminant(BaseNode):
         @property
         def o(self) -> _Outputs: ...
 
-    def __init__(self, matrix: InputMatrix = None):
+    def __init__(self, matrix: InputMatrix = UNSET):
         super().__init__()
         key_args = {"Matrix": matrix}
 
@@ -6473,7 +6480,7 @@ class MatrixSVD(BaseNode):
         @property
         def o(self) -> _Outputs: ...
 
-    def __init__(self, matrix: InputMatrix = None):
+    def __init__(self, matrix: InputMatrix = UNSET):
         super().__init__()
         key_args = {"Matrix": matrix}
 
@@ -6951,8 +6958,8 @@ class MultiplyMatrices(BaseNode):
 
     def __init__(
         self,
-        matrix: InputMatrix = None,
-        matrix_001: InputMatrix = None,
+        matrix: InputMatrix = UNSET,
+        matrix_001: InputMatrix = UNSET,
     ):
         super().__init__()
         key_args = {"Matrix": matrix, "Matrix_001": matrix_001}
@@ -7036,8 +7043,8 @@ class PackUVIslands(BaseNode):
 
     def __init__(
         self,
-        uv: InputVector = None,
-        selection: InputBoolean = None,
+        uv: InputVector = UNSET,
+        selection: InputBoolean = UNSET,
         margin: InputFloat = 0.001,
         rotate: InputBoolean = True,
         method: InputMenu
@@ -7106,7 +7113,7 @@ class ProjectPoint(BaseNode):
     def __init__(
         self,
         vector: InputVector = (0.0, 0.0, 0.0),
-        transform: InputMatrix = None,
+        transform: InputMatrix = UNSET,
     ):
         super().__init__()
         key_args = {"Vector": vector, "Transform": transform}
@@ -7249,7 +7256,7 @@ class RandomValue[T](BaseNode):
         self,
         min: InputAny = 0.0,
         max: InputAny = 1.0,
-        id: InputInteger = None,
+        id: InputInteger = UNSET,
         seed: InputInteger = 0,
         probability: InputFloat = None,
         *,
@@ -7274,7 +7281,7 @@ class RandomValue[T](BaseNode):
         cls,
         min: InputFloat = 0.0,
         max: InputFloat = 1.0,
-        id: InputInteger = None,
+        id: InputInteger = UNSET,
         seed: InputInteger = 0,
     ) -> RandomValue[FloatSocket]:
         """Create Random Value with operation 'Float'. Floating-point value"""
@@ -7285,7 +7292,7 @@ class RandomValue[T](BaseNode):
         cls,
         min: InputInteger = 0,
         max: InputInteger = 100,
-        id: InputInteger = None,
+        id: InputInteger = UNSET,
         seed: InputInteger = 0,
     ) -> RandomValue[IntegerSocket]:
         """Create Random Value with operation 'Integer'. 32-bit integer"""
@@ -7295,7 +7302,7 @@ class RandomValue[T](BaseNode):
     def boolean(
         cls,
         probability: InputFloat = 0.5,
-        id: InputInteger = None,
+        id: InputInteger = UNSET,
         seed: InputInteger = 0,
     ) -> RandomValue[BooleanSocket]:
         """Create Random Value with operation 'Boolean'. True or false"""
@@ -7308,7 +7315,7 @@ class RandomValue[T](BaseNode):
         cls,
         min: InputVector = (0.0, 0.0, 0.0),
         max: InputVector = (1.0, 1.0, 1.0),
-        id: InputInteger = None,
+        id: InputInteger = UNSET,
         seed: InputInteger = 0,
     ) -> RandomValue[VectorSocket]:
         """Create Random Value with operation 'Vector'. 3D vector with floating-point values"""
@@ -7490,7 +7497,7 @@ class RotateEuler(_DeprecatedNodeMixin, BaseNode):
 
     def __init__(
         self,
-        rotation: InputVector = None,
+        rotation: InputVector = UNSET,
         rotate_by: InputVector = (0.0, 0.0, 0.0),
         axis: InputVector = None,
         angle: InputFloat = None,
@@ -7515,7 +7522,7 @@ class RotateEuler(_DeprecatedNodeMixin, BaseNode):
     @classmethod
     def axis_angle(
         cls,
-        rotation: InputVector = None,
+        rotation: InputVector = UNSET,
         axis: InputVector = (0.0, 0.0, 1.0),
         angle: InputFloat = 0.0,
         *,
@@ -7533,7 +7540,7 @@ class RotateEuler(_DeprecatedNodeMixin, BaseNode):
     @classmethod
     def euler(
         cls,
-        rotation: InputVector = None,
+        rotation: InputVector = UNSET,
         rotate_by: InputVector = (0.0, 0.0, 0.0),
         *,
         space: Literal["OBJECT", "LOCAL"] = "OBJECT",
@@ -7915,7 +7922,7 @@ class SampleSoundFrequencies(BaseNode):
 
     def __init__(
         self,
-        sound: InputSound = None,
+        sound: InputSound = UNSET,
         time: InputFloat = 0.0,
         all_channels: InputBoolean = True,
         channel: InputInteger = 0,
@@ -8172,7 +8179,7 @@ class SeparateMatrix(BaseNode):
         @property
         def o(self) -> _Outputs: ...
 
-    def __init__(self, matrix: InputMatrix = None):
+    def __init__(self, matrix: InputMatrix = UNSET):
         super().__init__()
         key_args = {"Matrix": matrix}
 
@@ -8225,7 +8232,7 @@ class SeparateTransform(BaseNode):
         @property
         def o(self) -> _Outputs: ...
 
-    def __init__(self, transform: InputMatrix = None):
+    def __init__(self, transform: InputMatrix = UNSET):
         super().__init__()
         key_args = {"Transform": transform}
 
@@ -8460,10 +8467,10 @@ class SortList[T](BaseNode):
 
     def __init__(
         self,
-        list: InputAny = None,
-        selection: InputBoolean = None,
-        group_id: InputInteger = None,
-        sort_weight: InputFloat = None,
+        list: InputAny = UNSET,
+        selection: InputBoolean = UNSET,
+        group_id: InputInteger = UNSET,
+        sort_weight: InputFloat = UNSET,
         *,
         socket_type: Literal[
             "FLOAT",
@@ -8499,10 +8506,10 @@ class SortList[T](BaseNode):
     @classmethod
     def float(
         cls,
-        list: InputFloatList = None,
-        selection: InputBoolean = None,
-        group_id: InputInteger = None,
-        sort_weight: InputFloat = None,
+        list: InputFloatList = UNSET,
+        selection: InputBoolean = UNSET,
+        group_id: InputInteger = UNSET,
+        sort_weight: InputFloat = UNSET,
     ) -> SortList[FloatSocketList]:
         """Create Sort List with operation 'Float'."""
         return SortList(
@@ -8516,10 +8523,10 @@ class SortList[T](BaseNode):
     @classmethod
     def integer(
         cls,
-        list: InputIntegerList = None,
-        selection: InputBoolean = None,
-        group_id: InputInteger = None,
-        sort_weight: InputFloat = None,
+        list: InputIntegerList = UNSET,
+        selection: InputBoolean = UNSET,
+        group_id: InputInteger = UNSET,
+        sort_weight: InputFloat = UNSET,
     ) -> SortList[IntegerSocketList]:
         """Create Sort List with operation 'Integer'."""
         return SortList(
@@ -8533,10 +8540,10 @@ class SortList[T](BaseNode):
     @classmethod
     def boolean(
         cls,
-        list: InputBooleanList = None,
-        selection: InputBoolean = None,
-        group_id: InputInteger = None,
-        sort_weight: InputFloat = None,
+        list: InputBooleanList = UNSET,
+        selection: InputBoolean = UNSET,
+        group_id: InputInteger = UNSET,
+        sort_weight: InputFloat = UNSET,
     ) -> SortList[BooleanSocketList]:
         """Create Sort List with operation 'Boolean'."""
         return SortList(
@@ -8550,10 +8557,10 @@ class SortList[T](BaseNode):
     @classmethod
     def vector(
         cls,
-        list: InputVectorList = None,
-        selection: InputBoolean = None,
-        group_id: InputInteger = None,
-        sort_weight: InputFloat = None,
+        list: InputVectorList = UNSET,
+        selection: InputBoolean = UNSET,
+        group_id: InputInteger = UNSET,
+        sort_weight: InputFloat = UNSET,
     ) -> SortList[VectorSocketList]:
         """Create Sort List with operation 'Vector'."""
         return SortList(
@@ -8567,10 +8574,10 @@ class SortList[T](BaseNode):
     @classmethod
     def color(
         cls,
-        list: InputColorList = None,
-        selection: InputBoolean = None,
-        group_id: InputInteger = None,
-        sort_weight: InputFloat = None,
+        list: InputColorList = UNSET,
+        selection: InputBoolean = UNSET,
+        group_id: InputInteger = UNSET,
+        sort_weight: InputFloat = UNSET,
     ) -> SortList[ColorSocketList]:
         """Create Sort List with operation 'Color'."""
         return SortList(
@@ -8584,10 +8591,10 @@ class SortList[T](BaseNode):
     @classmethod
     def rotation(
         cls,
-        list: InputRotationList = None,
-        selection: InputBoolean = None,
-        group_id: InputInteger = None,
-        sort_weight: InputFloat = None,
+        list: InputRotationList = UNSET,
+        selection: InputBoolean = UNSET,
+        group_id: InputInteger = UNSET,
+        sort_weight: InputFloat = UNSET,
     ) -> SortList[RotationSocketList]:
         """Create Sort List with operation 'Rotation'."""
         return SortList(
@@ -8601,10 +8608,10 @@ class SortList[T](BaseNode):
     @classmethod
     def matrix(
         cls,
-        list: InputMatrixList = None,
-        selection: InputBoolean = None,
-        group_id: InputInteger = None,
-        sort_weight: InputFloat = None,
+        list: InputMatrixList = UNSET,
+        selection: InputBoolean = UNSET,
+        group_id: InputInteger = UNSET,
+        sort_weight: InputFloat = UNSET,
     ) -> SortList[MatrixSocketList]:
         """Create Sort List with operation 'Matrix'."""
         return SortList(
@@ -8618,10 +8625,10 @@ class SortList[T](BaseNode):
     @classmethod
     def string(
         cls,
-        list: InputStringList = None,
-        selection: InputBoolean = None,
-        group_id: InputInteger = None,
-        sort_weight: InputFloat = None,
+        list: InputStringList = UNSET,
+        selection: InputBoolean = UNSET,
+        group_id: InputInteger = UNSET,
+        sort_weight: InputFloat = UNSET,
     ) -> SortList[StringSocketList]:
         """Create Sort List with operation 'String'."""
         return SortList(
@@ -8635,10 +8642,10 @@ class SortList[T](BaseNode):
     @classmethod
     def menu(
         cls,
-        list: InputMenuList = None,
-        selection: InputBoolean = None,
-        group_id: InputInteger = None,
-        sort_weight: InputFloat = None,
+        list: InputMenuList = UNSET,
+        selection: InputBoolean = UNSET,
+        group_id: InputInteger = UNSET,
+        sort_weight: InputFloat = UNSET,
     ) -> SortList[MenuSocketList]:
         """Create Sort List with operation 'Menu'."""
         return SortList(
@@ -8652,10 +8659,10 @@ class SortList[T](BaseNode):
     @classmethod
     def object(
         cls,
-        list: InputObjectList = None,
-        selection: InputBoolean = None,
-        group_id: InputInteger = None,
-        sort_weight: InputFloat = None,
+        list: InputObjectList = UNSET,
+        selection: InputBoolean = UNSET,
+        group_id: InputInteger = UNSET,
+        sort_weight: InputFloat = UNSET,
     ) -> SortList[ObjectSocketList]:
         """Create Sort List with operation 'Object'."""
         return SortList(
@@ -8669,10 +8676,10 @@ class SortList[T](BaseNode):
     @classmethod
     def image(
         cls,
-        list: InputImageList = None,
-        selection: InputBoolean = None,
-        group_id: InputInteger = None,
-        sort_weight: InputFloat = None,
+        list: InputImageList = UNSET,
+        selection: InputBoolean = UNSET,
+        group_id: InputInteger = UNSET,
+        sort_weight: InputFloat = UNSET,
     ) -> SortList[ImageSocketList]:
         """Create Sort List with operation 'Image'."""
         return SortList(
@@ -8686,10 +8693,10 @@ class SortList[T](BaseNode):
     @classmethod
     def geometry(
         cls,
-        list: InputGeometryList = None,
-        selection: InputBoolean = None,
-        group_id: InputInteger = None,
-        sort_weight: InputFloat = None,
+        list: InputGeometryList = UNSET,
+        selection: InputBoolean = UNSET,
+        group_id: InputInteger = UNSET,
+        sort_weight: InputFloat = UNSET,
     ) -> SortList[GeometrySocketList]:
         """Create Sort List with operation 'Geometry'."""
         return SortList(
@@ -8703,10 +8710,10 @@ class SortList[T](BaseNode):
     @classmethod
     def collection(
         cls,
-        list: InputCollectionList = None,
-        selection: InputBoolean = None,
-        group_id: InputInteger = None,
-        sort_weight: InputFloat = None,
+        list: InputCollectionList = UNSET,
+        selection: InputBoolean = UNSET,
+        group_id: InputInteger = UNSET,
+        sort_weight: InputFloat = UNSET,
     ) -> SortList[CollectionSocketList]:
         """Create Sort List with operation 'Collection'."""
         return SortList(
@@ -8720,10 +8727,10 @@ class SortList[T](BaseNode):
     @classmethod
     def material(
         cls,
-        list: InputMaterialList = None,
-        selection: InputBoolean = None,
-        group_id: InputInteger = None,
-        sort_weight: InputFloat = None,
+        list: InputMaterialList = UNSET,
+        selection: InputBoolean = UNSET,
+        group_id: InputInteger = UNSET,
+        sort_weight: InputFloat = UNSET,
     ) -> SortList[MaterialSocketList]:
         """Create Sort List with operation 'Material'."""
         return SortList(
@@ -8737,10 +8744,10 @@ class SortList[T](BaseNode):
     @classmethod
     def bundle(
         cls,
-        list: InputBundleList = None,
-        selection: InputBoolean = None,
-        group_id: InputInteger = None,
-        sort_weight: InputFloat = None,
+        list: InputBundleList = UNSET,
+        selection: InputBoolean = UNSET,
+        group_id: InputInteger = UNSET,
+        sort_weight: InputFloat = UNSET,
     ) -> SortList[BundleSocketList]:
         """Create Sort List with operation 'Bundle'."""
         return SortList(
@@ -8754,10 +8761,10 @@ class SortList[T](BaseNode):
     @classmethod
     def closure(
         cls,
-        list: InputClosureList = None,
-        selection: InputBoolean = None,
-        group_id: InputInteger = None,
-        sort_weight: InputFloat = None,
+        list: InputClosureList = UNSET,
+        selection: InputBoolean = UNSET,
+        group_id: InputInteger = UNSET,
+        sort_weight: InputFloat = UNSET,
     ) -> SortList[ClosureSocketList]:
         """Create Sort List with operation 'Closure'."""
         return SortList(
@@ -8771,10 +8778,10 @@ class SortList[T](BaseNode):
     @classmethod
     def font(
         cls,
-        list: InputFontList = None,
-        selection: InputBoolean = None,
-        group_id: InputInteger = None,
-        sort_weight: InputFloat = None,
+        list: InputFontList = UNSET,
+        selection: InputBoolean = UNSET,
+        group_id: InputInteger = UNSET,
+        sort_weight: InputFloat = UNSET,
     ) -> SortList[FontSocketList]:
         """Create Sort List with operation 'Font'."""
         return SortList(
@@ -8788,10 +8795,10 @@ class SortList[T](BaseNode):
     @classmethod
     def sound(
         cls,
-        list: InputSoundList = None,
-        selection: InputBoolean = None,
-        group_id: InputInteger = None,
-        sort_weight: InputFloat = None,
+        list: InputSoundList = UNSET,
+        selection: InputBoolean = UNSET,
+        group_id: InputInteger = UNSET,
+        sort_weight: InputFloat = UNSET,
     ) -> SortList[SoundSocketList]:
         """Create Sort List with operation 'Sound'."""
         return SortList(
@@ -8961,7 +8968,7 @@ class StoreBundleItem[T](BaseNode):
 
     def __init__(
         self,
-        bundle: InputBundle = None,
+        bundle: InputBundle = UNSET,
         path: InputString = "",
         item: InputAny = 0.0,
         *,
@@ -8998,7 +9005,7 @@ class StoreBundleItem[T](BaseNode):
     @classmethod
     def float(
         cls,
-        bundle: InputBundle = None,
+        bundle: InputBundle = UNSET,
         path: InputString = "",
         item: InputFloat = 0.0,
         *,
@@ -9018,7 +9025,7 @@ class StoreBundleItem[T](BaseNode):
     @classmethod
     def integer(
         cls,
-        bundle: InputBundle = None,
+        bundle: InputBundle = UNSET,
         path: InputString = "",
         item: InputInteger = 0,
         *,
@@ -9038,7 +9045,7 @@ class StoreBundleItem[T](BaseNode):
     @classmethod
     def boolean(
         cls,
-        bundle: InputBundle = None,
+        bundle: InputBundle = UNSET,
         path: InputString = "",
         item: InputBoolean = False,
         *,
@@ -9058,7 +9065,7 @@ class StoreBundleItem[T](BaseNode):
     @classmethod
     def vector(
         cls,
-        bundle: InputBundle = None,
+        bundle: InputBundle = UNSET,
         path: InputString = "",
         item: InputVector = (0.0, 0.0, 0.0),
         *,
@@ -9078,7 +9085,7 @@ class StoreBundleItem[T](BaseNode):
     @classmethod
     def color(
         cls,
-        bundle: InputBundle = None,
+        bundle: InputBundle = UNSET,
         path: InputString = "",
         item: InputColor = (0.8, 0.8, 0.8, 1.0),
         *,
@@ -9098,7 +9105,7 @@ class StoreBundleItem[T](BaseNode):
     @classmethod
     def rotation(
         cls,
-        bundle: InputBundle = None,
+        bundle: InputBundle = UNSET,
         path: InputString = "",
         item: InputRotation = (0.0, 0.0, 0.0),
         *,
@@ -9118,9 +9125,9 @@ class StoreBundleItem[T](BaseNode):
     @classmethod
     def matrix(
         cls,
-        bundle: InputBundle = None,
+        bundle: InputBundle = UNSET,
         path: InputString = "",
-        item: InputMatrix = None,
+        item: InputMatrix = UNSET,
         *,
         structure_type: Literal[
             "AUTO", "DYNAMIC", "FIELD", "GRID", "LIST", "SINGLE"
@@ -9138,7 +9145,7 @@ class StoreBundleItem[T](BaseNode):
     @classmethod
     def string(
         cls,
-        bundle: InputBundle = None,
+        bundle: InputBundle = UNSET,
         path: InputString = "",
         item: InputString = "",
         *,
@@ -9158,9 +9165,9 @@ class StoreBundleItem[T](BaseNode):
     @classmethod
     def menu(
         cls,
-        bundle: InputBundle = None,
+        bundle: InputBundle = UNSET,
         path: InputString = "",
-        item: InputMenu = None,
+        item: InputMenu = UNSET,
         *,
         structure_type: Literal[
             "AUTO", "DYNAMIC", "FIELD", "GRID", "LIST", "SINGLE"
@@ -9178,9 +9185,9 @@ class StoreBundleItem[T](BaseNode):
     @classmethod
     def object(
         cls,
-        bundle: InputBundle = None,
+        bundle: InputBundle = UNSET,
         path: InputString = "",
-        item: InputObject = None,
+        item: InputObject = UNSET,
         *,
         structure_type: Literal[
             "AUTO", "DYNAMIC", "FIELD", "GRID", "LIST", "SINGLE"
@@ -9198,9 +9205,9 @@ class StoreBundleItem[T](BaseNode):
     @classmethod
     def image(
         cls,
-        bundle: InputBundle = None,
+        bundle: InputBundle = UNSET,
         path: InputString = "",
-        item: InputImage = None,
+        item: InputImage = UNSET,
         *,
         structure_type: Literal[
             "AUTO", "DYNAMIC", "FIELD", "GRID", "LIST", "SINGLE"
@@ -9218,9 +9225,9 @@ class StoreBundleItem[T](BaseNode):
     @classmethod
     def geometry(
         cls,
-        bundle: InputBundle = None,
+        bundle: InputBundle = UNSET,
         path: InputString = "",
-        item: InputGeometry = None,
+        item: InputGeometry = UNSET,
         *,
         structure_type: Literal[
             "AUTO", "DYNAMIC", "FIELD", "GRID", "LIST", "SINGLE"
@@ -9238,9 +9245,9 @@ class StoreBundleItem[T](BaseNode):
     @classmethod
     def collection(
         cls,
-        bundle: InputBundle = None,
+        bundle: InputBundle = UNSET,
         path: InputString = "",
-        item: InputCollection = None,
+        item: InputCollection = UNSET,
         *,
         structure_type: Literal[
             "AUTO", "DYNAMIC", "FIELD", "GRID", "LIST", "SINGLE"
@@ -9258,9 +9265,9 @@ class StoreBundleItem[T](BaseNode):
     @classmethod
     def material(
         cls,
-        bundle: InputBundle = None,
+        bundle: InputBundle = UNSET,
         path: InputString = "",
-        item: InputMaterial = None,
+        item: InputMaterial = UNSET,
         *,
         structure_type: Literal[
             "AUTO", "DYNAMIC", "FIELD", "GRID", "LIST", "SINGLE"
@@ -9278,9 +9285,9 @@ class StoreBundleItem[T](BaseNode):
     @classmethod
     def bundle(
         cls,
-        bundle: InputBundle = None,
+        bundle: InputBundle = UNSET,
         path: InputString = "",
-        item: InputBundle = None,
+        item: InputBundle = UNSET,
         *,
         structure_type: Literal[
             "AUTO", "DYNAMIC", "FIELD", "GRID", "LIST", "SINGLE"
@@ -9298,9 +9305,9 @@ class StoreBundleItem[T](BaseNode):
     @classmethod
     def closure(
         cls,
-        bundle: InputBundle = None,
+        bundle: InputBundle = UNSET,
         path: InputString = "",
-        item: InputClosure = None,
+        item: InputClosure = UNSET,
         *,
         structure_type: Literal[
             "AUTO", "DYNAMIC", "FIELD", "GRID", "LIST", "SINGLE"
@@ -9318,9 +9325,9 @@ class StoreBundleItem[T](BaseNode):
     @classmethod
     def font(
         cls,
-        bundle: InputBundle = None,
+        bundle: InputBundle = UNSET,
         path: InputString = "",
-        item: InputFont = None,
+        item: InputFont = UNSET,
         *,
         structure_type: Literal[
             "AUTO", "DYNAMIC", "FIELD", "GRID", "LIST", "SINGLE"
@@ -9338,9 +9345,9 @@ class StoreBundleItem[T](BaseNode):
     @classmethod
     def sound(
         cls,
-        bundle: InputBundle = None,
+        bundle: InputBundle = UNSET,
         path: InputString = "",
-        item: InputSound = None,
+        item: InputSound = UNSET,
         *,
         structure_type: Literal[
             "AUTO", "DYNAMIC", "FIELD", "GRID", "LIST", "SINGLE"
@@ -9358,7 +9365,7 @@ class StoreBundleItem[T](BaseNode):
     @classmethod
     def auto(
         cls,
-        bundle: InputBundle = None,
+        bundle: InputBundle = UNSET,
         path: InputString = "",
         item: InputFloat = 0.0,
         *,
@@ -9395,7 +9402,7 @@ class StoreBundleItem[T](BaseNode):
     @classmethod
     def dynamic(
         cls,
-        bundle: InputBundle = None,
+        bundle: InputBundle = UNSET,
         path: InputString = "",
         item: InputFloat = 0.0,
         *,
@@ -9432,7 +9439,7 @@ class StoreBundleItem[T](BaseNode):
     @classmethod
     def field(
         cls,
-        bundle: InputBundle = None,
+        bundle: InputBundle = UNSET,
         path: InputString = "",
         item: InputFloat = 0.0,
         *,
@@ -9469,9 +9476,9 @@ class StoreBundleItem[T](BaseNode):
     @classmethod
     def grid(
         cls,
-        bundle: InputBundle = None,
+        bundle: InputBundle = UNSET,
         path: InputString = "",
-        item: InputFloatGrid = None,
+        item: InputFloatGrid = UNSET,
         *,
         socket_type: Literal[
             "FLOAT",
@@ -9506,9 +9513,9 @@ class StoreBundleItem[T](BaseNode):
     @classmethod
     def list(
         cls,
-        bundle: InputBundle = None,
+        bundle: InputBundle = UNSET,
         path: InputString = "",
-        item: InputFloatList = None,
+        item: InputFloatList = UNSET,
         *,
         socket_type: Literal[
             "FLOAT",
@@ -9543,7 +9550,7 @@ class StoreBundleItem[T](BaseNode):
     @classmethod
     def single(
         cls,
-        bundle: InputBundle = None,
+        bundle: InputBundle = UNSET,
         path: InputString = "",
         item: InputFloat = 0.0,
         *,
@@ -9883,8 +9890,8 @@ class Switch[T](_SwitchMixin, BaseNode):
     def matrix(
         cls,
         switch: InputBoolean = False,
-        false: InputMatrix = None,
-        true: InputMatrix = None,
+        false: InputMatrix = UNSET,
+        true: InputMatrix = UNSET,
     ) -> Switch[MatrixSocket]:
         """Create Switch with operation 'Matrix'."""
         return Switch(input_type="MATRIX", switch=switch, false=false, true=true)
@@ -9903,8 +9910,8 @@ class Switch[T](_SwitchMixin, BaseNode):
     def menu(
         cls,
         switch: InputBoolean = False,
-        false: InputMenu = None,
-        true: InputMenu = None,
+        false: InputMenu = UNSET,
+        true: InputMenu = UNSET,
     ) -> Switch[MenuSocket]:
         """Create Switch with operation 'Menu'."""
         return Switch(input_type="MENU", switch=switch, false=false, true=true)
@@ -9913,8 +9920,8 @@ class Switch[T](_SwitchMixin, BaseNode):
     def object(
         cls,
         switch: InputBoolean = False,
-        false: InputObject = None,
-        true: InputObject = None,
+        false: InputObject = UNSET,
+        true: InputObject = UNSET,
     ) -> Switch[ObjectSocket]:
         """Create Switch with operation 'Object'."""
         return Switch(input_type="OBJECT", switch=switch, false=false, true=true)
@@ -9923,8 +9930,8 @@ class Switch[T](_SwitchMixin, BaseNode):
     def image(
         cls,
         switch: InputBoolean = False,
-        false: InputImage = None,
-        true: InputImage = None,
+        false: InputImage = UNSET,
+        true: InputImage = UNSET,
     ) -> Switch[ImageSocket]:
         """Create Switch with operation 'Image'."""
         return Switch(input_type="IMAGE", switch=switch, false=false, true=true)
@@ -9933,8 +9940,8 @@ class Switch[T](_SwitchMixin, BaseNode):
     def geometry(
         cls,
         switch: InputBoolean = False,
-        false: InputGeometry = None,
-        true: InputGeometry = None,
+        false: InputGeometry = UNSET,
+        true: InputGeometry = UNSET,
     ) -> Switch[GeometrySocket]:
         """Create Switch with operation 'Geometry'."""
         return Switch(input_type="GEOMETRY", switch=switch, false=false, true=true)
@@ -9943,8 +9950,8 @@ class Switch[T](_SwitchMixin, BaseNode):
     def collection(
         cls,
         switch: InputBoolean = False,
-        false: InputCollection = None,
-        true: InputCollection = None,
+        false: InputCollection = UNSET,
+        true: InputCollection = UNSET,
     ) -> Switch[CollectionSocket]:
         """Create Switch with operation 'Collection'."""
         return Switch(input_type="COLLECTION", switch=switch, false=false, true=true)
@@ -9953,8 +9960,8 @@ class Switch[T](_SwitchMixin, BaseNode):
     def material(
         cls,
         switch: InputBoolean = False,
-        false: InputMaterial = None,
-        true: InputMaterial = None,
+        false: InputMaterial = UNSET,
+        true: InputMaterial = UNSET,
     ) -> Switch[MaterialSocket]:
         """Create Switch with operation 'Material'."""
         return Switch(input_type="MATERIAL", switch=switch, false=false, true=true)
@@ -9963,8 +9970,8 @@ class Switch[T](_SwitchMixin, BaseNode):
     def bundle(
         cls,
         switch: InputBoolean = False,
-        false: InputBundle = None,
-        true: InputBundle = None,
+        false: InputBundle = UNSET,
+        true: InputBundle = UNSET,
     ) -> Switch[BundleSocket]:
         """Create Switch with operation 'Bundle'."""
         return Switch(input_type="BUNDLE", switch=switch, false=false, true=true)
@@ -9973,8 +9980,8 @@ class Switch[T](_SwitchMixin, BaseNode):
     def closure(
         cls,
         switch: InputBoolean = False,
-        false: InputClosure = None,
-        true: InputClosure = None,
+        false: InputClosure = UNSET,
+        true: InputClosure = UNSET,
     ) -> Switch[ClosureSocket]:
         """Create Switch with operation 'Closure'."""
         return Switch(input_type="CLOSURE", switch=switch, false=false, true=true)
@@ -9983,8 +9990,8 @@ class Switch[T](_SwitchMixin, BaseNode):
     def font(
         cls,
         switch: InputBoolean = False,
-        false: InputFont = None,
-        true: InputFont = None,
+        false: InputFont = UNSET,
+        true: InputFont = UNSET,
     ) -> Switch[FontSocket]:
         """Create Switch with operation 'Font'."""
         return Switch(input_type="FONT", switch=switch, false=false, true=true)
@@ -9993,8 +10000,8 @@ class Switch[T](_SwitchMixin, BaseNode):
     def sound(
         cls,
         switch: InputBoolean = False,
-        false: InputSound = None,
-        true: InputSound = None,
+        false: InputSound = UNSET,
+        true: InputSound = UNSET,
     ) -> Switch[SoundSocket]:
         """Create Switch with operation 'Sound'."""
         return Switch(input_type="SOUND", switch=switch, false=false, true=true)
@@ -10098,7 +10105,7 @@ class TagFilter(BaseNode):
     def __init__(
         self,
         tag_filter: InputString = "",
-        tags: InputStringList = None,
+        tags: InputStringList = UNSET,
     ):
         super().__init__()
         key_args = {"Tag Filter": tag_filter, "Tags": tags}
@@ -10153,7 +10160,7 @@ class TransformDirection(BaseNode):
     def __init__(
         self,
         direction: InputVector = (0.0, 0.0, 0.0),
-        transform: InputMatrix = None,
+        transform: InputMatrix = UNSET,
     ):
         super().__init__()
         key_args = {"Direction": direction, "Transform": transform}
@@ -10208,7 +10215,7 @@ class TransformPoint(BaseNode):
     def __init__(
         self,
         vector: InputVector = (0.0, 0.0, 0.0),
-        transform: InputMatrix = None,
+        transform: InputMatrix = UNSET,
     ):
         super().__init__()
         key_args = {"Vector": vector, "Transform": transform}
@@ -10254,7 +10261,7 @@ class TransposeMatrix(BaseNode):
         @property
         def o(self) -> _Outputs: ...
 
-    def __init__(self, matrix: InputMatrix = None):
+    def __init__(self, matrix: InputMatrix = UNSET):
         super().__init__()
         key_args = {"Matrix": matrix}
 
@@ -10419,8 +10426,8 @@ class UVUnwrap(BaseNode):
 
     def __init__(
         self,
-        selection: InputBoolean = None,
-        seam: InputBoolean = None,
+        selection: InputBoolean = UNSET,
+        seam: InputBoolean = UNSET,
         margin: InputFloat = 0.001,
         fill_holes: InputBoolean = True,
         method: InputMenu

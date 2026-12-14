@@ -13,7 +13,7 @@ import os
 
 import pytest
 
-from nodebpy import Default, TreeBuilder
+from nodebpy import UNSET, Default, TreeBuilder
 from nodebpy import geometry as g
 from nodebpy.assets import BundledLibrary, _codegen, generate_asset_api
 from nodebpy.export.codegen import to_python
@@ -33,13 +33,12 @@ def test_members_mirror_blender_identifiers():
     assert Default.POSITION.description == "The position from the context."
 
 
-def test_constructor_leaves_the_socket_untouched():
+@pytest.mark.parametrize(
+    ("position", "selection"), [(Default.POSITION, Default.INDEX), (UNSET, UNSET)]
+)
+def test_constructor_leaves_the_socket_untouched(position, selection):
     with g.tree("Default Inputs") as tree:
-        node = g.SetPosition(
-            g.Cube(),
-            position=Default.POSITION,
-            selection=Default.INDEX,
-        )
+        node = g.SetPosition(g.Cube(), position=position, selection=selection)
     linked = {
         link.to_socket.name for link in tree.tree.links if link.to_node == node.node
     }
@@ -48,12 +47,12 @@ def test_constructor_leaves_the_socket_untouched():
     assert node.node.inputs["Selection"].default_value is True
 
 
-def test_hidden_value_inputs_default_to_none():
+def test_hidden_value_inputs_default_to_unset():
     """A built-in input whose value Blender hides (and, for Position, ignores in
     favour of the position field) advertises no value in its signature."""
     params = inspect.signature(g.SetPosition.__init__).parameters
-    assert params["position"].default is None
-    assert params["selection"].default is None
+    assert params["position"].default is UNSET
+    assert params["selection"].default is UNSET
     assert params["offset"].default == (0.0, 0.0, 0.0)
 
 
@@ -161,10 +160,11 @@ def test_default_cannot_be_linked():
             node._link(cube.o.mesh, Default.NORMAL)
 
 
-def test_iterable_and_factory_inputs_skip_default():
+@pytest.mark.parametrize("left_out", [Default.POSITION, UNSET])
+def test_iterable_and_factory_inputs_skip_default(left_out):
     with g.tree("Default Iterable") as tree:
-        join = g.JoinGeometry([g.Cube(), Default.POSITION])
-        boolean = g.SDFGridBoolean.difference(grid_1=Default.POSITION)
+        join = g.JoinGeometry([g.Cube(), left_out])
+        boolean = g.SDFGridBoolean.difference(grid_1=left_out)
     into_join = [l for l in tree.tree.links if l.to_node == join.node]
     assert len(into_join) == 1
     assert not [l for l in tree.tree.links if l.to_node == boolean.node]

@@ -18,6 +18,7 @@ from ...builder.socket import (
     VectorSocket,
 )
 from ...types import (
+    UNSET,
     InputBoolean,
     InputColor,
     InputFloat,
@@ -246,7 +247,7 @@ class ImageCoordinates(BaseNode):
         @property
         def o(self) -> _Outputs: ...
 
-    def __init__(self, image: InputColor = None):
+    def __init__(self, image: InputColor = UNSET):
         super().__init__()
         key_args = {"Image": image}
 
@@ -307,7 +308,7 @@ class ImageInfo(BaseNode):
         @property
         def o(self) -> _Outputs: ...
 
-    def __init__(self, image: InputColor = None):
+    def __init__(self, image: InputColor = UNSET):
         super().__init__()
         key_args = {"Image": image}
 
@@ -753,7 +754,7 @@ class StringToImage(BaseNode):
     def __init__(
         self,
         string: InputString = "",
-        font: InputFont = None,
+        font: InputFont = UNSET,
         size: InputFloat = 128.0,
         horizontal_alignment: InputMenu | Literal["Left", "Center", "Right"] = "Center",
         vertical_alignment: InputMenu

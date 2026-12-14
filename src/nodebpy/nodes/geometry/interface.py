@@ -29,6 +29,7 @@ from ...builder.socket import (
     VectorSocket,
 )
 from ...types import (
+    UNSET,
     InputAny,
     InputBoolean,
     InputBundle,
@@ -163,7 +164,7 @@ class DialGizmo(BaseNode):
 
     def __init__(
         self,
-        value: InputFloat = None,
+        value: InputFloat = UNSET,
         position: InputVector = (0.0, 0.0, 0.0),
         up: InputVector = (0.0, 0.0, 1.0),
         screen_space: InputBoolean = True,
@@ -238,7 +239,7 @@ class EnableOutput[T](BaseNode):
     def __init__(
         self,
         enable: InputBoolean = False,
-        value: InputAny = None,
+        value: InputAny = UNSET,
         *,
         data_type: Literal[
             "FLOAT",
@@ -268,126 +269,126 @@ class EnableOutput[T](BaseNode):
 
     @classmethod
     def float(
-        cls, enable: InputBoolean = False, value: InputFloat = None
+        cls, enable: InputBoolean = False, value: InputFloat = UNSET
     ) -> EnableOutput[FloatSocket]:
         """Create Enable Output with operation 'Float'."""
         return EnableOutput(data_type="FLOAT", enable=enable, value=value)
 
     @classmethod
     def integer(
-        cls, enable: InputBoolean = False, value: InputInteger = None
+        cls, enable: InputBoolean = False, value: InputInteger = UNSET
     ) -> EnableOutput[IntegerSocket]:
         """Create Enable Output with operation 'Integer'."""
         return EnableOutput(data_type="INT", enable=enable, value=value)
 
     @classmethod
     def boolean(
-        cls, enable: InputBoolean = False, value: InputBoolean = None
+        cls, enable: InputBoolean = False, value: InputBoolean = UNSET
     ) -> EnableOutput[BooleanSocket]:
         """Create Enable Output with operation 'Boolean'."""
         return EnableOutput(data_type="BOOLEAN", enable=enable, value=value)
 
     @classmethod
     def vector(
-        cls, enable: InputBoolean = False, value: InputVector = None
+        cls, enable: InputBoolean = False, value: InputVector = UNSET
     ) -> EnableOutput[VectorSocket]:
         """Create Enable Output with operation 'Vector'."""
         return EnableOutput(data_type="VECTOR", enable=enable, value=value)
 
     @classmethod
     def color(
-        cls, enable: InputBoolean = False, value: InputColor = None
+        cls, enable: InputBoolean = False, value: InputColor = UNSET
     ) -> EnableOutput[ColorSocket]:
         """Create Enable Output with operation 'Color'."""
         return EnableOutput(data_type="RGBA", enable=enable, value=value)
 
     @classmethod
     def rotation(
-        cls, enable: InputBoolean = False, value: InputRotation = None
+        cls, enable: InputBoolean = False, value: InputRotation = UNSET
     ) -> EnableOutput[RotationSocket]:
         """Create Enable Output with operation 'Rotation'."""
         return EnableOutput(data_type="ROTATION", enable=enable, value=value)
 
     @classmethod
     def matrix(
-        cls, enable: InputBoolean = False, value: InputMatrix = None
+        cls, enable: InputBoolean = False, value: InputMatrix = UNSET
     ) -> EnableOutput[MatrixSocket]:
         """Create Enable Output with operation 'Matrix'."""
         return EnableOutput(data_type="MATRIX", enable=enable, value=value)
 
     @classmethod
     def string(
-        cls, enable: InputBoolean = False, value: InputString = None
+        cls, enable: InputBoolean = False, value: InputString = UNSET
     ) -> EnableOutput[StringSocket]:
         """Create Enable Output with operation 'String'."""
         return EnableOutput(data_type="STRING", enable=enable, value=value)
 
     @classmethod
     def menu(
-        cls, enable: InputBoolean = False, value: InputMenu = None
+        cls, enable: InputBoolean = False, value: InputMenu = UNSET
     ) -> EnableOutput[MenuSocket]:
         """Create Enable Output with operation 'Menu'."""
         return EnableOutput(data_type="MENU", enable=enable, value=value)
 
     @classmethod
     def object(
-        cls, enable: InputBoolean = False, value: InputObject = None
+        cls, enable: InputBoolean = False, value: InputObject = UNSET
     ) -> EnableOutput[ObjectSocket]:
         """Create Enable Output with operation 'Object'."""
         return EnableOutput(data_type="OBJECT", enable=enable, value=value)
 
     @classmethod
     def image(
-        cls, enable: InputBoolean = False, value: InputImage = None
+        cls, enable: InputBoolean = False, value: InputImage = UNSET
     ) -> EnableOutput[ImageSocket]:
         """Create Enable Output with operation 'Image'."""
         return EnableOutput(data_type="IMAGE", enable=enable, value=value)
 
     @classmethod
     def geometry(
-        cls, enable: InputBoolean = False, value: InputGeometry = None
+        cls, enable: InputBoolean = False, value: InputGeometry = UNSET
     ) -> EnableOutput[GeometrySocket]:
         """Create Enable Output with operation 'Geometry'."""
         return EnableOutput(data_type="GEOMETRY", enable=enable, value=value)
 
     @classmethod
     def collection(
-        cls, enable: InputBoolean = False, value: InputCollection = None
+        cls, enable: InputBoolean = False, value: InputCollection = UNSET
     ) -> EnableOutput[CollectionSocket]:
         """Create Enable Output with operation 'Collection'."""
         return EnableOutput(data_type="COLLECTION", enable=enable, value=value)
 
     @classmethod
     def material(
-        cls, enable: InputBoolean = False, value: InputMaterial = None
+        cls, enable: InputBoolean = False, value: InputMaterial = UNSET
     ) -> EnableOutput[MaterialSocket]:
         """Create Enable Output with operation 'Material'."""
         return EnableOutput(data_type="MATERIAL", enable=enable, value=value)
 
     @classmethod
     def bundle(
-        cls, enable: InputBoolean = False, value: InputBundle = None
+        cls, enable: InputBoolean = False, value: InputBundle = UNSET
     ) -> EnableOutput[BundleSocket]:
         """Create Enable Output with operation 'Bundle'."""
         return EnableOutput(data_type="BUNDLE", enable=enable, value=value)
 
     @classmethod
     def closure(
-        cls, enable: InputBoolean = False, value: InputClosure = None
+        cls, enable: InputBoolean = False, value: InputClosure = UNSET
     ) -> EnableOutput[ClosureSocket]:
         """Create Enable Output with operation 'Closure'."""
         return EnableOutput(data_type="CLOSURE", enable=enable, value=value)
 
     @classmethod
     def font(
-        cls, enable: InputBoolean = False, value: InputFont = None
+        cls, enable: InputBoolean = False, value: InputFont = UNSET
     ) -> EnableOutput[FontSocket]:
         """Create Enable Output with operation 'Font'."""
         return EnableOutput(data_type="FONT", enable=enable, value=value)
 
     @classmethod
     def sound(
-        cls, enable: InputBoolean = False, value: InputSound = None
+        cls, enable: InputBoolean = False, value: InputSound = UNSET
     ) -> EnableOutput[SoundSocket]:
         """Create Enable Output with operation 'Sound'."""
         return EnableOutput(data_type="SOUND", enable=enable, value=value)
@@ -562,7 +563,7 @@ class LinearGizmo(BaseNode):
 
     def __init__(
         self,
-        value: InputFloat = None,
+        value: InputFloat = UNSET,
         position: InputVector = (0.0, 0.0, 0.0),
         direction: InputVector = (0.0, 0.0, 1.0),
         *,
@@ -644,7 +645,7 @@ class TransformGizmo(BaseNode):
 
     def __init__(
         self,
-        value: InputMatrix = None,
+        value: InputMatrix = UNSET,
         position: InputVector = (0.0, 0.0, 0.0),
         rotation: InputRotation = (0.0, 0.0, 0.0),
         *,
@@ -790,7 +791,7 @@ class Warning(BaseNode):
 
     def __init__(
         self,
-        show: InputBoolean = None,
+        show: InputBoolean = UNSET,
         message: InputString = "",
         *,
         warning_type: Literal["ERROR", "WARNING", "INFO"] = "ERROR",
@@ -801,17 +802,17 @@ class Warning(BaseNode):
         self._establish_links(**key_args)
 
     @classmethod
-    def error(cls, show: InputBoolean = None, message: InputString = "") -> Warning:
+    def error(cls, show: InputBoolean = UNSET, message: InputString = "") -> Warning:
         """Create Warning with operation 'Error'."""
         return cls(warning_type="ERROR", show=show, message=message)
 
     @classmethod
-    def warning(cls, show: InputBoolean = None, message: InputString = "") -> Warning:
+    def warning(cls, show: InputBoolean = UNSET, message: InputString = "") -> Warning:
         """Create Warning with operation 'Warning'."""
         return cls(warning_type="WARNING", show=show, message=message)
 
     @classmethod
-    def info(cls, show: InputBoolean = None, message: InputString = "") -> Warning:
+    def info(cls, show: InputBoolean = UNSET, message: InputString = "") -> Warning:
         """Create Warning with operation 'Info'."""
         return cls(warning_type="INFO", show=show, message=message)
 

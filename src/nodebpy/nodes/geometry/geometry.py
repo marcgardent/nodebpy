@@ -29,6 +29,7 @@ from ...builder.socket import (
     VectorSocketList,
 )
 from ...types import (
+    UNSET,
     InputAny,
     InputBoolean,
     InputBundle,
@@ -324,7 +325,7 @@ class BoundingBox(BaseNode):
 
     def __init__(
         self,
-        geometry: InputGeometry = None,
+        geometry: InputGeometry = UNSET,
         use_radius: InputBoolean = True,
     ):
         super().__init__()
@@ -686,8 +687,8 @@ class ConstructCurves(BaseNode):
 
     def __init__(
         self,
-        positions: InputVectorList = None,
-        curve_offsets: InputIntegerList = None,
+        positions: InputVectorList = UNSET,
+        curve_offsets: InputIntegerList = UNSET,
     ):
         super().__init__()
         key_args = {"Positions": positions, "Curve Offsets": curve_offsets}
@@ -733,7 +734,7 @@ class ConvexHull(BaseNode):
         @property
         def o(self) -> _Outputs: ...
 
-    def __init__(self, geometry: InputGeometry = None):
+    def __init__(self, geometry: InputGeometry = UNSET):
         super().__init__()
         key_args = {"Geometry": geometry}
 
@@ -976,7 +977,7 @@ class CurveLength(BaseNode):
         @property
         def o(self) -> _Outputs: ...
 
-    def __init__(self, curve: InputGeometry = None):
+    def __init__(self, curve: InputGeometry = UNSET):
         super().__init__()
         key_args = {"Curve": curve}
 
@@ -1154,8 +1155,8 @@ class CurveToMesh(BaseNode):
 
     def __init__(
         self,
-        curve: InputGeometry = None,
-        profile_curve: InputGeometry = None,
+        curve: InputGeometry = UNSET,
+        profile_curve: InputGeometry = UNSET,
         scale: InputFloat = 1.0,
         fill_caps: InputBoolean = False,
         miter_scale: InputBoolean = False,
@@ -1238,7 +1239,7 @@ class CurveToPoints(BaseNode):
 
     def __init__(
         self,
-        curve: InputGeometry = None,
+        curve: InputGeometry = UNSET,
         count: InputInteger = 10,
         length: InputFloat = 0.1,
         *,
@@ -1250,20 +1251,20 @@ class CurveToPoints(BaseNode):
         self._establish_links(**key_args)
 
     @classmethod
-    def evaluated(cls, curve: InputGeometry = None) -> CurveToPoints:
+    def evaluated(cls, curve: InputGeometry = UNSET) -> CurveToPoints:
         """Create Curve to Points with operation 'Evaluated'. Create points from the curve's evaluated points, based on the resolution attribute for NURBS and Bézier splines"""
         return cls(mode="EVALUATED", curve=curve)
 
     @classmethod
     def count(
-        cls, curve: InputGeometry = None, count: InputInteger = 10
+        cls, curve: InputGeometry = UNSET, count: InputInteger = 10
     ) -> CurveToPoints:
         """Create Curve to Points with operation 'Count'. Sample each spline by evenly distributing the specified number of points"""
         return cls(mode="COUNT", curve=curve, count=count)
 
     @classmethod
     def length(
-        cls, curve: InputGeometry = None, length: InputFloat = 0.1
+        cls, curve: InputGeometry = UNSET, length: InputFloat = 0.1
     ) -> CurveToPoints:
         """Create Curve to Points with operation 'Length'. Sample each spline by splitting it into segments with the specified length"""
         return cls(mode="LENGTH", curve=curve, length=length)
@@ -1329,8 +1330,8 @@ class CurvesToGreasePencil(BaseNode):
 
     def __init__(
         self,
-        curves: InputGeometry = None,
-        selection: InputBoolean = None,
+        curves: InputGeometry = UNSET,
+        selection: InputBoolean = UNSET,
         instances_as_layers: InputBoolean = True,
     ):
         super().__init__()
@@ -1544,7 +1545,7 @@ class DeformCurvesOnSurface(BaseNode):
         @property
         def o(self) -> _Outputs: ...
 
-    def __init__(self, curves: InputGeometry = None):
+    def __init__(self, curves: InputGeometry = UNSET):
         super().__init__()
         key_args = {"Curves": curves}
 
@@ -1597,8 +1598,8 @@ class DeleteGeometry(BaseNode):
 
     def __init__(
         self,
-        geometry: InputGeometry = None,
-        selection: InputBoolean = None,
+        geometry: InputGeometry = UNSET,
+        selection: InputBoolean = UNSET,
         *,
         mode: Literal["ALL", "EDGE_FACE", "ONLY_FACE"] = "ALL",
         domain: Literal[
@@ -1614,8 +1615,8 @@ class DeleteGeometry(BaseNode):
     @classmethod
     def all(
         cls,
-        geometry: InputGeometry = None,
-        selection: InputBoolean = None,
+        geometry: InputGeometry = UNSET,
+        selection: InputBoolean = UNSET,
         *,
         domain: Literal[
             "POINT", "EDGE", "FACE", "CURVE", "INSTANCE", "LAYER"
@@ -1627,8 +1628,8 @@ class DeleteGeometry(BaseNode):
     @classmethod
     def only_edges_faces(
         cls,
-        geometry: InputGeometry = None,
-        selection: InputBoolean = None,
+        geometry: InputGeometry = UNSET,
+        selection: InputBoolean = UNSET,
         *,
         domain: Literal[
             "POINT", "EDGE", "FACE", "CURVE", "INSTANCE", "LAYER"
@@ -1642,8 +1643,8 @@ class DeleteGeometry(BaseNode):
     @classmethod
     def only_faces(
         cls,
-        geometry: InputGeometry = None,
-        selection: InputBoolean = None,
+        geometry: InputGeometry = UNSET,
+        selection: InputBoolean = UNSET,
         *,
         domain: Literal[
             "POINT", "EDGE", "FACE", "CURVE", "INSTANCE", "LAYER"
@@ -1657,8 +1658,8 @@ class DeleteGeometry(BaseNode):
     @classmethod
     def point(
         cls,
-        geometry: InputGeometry = None,
-        selection: InputBoolean = None,
+        geometry: InputGeometry = UNSET,
+        selection: InputBoolean = UNSET,
         *,
         mode: Literal["ALL", "EDGE_FACE", "ONLY_FACE"] = "ALL",
     ) -> DeleteGeometry:
@@ -1668,8 +1669,8 @@ class DeleteGeometry(BaseNode):
     @classmethod
     def edge(
         cls,
-        geometry: InputGeometry = None,
-        selection: InputBoolean = None,
+        geometry: InputGeometry = UNSET,
+        selection: InputBoolean = UNSET,
         *,
         mode: Literal["ALL", "EDGE_FACE", "ONLY_FACE"] = "ALL",
     ) -> DeleteGeometry:
@@ -1679,8 +1680,8 @@ class DeleteGeometry(BaseNode):
     @classmethod
     def face(
         cls,
-        geometry: InputGeometry = None,
-        selection: InputBoolean = None,
+        geometry: InputGeometry = UNSET,
+        selection: InputBoolean = UNSET,
         *,
         mode: Literal["ALL", "EDGE_FACE", "ONLY_FACE"] = "ALL",
     ) -> DeleteGeometry:
@@ -1689,21 +1690,21 @@ class DeleteGeometry(BaseNode):
 
     @classmethod
     def spline(
-        cls, geometry: InputGeometry = None, selection: InputBoolean = None
+        cls, geometry: InputGeometry = UNSET, selection: InputBoolean = UNSET
     ) -> DeleteGeometry:
         """Create Delete Geometry with operation 'Spline'."""
         return cls(domain="CURVE", geometry=geometry, selection=selection)
 
     @classmethod
     def instance(
-        cls, geometry: InputGeometry = None, selection: InputBoolean = None
+        cls, geometry: InputGeometry = UNSET, selection: InputBoolean = UNSET
     ) -> DeleteGeometry:
         """Create Delete Geometry with operation 'Instance'."""
         return cls(domain="INSTANCE", geometry=geometry, selection=selection)
 
     @classmethod
     def layer(
-        cls, geometry: InputGeometry = None, selection: InputBoolean = None
+        cls, geometry: InputGeometry = UNSET, selection: InputBoolean = UNSET
     ) -> DeleteGeometry:
         """Create Delete Geometry with operation 'Layer'. Grease Pencil layer"""
         return cls(domain="LAYER", geometry=geometry, selection=selection)
@@ -1811,8 +1812,8 @@ class DistributePointsOnFaces(BaseNode):
 
     def __init__(
         self,
-        mesh: InputGeometry = None,
-        selection: InputBoolean = None,
+        mesh: InputGeometry = UNSET,
+        selection: InputBoolean = UNSET,
         distance_min: InputFloat = 0.0,
         density_max: InputFloat = 10.0,
         density: InputFloat = 10.0,
@@ -1899,7 +1900,7 @@ class DualMesh(BaseNode):
 
     def __init__(
         self,
-        mesh: InputGeometry = None,
+        mesh: InputGeometry = UNSET,
         keep_boundaries: InputBoolean = False,
     ):
         super().__init__()
@@ -1964,8 +1965,8 @@ class DuplicateElements(BaseNode):
 
     def __init__(
         self,
-        geometry: InputGeometry = None,
-        selection: InputBoolean = None,
+        geometry: InputGeometry = UNSET,
+        selection: InputBoolean = UNSET,
         amount: InputInteger = 1,
         *,
         domain: Literal[
@@ -1980,8 +1981,8 @@ class DuplicateElements(BaseNode):
     @classmethod
     def point(
         cls,
-        geometry: InputGeometry = None,
-        selection: InputBoolean = None,
+        geometry: InputGeometry = UNSET,
+        selection: InputBoolean = UNSET,
         amount: InputInteger = 1,
     ) -> DuplicateElements:
         """Create Duplicate Elements with operation 'Point'."""
@@ -1992,8 +1993,8 @@ class DuplicateElements(BaseNode):
     @classmethod
     def edge(
         cls,
-        geometry: InputGeometry = None,
-        selection: InputBoolean = None,
+        geometry: InputGeometry = UNSET,
+        selection: InputBoolean = UNSET,
         amount: InputInteger = 1,
     ) -> DuplicateElements:
         """Create Duplicate Elements with operation 'Edge'."""
@@ -2002,8 +2003,8 @@ class DuplicateElements(BaseNode):
     @classmethod
     def face(
         cls,
-        geometry: InputGeometry = None,
-        selection: InputBoolean = None,
+        geometry: InputGeometry = UNSET,
+        selection: InputBoolean = UNSET,
         amount: InputInteger = 1,
     ) -> DuplicateElements:
         """Create Duplicate Elements with operation 'Face'."""
@@ -2012,8 +2013,8 @@ class DuplicateElements(BaseNode):
     @classmethod
     def spline(
         cls,
-        geometry: InputGeometry = None,
-        selection: InputBoolean = None,
+        geometry: InputGeometry = UNSET,
+        selection: InputBoolean = UNSET,
         amount: InputInteger = 1,
     ) -> DuplicateElements:
         """Create Duplicate Elements with operation 'Spline'."""
@@ -2024,8 +2025,8 @@ class DuplicateElements(BaseNode):
     @classmethod
     def layer(
         cls,
-        geometry: InputGeometry = None,
-        selection: InputBoolean = None,
+        geometry: InputGeometry = UNSET,
+        selection: InputBoolean = UNSET,
         amount: InputInteger = 1,
     ) -> DuplicateElements:
         """Create Duplicate Elements with operation 'Layer'."""
@@ -2036,8 +2037,8 @@ class DuplicateElements(BaseNode):
     @classmethod
     def instance(
         cls,
-        geometry: InputGeometry = None,
-        selection: InputBoolean = None,
+        geometry: InputGeometry = UNSET,
+        selection: InputBoolean = UNSET,
         amount: InputInteger = 1,
     ) -> DuplicateElements:
         """Create Duplicate Elements with operation 'Instance'."""
@@ -2108,9 +2109,9 @@ class EdgePathsToCurves(BaseNode):
 
     def __init__(
         self,
-        mesh: InputGeometry = None,
-        start_vertices: InputBoolean = None,
-        next_vertex_index: InputInteger = None,
+        mesh: InputGeometry = UNSET,
+        start_vertices: InputBoolean = UNSET,
+        next_vertex_index: InputInteger = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -2194,9 +2195,9 @@ class ExtrudeMesh(BaseNode):
 
     def __init__(
         self,
-        mesh: InputGeometry = None,
-        selection: InputBoolean = None,
-        offset: InputVector = None,
+        mesh: InputGeometry = UNSET,
+        selection: InputBoolean = UNSET,
+        offset: InputVector = UNSET,
         offset_scale: InputFloat = 1.0,
         individual: InputBoolean = True,
         *,
@@ -2216,9 +2217,9 @@ class ExtrudeMesh(BaseNode):
     @classmethod
     def vertices(
         cls,
-        mesh: InputGeometry = None,
-        selection: InputBoolean = None,
-        offset: InputVector = None,
+        mesh: InputGeometry = UNSET,
+        selection: InputBoolean = UNSET,
+        offset: InputVector = UNSET,
         offset_scale: InputFloat = 1.0,
     ) -> ExtrudeMesh:
         """Create Extrude Mesh with operation 'Vertices'."""
@@ -2233,9 +2234,9 @@ class ExtrudeMesh(BaseNode):
     @classmethod
     def edges(
         cls,
-        mesh: InputGeometry = None,
-        selection: InputBoolean = None,
-        offset: InputVector = None,
+        mesh: InputGeometry = UNSET,
+        selection: InputBoolean = UNSET,
+        offset: InputVector = UNSET,
         offset_scale: InputFloat = 1.0,
     ) -> ExtrudeMesh:
         """Create Extrude Mesh with operation 'Edges'."""
@@ -2250,9 +2251,9 @@ class ExtrudeMesh(BaseNode):
     @classmethod
     def faces(
         cls,
-        mesh: InputGeometry = None,
-        selection: InputBoolean = None,
-        offset: InputVector = None,
+        mesh: InputGeometry = UNSET,
+        selection: InputBoolean = UNSET,
+        offset: InputVector = UNSET,
         offset_scale: InputFloat = 1.0,
         individual: InputBoolean = True,
     ) -> ExtrudeMesh:
@@ -2333,8 +2334,8 @@ class FillCurve(BaseNode):
 
     def __init__(
         self,
-        curve: InputGeometry = None,
-        group_id: InputInteger = None,
+        curve: InputGeometry = UNSET,
+        group_id: InputInteger = UNSET,
         mode: InputMenu | Literal["Triangles", "N-gons"] = "Triangles",
         fill_rule: InputMenu | Literal["Even-Odd", "Non-Zero"] = "Even-Odd",
     ):
@@ -2413,7 +2414,7 @@ class FilletCurve(BaseNode):
 
     def __init__(
         self,
-        curve: InputGeometry = None,
+        curve: InputGeometry = UNSET,
         radius: InputFloat = 0.25,
         limit_radius: InputBoolean = False,
         mode: InputMenu | Literal["Bézier", "Poly"] = "Bézier",
@@ -2477,8 +2478,8 @@ class FlipFaces(BaseNode):
 
     def __init__(
         self,
-        mesh: InputGeometry = None,
-        selection: InputBoolean = None,
+        mesh: InputGeometry = UNSET,
+        selection: InputBoolean = UNSET,
     ):
         super().__init__()
         key_args = {"Mesh": mesh, "Selection": selection}
@@ -2532,7 +2533,7 @@ class GeometryMaterials(BaseNode):
 
     def __init__(
         self,
-        geometry: InputGeometry = None,
+        geometry: InputGeometry = UNSET,
         component_type: InputMenu
         | Literal["Mesh", "Point Cloud", "Curve", "Grease Pencil"] = "Mesh",
     ):
@@ -2612,10 +2613,10 @@ class GeometryProximity(BaseNode):
 
     def __init__(
         self,
-        geometry: InputGeometry = None,
-        group_id: InputInteger = None,
-        sample_position: InputVector = None,
-        sample_group_id: InputInteger = None,
+        geometry: InputGeometry = UNSET,
+        group_id: InputInteger = UNSET,
+        sample_position: InputVector = UNSET,
+        sample_group_id: InputInteger = UNSET,
         *,
         target_element: Literal["POINTS", "EDGES", "FACES"] = "FACES",
     ):
@@ -2688,7 +2689,7 @@ class GetGeometryBundle(BaseNode):
 
     def __init__(
         self,
-        geometry: InputGeometry = None,
+        geometry: InputGeometry = UNSET,
         remove: InputBoolean = False,
     ):
         super().__init__()
@@ -2757,7 +2758,7 @@ class GetGeometryComponent(BaseNode):
 
     def __init__(
         self,
-        geometry: InputGeometry = None,
+        geometry: InputGeometry = UNSET,
         type: InputMenu
         | Literal[
             "Mesh", "Point Cloud", "Curve", "Instances", "Grease Pencil", "Volume"
@@ -2771,42 +2772,42 @@ class GetGeometryComponent(BaseNode):
 
     @classmethod
     def mesh(
-        cls, geometry: InputGeometry = None, remove: InputBoolean = True
+        cls, geometry: InputGeometry = UNSET, remove: InputBoolean = True
     ) -> GetGeometryComponent:
         """Create Get Geometry Component node with type 'Mesh'."""
         return cls(geometry=geometry, remove=remove, type="Mesh")
 
     @classmethod
     def point_cloud(
-        cls, geometry: InputGeometry = None, remove: InputBoolean = True
+        cls, geometry: InputGeometry = UNSET, remove: InputBoolean = True
     ) -> GetGeometryComponent:
         """Create Get Geometry Component node with type 'Point Cloud'."""
         return cls(geometry=geometry, remove=remove, type="Point Cloud")
 
     @classmethod
     def curve(
-        cls, geometry: InputGeometry = None, remove: InputBoolean = True
+        cls, geometry: InputGeometry = UNSET, remove: InputBoolean = True
     ) -> GetGeometryComponent:
         """Create Get Geometry Component node with type 'Curve'."""
         return cls(geometry=geometry, remove=remove, type="Curve")
 
     @classmethod
     def instances(
-        cls, geometry: InputGeometry = None, remove: InputBoolean = True
+        cls, geometry: InputGeometry = UNSET, remove: InputBoolean = True
     ) -> GetGeometryComponent:
         """Create Get Geometry Component node with type 'Instances'."""
         return cls(geometry=geometry, remove=remove, type="Instances")
 
     @classmethod
     def grease_pencil(
-        cls, geometry: InputGeometry = None, remove: InputBoolean = True
+        cls, geometry: InputGeometry = UNSET, remove: InputBoolean = True
     ) -> GetGeometryComponent:
         """Create Get Geometry Component node with type 'Grease Pencil'."""
         return cls(geometry=geometry, remove=remove, type="Grease Pencil")
 
     @classmethod
     def volume(
-        cls, geometry: InputGeometry = None, remove: InputBoolean = True
+        cls, geometry: InputGeometry = UNSET, remove: InputBoolean = True
     ) -> GetGeometryComponent:
         """Create Get Geometry Component node with type 'Volume'."""
         return cls(geometry=geometry, remove=remove, type="Volume")
@@ -2864,8 +2865,8 @@ class GreasePencilToCurves(BaseNode):
 
     def __init__(
         self,
-        grease_pencil: InputGeometry = None,
-        selection: InputBoolean = None,
+        grease_pencil: InputGeometry = UNSET,
+        selection: InputBoolean = UNSET,
         layers_as_instances: InputBoolean = True,
     ):
         super().__init__()
@@ -3091,11 +3092,11 @@ class InstanceOnPoints(BaseNode):
 
     def __init__(
         self,
-        points: InputGeometry = None,
-        selection: InputBoolean = None,
-        instance: InputGeometry = None,
+        points: InputGeometry = UNSET,
+        selection: InputBoolean = UNSET,
+        instance: InputGeometry = UNSET,
         pick_instance: InputBoolean = False,
-        instance_index: InputInteger = None,
+        instance_index: InputInteger = UNSET,
         rotation: InputRotation = (0.0, 0.0, 0.0),
         scale: InputVector = (1.0, 1.0, 1.0),
     ):
@@ -3172,9 +3173,9 @@ class InstancesToPoints(BaseNode):
 
     def __init__(
         self,
-        instances: InputGeometry = None,
-        selection: InputBoolean = None,
-        position: InputVector = None,
+        instances: InputGeometry = UNSET,
+        selection: InputBoolean = UNSET,
+        position: InputVector = UNSET,
         radius: InputFloat = 0.05,
     ):
         super().__init__()
@@ -3272,12 +3273,12 @@ class InterpolateCurves(BaseNode):
 
     def __init__(
         self,
-        guide_curves: InputGeometry = None,
-        guide_up: InputVector = None,
-        guide_group_id: InputInteger = None,
-        points: InputGeometry = None,
-        point_up: InputVector = None,
-        point_group_id: InputInteger = None,
+        guide_curves: InputGeometry = UNSET,
+        guide_up: InputVector = UNSET,
+        guide_group_id: InputInteger = UNSET,
+        points: InputGeometry = UNSET,
+        point_up: InputVector = UNSET,
+        point_group_id: InputInteger = UNSET,
         max_neighbors: InputInteger = 4,
     ):
         super().__init__()
@@ -3332,7 +3333,7 @@ class MaterialSelection(BaseNode):
         @property
         def o(self) -> _Outputs: ...
 
-    def __init__(self, material: InputMaterial = None):
+    def __init__(self, material: InputMaterial = UNSET):
         super().__init__()
         key_args = {"Material": material}
 
@@ -3397,10 +3398,10 @@ class MergeLayers(BaseNode):
 
     def __init__(
         self,
-        grease_pencil: InputGeometry = None,
-        selection: InputBoolean = None,
+        grease_pencil: InputGeometry = UNSET,
+        selection: InputBoolean = UNSET,
         mode: InputMenu | Literal["By Name", "By Group ID"] = "By Name",
-        group_id: InputInteger = None,
+        group_id: InputInteger = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -3520,9 +3521,9 @@ class MergePoints(BaseNode):
 
     def __init__(
         self,
-        geometry: InputGeometry = None,
-        selection: InputBoolean = None,
-        merge_id: InputInteger = None,
+        geometry: InputGeometry = UNSET,
+        selection: InputBoolean = UNSET,
+        merge_id: InputInteger = UNSET,
     ):
         super().__init__()
         key_args = {"Geometry": geometry, "Selection": selection, "Merge ID": merge_id}
@@ -3588,8 +3589,8 @@ class MergeByDistance(BaseNode):
 
     def __init__(
         self,
-        geometry: InputGeometry = None,
-        selection: InputBoolean = None,
+        geometry: InputGeometry = UNSET,
+        selection: InputBoolean = UNSET,
         mode: InputMenu | Literal["All", "Connected"] = "All",
         distance: InputFloat = 0.001,
     ):
@@ -3732,8 +3733,8 @@ class MeshBevel(BaseNode):
 
     def __init__(
         self,
-        mesh: InputGeometry = None,
-        selection: InputBoolean = None,
+        mesh: InputGeometry = UNSET,
+        selection: InputBoolean = UNSET,
         affect_kind: InputMenu | Literal["Vertices", "Edges"] = "Edges",
         start_left_offset: InputFloat = 0.1,
         start_right_offset: InputFloat = 0.1,
@@ -3744,7 +3745,7 @@ class MeshBevel(BaseNode):
         spread: InputFloat = 0.1,
         segments: InputInteger = 1,
         shape: InputFloat = 0.5,
-        profile: InputGeometry = None,
+        profile: InputGeometry = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -4018,8 +4019,8 @@ class MeshToCurve(BaseNode):
 
     def __init__(
         self,
-        mesh: InputGeometry = None,
-        selection: InputBoolean = None,
+        mesh: InputGeometry = UNSET,
+        selection: InputBoolean = UNSET,
         *,
         mode: Literal["EDGES", "FACES"] = "EDGES",
     ):
@@ -4030,14 +4031,14 @@ class MeshToCurve(BaseNode):
 
     @classmethod
     def edges(
-        cls, mesh: InputGeometry = None, selection: InputBoolean = None
+        cls, mesh: InputGeometry = UNSET, selection: InputBoolean = UNSET
     ) -> MeshToCurve:
         """Create Mesh to Curve with operation 'Edges'. Convert mesh edges to curve segments. Attributes are propagated to curve points."""
         return cls(mode="EDGES", mesh=mesh, selection=selection)
 
     @classmethod
     def faces(
-        cls, mesh: InputGeometry = None, selection: InputBoolean = None
+        cls, mesh: InputGeometry = UNSET, selection: InputBoolean = UNSET
     ) -> MeshToCurve:
         """Create Mesh to Curve with operation 'Faces'. Convert each mesh face to a cyclic curve. Face attributes are propagated to curves."""
         return cls(mode="FACES", mesh=mesh, selection=selection)
@@ -4109,9 +4110,9 @@ class MeshToPoints(BaseNode):
 
     def __init__(
         self,
-        mesh: InputGeometry = None,
-        selection: InputBoolean = None,
-        position: InputVector = None,
+        mesh: InputGeometry = UNSET,
+        selection: InputBoolean = UNSET,
+        position: InputVector = UNSET,
         radius: InputFloat = 0.05,
         *,
         mode: Literal["VERTICES", "EDGES", "FACES", "CORNERS"] = "VERTICES",
@@ -4129,9 +4130,9 @@ class MeshToPoints(BaseNode):
     @classmethod
     def vertices(
         cls,
-        mesh: InputGeometry = None,
-        selection: InputBoolean = None,
-        position: InputVector = None,
+        mesh: InputGeometry = UNSET,
+        selection: InputBoolean = UNSET,
+        position: InputVector = UNSET,
         radius: InputFloat = 0.05,
     ) -> MeshToPoints:
         """Create Mesh to Points with operation 'Vertices'. Create a point in the point cloud for each selected vertex"""
@@ -4146,9 +4147,9 @@ class MeshToPoints(BaseNode):
     @classmethod
     def edges(
         cls,
-        mesh: InputGeometry = None,
-        selection: InputBoolean = None,
-        position: InputVector = None,
+        mesh: InputGeometry = UNSET,
+        selection: InputBoolean = UNSET,
+        position: InputVector = UNSET,
         radius: InputFloat = 0.05,
     ) -> MeshToPoints:
         """Create Mesh to Points with operation 'Edges'. Create a point in the point cloud for each selected edge"""
@@ -4163,9 +4164,9 @@ class MeshToPoints(BaseNode):
     @classmethod
     def faces(
         cls,
-        mesh: InputGeometry = None,
-        selection: InputBoolean = None,
-        position: InputVector = None,
+        mesh: InputGeometry = UNSET,
+        selection: InputBoolean = UNSET,
+        position: InputVector = UNSET,
         radius: InputFloat = 0.05,
     ) -> MeshToPoints:
         """Create Mesh to Points with operation 'Faces'. Create a point in the point cloud for each selected face"""
@@ -4180,9 +4181,9 @@ class MeshToPoints(BaseNode):
     @classmethod
     def corners(
         cls,
-        mesh: InputGeometry = None,
-        selection: InputBoolean = None,
-        position: InputVector = None,
+        mesh: InputGeometry = UNSET,
+        selection: InputBoolean = UNSET,
+        position: InputVector = UNSET,
         radius: InputFloat = 0.05,
     ) -> MeshToPoints:
         """Create Mesh to Points with operation 'Corners'. Create a point in the point cloud for each selected face corner"""
@@ -4317,9 +4318,9 @@ class PointsToCurves(BaseNode):
 
     def __init__(
         self,
-        points: InputGeometry = None,
-        curve_group_id: InputInteger = None,
-        weight: InputFloat = None,
+        points: InputGeometry = UNSET,
+        curve_group_id: InputInteger = UNSET,
+        weight: InputFloat = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -4377,8 +4378,8 @@ class PointsToVertices(BaseNode):
 
     def __init__(
         self,
-        points: InputGeometry = None,
-        selection: InputBoolean = None,
+        points: InputGeometry = UNSET,
+        selection: InputBoolean = UNSET,
     ):
         super().__init__()
         key_args = {"Points": points, "Selection": selection}
@@ -4731,15 +4732,15 @@ class RasterizePoints(BaseNode):
 
     def __init__(
         self,
-        points: InputGeometry = None,
+        points: InputGeometry = UNSET,
         grid_transform_mode: InputMenu | Literal["Voxel Size", "Matrix"] = "Voxel Size",
         voxel_size: InputFloat = 0.3,
-        matrix: InputMatrix = None,
+        matrix: InputMatrix = UNSET,
         kernel_type: InputMenu
         | Literal[
             "Constant", "Linear", "Quadratic B-Spline", "Cubic B-Spline"
         ] = "Linear",
-        position: InputVector = None,
+        position: InputVector = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -4840,10 +4841,10 @@ class Raycast[T](BaseNode):
 
     def __init__(
         self,
-        target_geometry: InputGeometry = None,
-        attribute: InputAny = None,
+        target_geometry: InputGeometry = UNSET,
+        attribute: InputAny = UNSET,
         interpolation: InputMenu | Literal["Interpolated", "Nearest"] = "Interpolated",
-        source_position: InputVector = None,
+        source_position: InputVector = UNSET,
         ray_direction: InputVector = (0.0, 0.0, -1.0),
         ray_length: InputFloat = 100.0,
         *,
@@ -4872,10 +4873,10 @@ class Raycast[T](BaseNode):
     @classmethod
     def float(
         cls,
-        target_geometry: InputGeometry = None,
-        attribute: InputFloat = None,
+        target_geometry: InputGeometry = UNSET,
+        attribute: InputFloat = UNSET,
         interpolation: InputMenu | Literal["Interpolated", "Nearest"] = "Interpolated",
-        source_position: InputVector = None,
+        source_position: InputVector = UNSET,
         ray_direction: InputVector = (0.0, 0.0, -1.0),
         ray_length: InputFloat = 100.0,
     ) -> Raycast[FloatSocket]:
@@ -4893,10 +4894,10 @@ class Raycast[T](BaseNode):
     @classmethod
     def integer(
         cls,
-        target_geometry: InputGeometry = None,
-        attribute: InputInteger = None,
+        target_geometry: InputGeometry = UNSET,
+        attribute: InputInteger = UNSET,
         interpolation: InputMenu | Literal["Interpolated", "Nearest"] = "Interpolated",
-        source_position: InputVector = None,
+        source_position: InputVector = UNSET,
         ray_direction: InputVector = (0.0, 0.0, -1.0),
         ray_length: InputFloat = 100.0,
     ) -> Raycast[IntegerSocket]:
@@ -4914,10 +4915,10 @@ class Raycast[T](BaseNode):
     @classmethod
     def boolean(
         cls,
-        target_geometry: InputGeometry = None,
-        attribute: InputBoolean = None,
+        target_geometry: InputGeometry = UNSET,
+        attribute: InputBoolean = UNSET,
         interpolation: InputMenu | Literal["Interpolated", "Nearest"] = "Interpolated",
-        source_position: InputVector = None,
+        source_position: InputVector = UNSET,
         ray_direction: InputVector = (0.0, 0.0, -1.0),
         ray_length: InputFloat = 100.0,
     ) -> Raycast[BooleanSocket]:
@@ -4935,10 +4936,10 @@ class Raycast[T](BaseNode):
     @classmethod
     def vector(
         cls,
-        target_geometry: InputGeometry = None,
-        attribute: InputVector = None,
+        target_geometry: InputGeometry = UNSET,
+        attribute: InputVector = UNSET,
         interpolation: InputMenu | Literal["Interpolated", "Nearest"] = "Interpolated",
-        source_position: InputVector = None,
+        source_position: InputVector = UNSET,
         ray_direction: InputVector = (0.0, 0.0, -1.0),
         ray_length: InputFloat = 100.0,
     ) -> Raycast[VectorSocket]:
@@ -4956,10 +4957,10 @@ class Raycast[T](BaseNode):
     @classmethod
     def color(
         cls,
-        target_geometry: InputGeometry = None,
-        attribute: InputColor = None,
+        target_geometry: InputGeometry = UNSET,
+        attribute: InputColor = UNSET,
         interpolation: InputMenu | Literal["Interpolated", "Nearest"] = "Interpolated",
-        source_position: InputVector = None,
+        source_position: InputVector = UNSET,
         ray_direction: InputVector = (0.0, 0.0, -1.0),
         ray_length: InputFloat = 100.0,
     ) -> Raycast[ColorSocket]:
@@ -4977,10 +4978,10 @@ class Raycast[T](BaseNode):
     @classmethod
     def quaternion(
         cls,
-        target_geometry: InputGeometry = None,
-        attribute: InputRotation = None,
+        target_geometry: InputGeometry = UNSET,
+        attribute: InputRotation = UNSET,
         interpolation: InputMenu | Literal["Interpolated", "Nearest"] = "Interpolated",
-        source_position: InputVector = None,
+        source_position: InputVector = UNSET,
         ray_direction: InputVector = (0.0, 0.0, -1.0),
         ray_length: InputFloat = 100.0,
     ) -> Raycast[RotationSocket]:
@@ -4998,10 +4999,10 @@ class Raycast[T](BaseNode):
     @classmethod
     def matrix(
         cls,
-        target_geometry: InputGeometry = None,
-        attribute: InputMatrix = None,
+        target_geometry: InputGeometry = UNSET,
+        attribute: InputMatrix = UNSET,
         interpolation: InputMenu | Literal["Interpolated", "Nearest"] = "Interpolated",
-        source_position: InputVector = None,
+        source_position: InputVector = UNSET,
         ray_direction: InputVector = (0.0, 0.0, -1.0),
         ray_length: InputFloat = 100.0,
     ) -> Raycast[MatrixSocket]:
@@ -5110,8 +5111,8 @@ class RealizeInstances(BaseNode):
 
     def __init__(
         self,
-        geometry: InputGeometry = None,
-        selection: InputBoolean = None,
+        geometry: InputGeometry = UNSET,
+        selection: InputBoolean = UNSET,
         realize_all: InputBoolean = True,
         depth: InputInteger = 0,
         preserve_normals: InputBoolean = False,
@@ -5202,7 +5203,7 @@ class RenameAttribute(BaseNode):
 
     def __init__(
         self,
-        geometry: InputGeometry = None,
+        geometry: InputGeometry = UNSET,
         mode: InputMenu | Literal["Single", "Prefix"] = "Single",
         old: InputString = "",
         new: InputString = "",
@@ -5272,9 +5273,9 @@ class ReplaceMaterial(BaseNode):
 
     def __init__(
         self,
-        geometry: InputGeometry = None,
-        old: InputMaterial = None,
-        new: InputMaterial = None,
+        geometry: InputGeometry = UNSET,
+        old: InputMaterial = UNSET,
+        new: InputMaterial = UNSET,
     ):
         super().__init__()
         key_args = {"Geometry": geometry, "Old": old, "New": new}
@@ -5346,8 +5347,8 @@ class ResampleCurve(BaseNode):
 
     def __init__(
         self,
-        curve: InputGeometry = None,
-        selection: InputBoolean = None,
+        curve: InputGeometry = UNSET,
+        selection: InputBoolean = UNSET,
         mode: InputMenu | Literal["Evaluated", "Count", "Length"] = "Count",
         count: InputInteger = 10,
         length: InputFloat = 0.1,
@@ -5420,8 +5421,8 @@ class ReverseCurve(BaseNode):
 
     def __init__(
         self,
-        curve: InputGeometry = None,
-        selection: InputBoolean = None,
+        curve: InputGeometry = UNSET,
+        selection: InputBoolean = UNSET,
     ):
         super().__init__()
         key_args = {"Curve": curve, "Selection": selection}
@@ -5493,8 +5494,8 @@ class RotateInstances(BaseNode):
 
     def __init__(
         self,
-        instances: InputGeometry = None,
-        selection: InputBoolean = None,
+        instances: InputGeometry = UNSET,
+        selection: InputBoolean = UNSET,
         rotation: InputRotation = (0.0, 0.0, 0.0),
         pivot_point: InputVector = (0.0, 0.0, 0.0),
         local_space: InputBoolean = True,
@@ -5557,8 +5558,8 @@ class SampleNearest(BaseNode):
 
     def __init__(
         self,
-        geometry: InputGeometry = None,
-        sample_position: InputVector = None,
+        geometry: InputGeometry = UNSET,
+        sample_position: InputVector = UNSET,
         *,
         domain: Literal["POINT", "EDGE", "FACE", "CORNER"] = "POINT",
     ):
@@ -5569,28 +5570,28 @@ class SampleNearest(BaseNode):
 
     @classmethod
     def point(
-        cls, geometry: InputGeometry = None, sample_position: InputVector = None
+        cls, geometry: InputGeometry = UNSET, sample_position: InputVector = UNSET
     ) -> SampleNearest:
         """Create Sample Nearest with operation 'Point'. Vertex or point"""
         return cls(domain="POINT", geometry=geometry, sample_position=sample_position)
 
     @classmethod
     def edge(
-        cls, geometry: InputGeometry = None, sample_position: InputVector = None
+        cls, geometry: InputGeometry = UNSET, sample_position: InputVector = UNSET
     ) -> SampleNearest:
         """Create Sample Nearest with operation 'Edge'. Mesh edge"""
         return cls(domain="EDGE", geometry=geometry, sample_position=sample_position)
 
     @classmethod
     def face(
-        cls, geometry: InputGeometry = None, sample_position: InputVector = None
+        cls, geometry: InputGeometry = UNSET, sample_position: InputVector = UNSET
     ) -> SampleNearest:
         """Create Sample Nearest with operation 'Face'. Mesh face"""
         return cls(domain="FACE", geometry=geometry, sample_position=sample_position)
 
     @classmethod
     def face_corner(
-        cls, geometry: InputGeometry = None, sample_position: InputVector = None
+        cls, geometry: InputGeometry = UNSET, sample_position: InputVector = UNSET
     ) -> SampleNearest:
         """Create Sample Nearest with operation 'Face Corner'. Mesh face corner"""
         return cls(domain="CORNER", geometry=geometry, sample_position=sample_position)
@@ -5672,11 +5673,11 @@ class SampleNearestSurface[T](BaseNode):
 
     def __init__(
         self,
-        mesh: InputGeometry = None,
-        value: InputAny = None,
-        group_id: InputInteger = None,
-        sample_position: InputVector = None,
-        sample_group_id: InputInteger = None,
+        mesh: InputGeometry = UNSET,
+        value: InputAny = UNSET,
+        group_id: InputInteger = UNSET,
+        sample_position: InputVector = UNSET,
+        sample_group_id: InputInteger = UNSET,
         *,
         data_type: Literal[
             "FLOAT",
@@ -5702,11 +5703,11 @@ class SampleNearestSurface[T](BaseNode):
     @classmethod
     def float(
         cls,
-        mesh: InputGeometry = None,
-        value: InputFloat = None,
-        group_id: InputInteger = None,
-        sample_position: InputVector = None,
-        sample_group_id: InputInteger = None,
+        mesh: InputGeometry = UNSET,
+        value: InputFloat = UNSET,
+        group_id: InputInteger = UNSET,
+        sample_position: InputVector = UNSET,
+        sample_group_id: InputInteger = UNSET,
     ) -> SampleNearestSurface[FloatSocket]:
         """Create Sample Nearest Surface with operation 'Float'. Floating-point value"""
         return SampleNearestSurface(
@@ -5721,11 +5722,11 @@ class SampleNearestSurface[T](BaseNode):
     @classmethod
     def integer(
         cls,
-        mesh: InputGeometry = None,
-        value: InputInteger = None,
-        group_id: InputInteger = None,
-        sample_position: InputVector = None,
-        sample_group_id: InputInteger = None,
+        mesh: InputGeometry = UNSET,
+        value: InputInteger = UNSET,
+        group_id: InputInteger = UNSET,
+        sample_position: InputVector = UNSET,
+        sample_group_id: InputInteger = UNSET,
     ) -> SampleNearestSurface[IntegerSocket]:
         """Create Sample Nearest Surface with operation 'Integer'. 32-bit integer"""
         return SampleNearestSurface(
@@ -5740,11 +5741,11 @@ class SampleNearestSurface[T](BaseNode):
     @classmethod
     def boolean(
         cls,
-        mesh: InputGeometry = None,
-        value: InputBoolean = None,
-        group_id: InputInteger = None,
-        sample_position: InputVector = None,
-        sample_group_id: InputInteger = None,
+        mesh: InputGeometry = UNSET,
+        value: InputBoolean = UNSET,
+        group_id: InputInteger = UNSET,
+        sample_position: InputVector = UNSET,
+        sample_group_id: InputInteger = UNSET,
     ) -> SampleNearestSurface[BooleanSocket]:
         """Create Sample Nearest Surface with operation 'Boolean'. True or false"""
         return SampleNearestSurface(
@@ -5759,11 +5760,11 @@ class SampleNearestSurface[T](BaseNode):
     @classmethod
     def vector(
         cls,
-        mesh: InputGeometry = None,
-        value: InputVector = None,
-        group_id: InputInteger = None,
-        sample_position: InputVector = None,
-        sample_group_id: InputInteger = None,
+        mesh: InputGeometry = UNSET,
+        value: InputVector = UNSET,
+        group_id: InputInteger = UNSET,
+        sample_position: InputVector = UNSET,
+        sample_group_id: InputInteger = UNSET,
     ) -> SampleNearestSurface[VectorSocket]:
         """Create Sample Nearest Surface with operation 'Vector'. 3D vector with floating-point values"""
         return SampleNearestSurface(
@@ -5778,11 +5779,11 @@ class SampleNearestSurface[T](BaseNode):
     @classmethod
     def color(
         cls,
-        mesh: InputGeometry = None,
-        value: InputColor = None,
-        group_id: InputInteger = None,
-        sample_position: InputVector = None,
-        sample_group_id: InputInteger = None,
+        mesh: InputGeometry = UNSET,
+        value: InputColor = UNSET,
+        group_id: InputInteger = UNSET,
+        sample_position: InputVector = UNSET,
+        sample_group_id: InputInteger = UNSET,
     ) -> SampleNearestSurface[ColorSocket]:
         """Create Sample Nearest Surface with operation 'Color'. RGBA color with 32-bit floating-point values"""
         return SampleNearestSurface(
@@ -5797,11 +5798,11 @@ class SampleNearestSurface[T](BaseNode):
     @classmethod
     def quaternion(
         cls,
-        mesh: InputGeometry = None,
-        value: InputRotation = None,
-        group_id: InputInteger = None,
-        sample_position: InputVector = None,
-        sample_group_id: InputInteger = None,
+        mesh: InputGeometry = UNSET,
+        value: InputRotation = UNSET,
+        group_id: InputInteger = UNSET,
+        sample_position: InputVector = UNSET,
+        sample_group_id: InputInteger = UNSET,
     ) -> SampleNearestSurface[RotationSocket]:
         """Create Sample Nearest Surface with operation 'Quaternion'. Floating point quaternion rotation"""
         return SampleNearestSurface(
@@ -5816,11 +5817,11 @@ class SampleNearestSurface[T](BaseNode):
     @classmethod
     def matrix(
         cls,
-        mesh: InputGeometry = None,
-        value: InputMatrix = None,
-        group_id: InputInteger = None,
-        sample_position: InputVector = None,
-        sample_group_id: InputInteger = None,
+        mesh: InputGeometry = UNSET,
+        value: InputMatrix = UNSET,
+        group_id: InputInteger = UNSET,
+        sample_position: InputVector = UNSET,
+        sample_group_id: InputInteger = UNSET,
     ) -> SampleNearestSurface[MatrixSocket]:
         """Create Sample Nearest Surface with operation '4x4 Matrix'. Floating point matrix"""
         return SampleNearestSurface(
@@ -5925,9 +5926,9 @@ class SampleUVSurface[T](BaseNode):
 
     def __init__(
         self,
-        mesh: InputGeometry = None,
-        value: InputAny = None,
-        uv_map: InputVector = None,
+        mesh: InputGeometry = UNSET,
+        value: InputAny = UNSET,
+        uv_map: InputVector = UNSET,
         sample_uv: InputVector = (0.0, 0.0, 0.0),
         *,
         data_type: Literal[
@@ -5953,9 +5954,9 @@ class SampleUVSurface[T](BaseNode):
     @classmethod
     def float(
         cls,
-        mesh: InputGeometry = None,
-        value: InputFloat = None,
-        uv_map: InputVector = None,
+        mesh: InputGeometry = UNSET,
+        value: InputFloat = UNSET,
+        uv_map: InputVector = UNSET,
         sample_uv: InputVector = (0.0, 0.0, 0.0),
     ) -> SampleUVSurface[FloatSocket]:
         """Create Sample UV Surface with operation 'Float'. Floating-point value"""
@@ -5970,9 +5971,9 @@ class SampleUVSurface[T](BaseNode):
     @classmethod
     def integer(
         cls,
-        mesh: InputGeometry = None,
-        value: InputInteger = None,
-        uv_map: InputVector = None,
+        mesh: InputGeometry = UNSET,
+        value: InputInteger = UNSET,
+        uv_map: InputVector = UNSET,
         sample_uv: InputVector = (0.0, 0.0, 0.0),
     ) -> SampleUVSurface[IntegerSocket]:
         """Create Sample UV Surface with operation 'Integer'. 32-bit integer"""
@@ -5983,9 +5984,9 @@ class SampleUVSurface[T](BaseNode):
     @classmethod
     def boolean(
         cls,
-        mesh: InputGeometry = None,
-        value: InputBoolean = None,
-        uv_map: InputVector = None,
+        mesh: InputGeometry = UNSET,
+        value: InputBoolean = UNSET,
+        uv_map: InputVector = UNSET,
         sample_uv: InputVector = (0.0, 0.0, 0.0),
     ) -> SampleUVSurface[BooleanSocket]:
         """Create Sample UV Surface with operation 'Boolean'. True or false"""
@@ -6000,9 +6001,9 @@ class SampleUVSurface[T](BaseNode):
     @classmethod
     def vector(
         cls,
-        mesh: InputGeometry = None,
-        value: InputVector = None,
-        uv_map: InputVector = None,
+        mesh: InputGeometry = UNSET,
+        value: InputVector = UNSET,
+        uv_map: InputVector = UNSET,
         sample_uv: InputVector = (0.0, 0.0, 0.0),
     ) -> SampleUVSurface[VectorSocket]:
         """Create Sample UV Surface with operation 'Vector'. 3D vector with floating-point values"""
@@ -6017,9 +6018,9 @@ class SampleUVSurface[T](BaseNode):
     @classmethod
     def color(
         cls,
-        mesh: InputGeometry = None,
-        value: InputColor = None,
-        uv_map: InputVector = None,
+        mesh: InputGeometry = UNSET,
+        value: InputColor = UNSET,
+        uv_map: InputVector = UNSET,
         sample_uv: InputVector = (0.0, 0.0, 0.0),
     ) -> SampleUVSurface[ColorSocket]:
         """Create Sample UV Surface with operation 'Color'. RGBA color with 32-bit floating-point values"""
@@ -6034,9 +6035,9 @@ class SampleUVSurface[T](BaseNode):
     @classmethod
     def quaternion(
         cls,
-        mesh: InputGeometry = None,
-        value: InputRotation = None,
-        uv_map: InputVector = None,
+        mesh: InputGeometry = UNSET,
+        value: InputRotation = UNSET,
+        uv_map: InputVector = UNSET,
         sample_uv: InputVector = (0.0, 0.0, 0.0),
     ) -> SampleUVSurface[RotationSocket]:
         """Create Sample UV Surface with operation 'Quaternion'. Floating point quaternion rotation"""
@@ -6051,9 +6052,9 @@ class SampleUVSurface[T](BaseNode):
     @classmethod
     def matrix(
         cls,
-        mesh: InputGeometry = None,
-        value: InputMatrix = None,
-        uv_map: InputVector = None,
+        mesh: InputGeometry = UNSET,
+        value: InputMatrix = UNSET,
+        uv_map: InputVector = UNSET,
         sample_uv: InputVector = (0.0, 0.0, 0.0),
     ) -> SampleUVSurface[MatrixSocket]:
         """Create Sample UV Surface with operation '4x4 Matrix'. Floating point matrix"""
@@ -6165,10 +6166,10 @@ class ScaleElements(BaseNode):
 
     def __init__(
         self,
-        geometry: InputGeometry = None,
-        selection: InputBoolean = None,
+        geometry: InputGeometry = UNSET,
+        selection: InputBoolean = UNSET,
         scale: InputFloat = 1.0,
-        center: InputVector = None,
+        center: InputVector = UNSET,
         scale_mode: InputMenu | Literal["Uniform", "Single Axis"] = "Uniform",
         axis: InputVector = (1.0, 0.0, 0.0),
         *,
@@ -6189,10 +6190,10 @@ class ScaleElements(BaseNode):
     @classmethod
     def face(
         cls,
-        geometry: InputGeometry = None,
-        selection: InputBoolean = None,
+        geometry: InputGeometry = UNSET,
+        selection: InputBoolean = UNSET,
         scale: InputFloat = 1.0,
-        center: InputVector = None,
+        center: InputVector = UNSET,
         scale_mode: InputMenu | Literal["Uniform", "Single Axis"] = "Uniform",
     ) -> ScaleElements:
         """Create Scale Elements with operation 'Face'. Scale individual faces or neighboring face islands"""
@@ -6208,10 +6209,10 @@ class ScaleElements(BaseNode):
     @classmethod
     def edge(
         cls,
-        geometry: InputGeometry = None,
-        selection: InputBoolean = None,
+        geometry: InputGeometry = UNSET,
+        selection: InputBoolean = UNSET,
         scale: InputFloat = 1.0,
-        center: InputVector = None,
+        center: InputVector = UNSET,
         scale_mode: InputMenu | Literal["Uniform", "Single Axis"] = "Uniform",
     ) -> ScaleElements:
         """Create Scale Elements with operation 'Edge'. Scale individual edges or neighboring edge islands"""
@@ -6297,8 +6298,8 @@ class ScaleInstances(BaseNode):
 
     def __init__(
         self,
-        instances: InputGeometry = None,
-        selection: InputBoolean = None,
+        instances: InputGeometry = UNSET,
+        selection: InputBoolean = UNSET,
         scale: InputVector = (1.0, 1.0, 1.0),
         center: InputVector = (0.0, 0.0, 0.0),
         local_space: InputBoolean = True,
@@ -6373,7 +6374,7 @@ class SeparateComponents(BaseNode):
         @property
         def o(self) -> _Outputs: ...
 
-    def __init__(self, geometry: InputGeometry = None):
+    def __init__(self, geometry: InputGeometry = UNSET):
         super().__init__()
         key_args = {"Geometry": geometry}
 
@@ -6430,8 +6431,8 @@ class SeparateGeometry(BaseNode):
 
     def __init__(
         self,
-        geometry: InputGeometry = None,
-        selection: InputBoolean = None,
+        geometry: InputGeometry = UNSET,
+        selection: InputBoolean = UNSET,
         *,
         domain: Literal[
             "POINT", "EDGE", "FACE", "CURVE", "INSTANCE", "LAYER"
@@ -6444,42 +6445,42 @@ class SeparateGeometry(BaseNode):
 
     @classmethod
     def point(
-        cls, geometry: InputGeometry = None, selection: InputBoolean = None
+        cls, geometry: InputGeometry = UNSET, selection: InputBoolean = UNSET
     ) -> SeparateGeometry:
         """Create Separate Geometry with operation 'Point'. Vertex or point"""
         return cls(domain="POINT", geometry=geometry, selection=selection)
 
     @classmethod
     def edge(
-        cls, geometry: InputGeometry = None, selection: InputBoolean = None
+        cls, geometry: InputGeometry = UNSET, selection: InputBoolean = UNSET
     ) -> SeparateGeometry:
         """Create Separate Geometry with operation 'Edge'. Mesh edge"""
         return cls(domain="EDGE", geometry=geometry, selection=selection)
 
     @classmethod
     def face(
-        cls, geometry: InputGeometry = None, selection: InputBoolean = None
+        cls, geometry: InputGeometry = UNSET, selection: InputBoolean = UNSET
     ) -> SeparateGeometry:
         """Create Separate Geometry with operation 'Face'. Mesh face"""
         return cls(domain="FACE", geometry=geometry, selection=selection)
 
     @classmethod
     def spline(
-        cls, geometry: InputGeometry = None, selection: InputBoolean = None
+        cls, geometry: InputGeometry = UNSET, selection: InputBoolean = UNSET
     ) -> SeparateGeometry:
         """Create Separate Geometry with operation 'Spline'."""
         return cls(domain="CURVE", geometry=geometry, selection=selection)
 
     @classmethod
     def instance(
-        cls, geometry: InputGeometry = None, selection: InputBoolean = None
+        cls, geometry: InputGeometry = UNSET, selection: InputBoolean = UNSET
     ) -> SeparateGeometry:
         """Create Separate Geometry with operation 'Instance'."""
         return cls(domain="INSTANCE", geometry=geometry, selection=selection)
 
     @classmethod
     def layer(
-        cls, geometry: InputGeometry = None, selection: InputBoolean = None
+        cls, geometry: InputGeometry = UNSET, selection: InputBoolean = UNSET
     ) -> SeparateGeometry:
         """Create Separate Geometry with operation 'Layer'. Grease Pencil layer"""
         return cls(domain="LAYER", geometry=geometry, selection=selection)
@@ -6553,8 +6554,8 @@ class SetCurveNormal(BaseNode):
 
     def __init__(
         self,
-        curve: InputGeometry = None,
-        selection: InputBoolean = None,
+        curve: InputGeometry = UNSET,
+        selection: InputBoolean = UNSET,
         mode: InputMenu | Literal["Minimum Twist", "Z Up", "Free"] = "Minimum Twist",
         normal: InputVector = (0.0, 0.0, 1.0),
     ):
@@ -6621,8 +6622,8 @@ class SetCurveRadius(BaseNode):
 
     def __init__(
         self,
-        curve: InputGeometry = None,
-        selection: InputBoolean = None,
+        curve: InputGeometry = UNSET,
+        selection: InputBoolean = UNSET,
         radius: InputFloat = 0.005,
     ):
         super().__init__()
@@ -6683,8 +6684,8 @@ class SetCurveTilt(BaseNode):
 
     def __init__(
         self,
-        curve: InputGeometry = None,
-        selection: InputBoolean = None,
+        curve: InputGeometry = UNSET,
+        selection: InputBoolean = UNSET,
         tilt: InputFloat = 0.0,
     ):
         super().__init__()
@@ -6745,9 +6746,9 @@ class SetFaceSet(BaseNode):
 
     def __init__(
         self,
-        mesh: InputGeometry = None,
-        selection: InputBoolean = None,
-        face_set: InputInteger = None,
+        mesh: InputGeometry = UNSET,
+        selection: InputBoolean = UNSET,
+        face_set: InputInteger = UNSET,
     ):
         super().__init__()
         key_args = {"Mesh": mesh, "Selection": selection, "Face Set": face_set}
@@ -6801,8 +6802,8 @@ class SetGeometryBundle(BaseNode):
 
     def __init__(
         self,
-        geometry: InputGeometry = None,
-        bundle: InputBundle = None,
+        geometry: InputGeometry = UNSET,
+        bundle: InputBundle = UNSET,
     ):
         super().__init__()
         key_args = {"Geometry": geometry, "Bundle": bundle}
@@ -6856,7 +6857,7 @@ class SetGeometryName(BaseNode):
 
     def __init__(
         self,
-        geometry: InputGeometry = None,
+        geometry: InputGeometry = UNSET,
         name: InputString = "",
     ):
         super().__init__()
@@ -6929,8 +6930,8 @@ class SetGreasePencilColor(BaseNode):
 
     def __init__(
         self,
-        grease_pencil: InputGeometry = None,
-        selection: InputBoolean = None,
+        grease_pencil: InputGeometry = UNSET,
+        selection: InputBoolean = UNSET,
         mode: InputMenu | Literal["Stroke", "Fill", "Both"] = "Stroke",
         color: InputColor = (1.0, 1.0, 1.0, 1.0),
         opacity: InputFloat = 1.0,
@@ -7063,7 +7064,7 @@ class SetGreasePencilDepth(BaseNode):
 
     def __init__(
         self,
-        grease_pencil: InputGeometry = None,
+        grease_pencil: InputGeometry = UNSET,
         depth_order: InputMenu | Literal["2D Layers", "3D Location"] = "2D Layers",
     ):
         super().__init__()
@@ -7148,8 +7149,8 @@ class SetGreasePencilSoftness(BaseNode):
 
     def __init__(
         self,
-        grease_pencil: InputGeometry = None,
-        selection: InputBoolean = None,
+        grease_pencil: InputGeometry = UNSET,
+        selection: InputBoolean = UNSET,
         softness: InputFloat = 0.0,
     ):
         super().__init__()
@@ -7220,9 +7221,9 @@ class SetHandlePositions(BaseNode):
 
     def __init__(
         self,
-        curve: InputGeometry = None,
-        selection: InputBoolean = None,
-        position: InputVector = None,
+        curve: InputGeometry = UNSET,
+        selection: InputBoolean = UNSET,
+        position: InputVector = UNSET,
         offset: InputVector = (0.0, 0.0, 0.0),
         *,
         mode: Literal["LEFT", "RIGHT"] = "LEFT",
@@ -7240,9 +7241,9 @@ class SetHandlePositions(BaseNode):
     @classmethod
     def left(
         cls,
-        curve: InputGeometry = None,
-        selection: InputBoolean = None,
-        position: InputVector = None,
+        curve: InputGeometry = UNSET,
+        selection: InputBoolean = UNSET,
+        position: InputVector = UNSET,
         offset: InputVector = (0.0, 0.0, 0.0),
     ) -> SetHandlePositions:
         """Create Set Handle Positions with operation 'Left'. Use the left handles"""
@@ -7257,9 +7258,9 @@ class SetHandlePositions(BaseNode):
     @classmethod
     def right(
         cls,
-        curve: InputGeometry = None,
-        selection: InputBoolean = None,
-        position: InputVector = None,
+        curve: InputGeometry = UNSET,
+        selection: InputBoolean = UNSET,
+        position: InputVector = UNSET,
         offset: InputVector = (0.0, 0.0, 0.0),
     ) -> SetHandlePositions:
         """Create Set Handle Positions with operation 'Right'. Use the right handles"""
@@ -7326,28 +7327,28 @@ class SetHandleType(_HandleModeMixin, BaseNode):
 
     @classmethod
     def free(
-        cls, curve: InputGeometry = None, selection: InputBoolean = None
+        cls, curve: InputGeometry = UNSET, selection: InputBoolean = UNSET
     ) -> SetHandleType:
         """Create Set Handle Type with operation 'Free'. The handle can be moved anywhere, and does not influence the point's other handle"""
         return cls(handle_type="FREE", curve=curve, selection=selection)
 
     @classmethod
     def auto(
-        cls, curve: InputGeometry = None, selection: InputBoolean = None
+        cls, curve: InputGeometry = UNSET, selection: InputBoolean = UNSET
     ) -> SetHandleType:
         """Create Set Handle Type with operation 'Auto'. The location is automatically calculated to be smooth"""
         return cls(handle_type="AUTO", curve=curve, selection=selection)
 
     @classmethod
     def vector(
-        cls, curve: InputGeometry = None, selection: InputBoolean = None
+        cls, curve: InputGeometry = UNSET, selection: InputBoolean = UNSET
     ) -> SetHandleType:
         """Create Set Handle Type with operation 'Vector'. The location is calculated to point to the next/previous control point"""
         return cls(handle_type="VECTOR", curve=curve, selection=selection)
 
     @classmethod
     def align(
-        cls, curve: InputGeometry = None, selection: InputBoolean = None
+        cls, curve: InputGeometry = UNSET, selection: InputBoolean = UNSET
     ) -> SetHandleType:
         """Create Set Handle Type with operation 'Align'. The location is constrained to point in the opposite direction as the other handle"""
         return cls(handle_type="ALIGN", curve=curve, selection=selection)
@@ -7428,9 +7429,9 @@ class SetID(BaseNode):
 
     def __init__(
         self,
-        geometry: InputGeometry = None,
-        selection: InputBoolean = None,
-        id: InputInteger = None,
+        geometry: InputGeometry = UNSET,
+        selection: InputBoolean = UNSET,
+        id: InputInteger = UNSET,
     ):
         super().__init__()
         key_args = {"Geometry": geometry, "Selection": selection, "ID": id}
@@ -7490,9 +7491,9 @@ class SetInstanceTransform(BaseNode):
 
     def __init__(
         self,
-        instances: InputGeometry = None,
-        selection: InputBoolean = None,
-        transform: InputMatrix = None,
+        instances: InputGeometry = UNSET,
+        selection: InputBoolean = UNSET,
+        transform: InputMatrix = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -7556,9 +7557,9 @@ class SetMaterial(BaseNode):
 
     def __init__(
         self,
-        geometry: InputGeometry = None,
-        selection: InputBoolean = None,
-        material: InputMaterial = None,
+        geometry: InputGeometry = UNSET,
+        selection: InputBoolean = UNSET,
+        material: InputMaterial = UNSET,
     ):
         super().__init__()
         key_args = {"Geometry": geometry, "Selection": selection, "Material": material}
@@ -7618,8 +7619,8 @@ class SetMaterialIndex(BaseNode):
 
     def __init__(
         self,
-        geometry: InputGeometry = None,
-        selection: InputBoolean = None,
+        geometry: InputGeometry = UNSET,
+        selection: InputBoolean = UNSET,
         material_index: InputInteger = 0,
     ):
         super().__init__()
@@ -7696,7 +7697,7 @@ class SetMeshNormal(BaseNode):
 
     def __init__(
         self,
-        mesh: InputGeometry = None,
+        mesh: InputGeometry = UNSET,
         remove_custom: InputBoolean = True,
         edge_sharpness: InputBoolean = False,
         face_sharpness: InputBoolean = False,
@@ -7723,7 +7724,7 @@ class SetMeshNormal(BaseNode):
     @classmethod
     def sharpness(
         cls,
-        mesh: InputGeometry = None,
+        mesh: InputGeometry = UNSET,
         remove_custom: InputBoolean = True,
         edge_sharpness: InputBoolean = False,
         face_sharpness: InputBoolean = False,
@@ -7740,8 +7741,8 @@ class SetMeshNormal(BaseNode):
     @classmethod
     def free(
         cls,
-        mesh: InputGeometry = None,
-        custom_normal: InputVector = None,
+        mesh: InputGeometry = UNSET,
+        custom_normal: InputVector = UNSET,
         *,
         domain: Literal["POINT", "FACE", "CORNER"] = "POINT",
     ) -> SetMeshNormal:
@@ -7750,7 +7751,7 @@ class SetMeshNormal(BaseNode):
 
     @classmethod
     def tangent_space(
-        cls, mesh: InputGeometry = None, custom_normal: InputVector = None
+        cls, mesh: InputGeometry = UNSET, custom_normal: InputVector = UNSET
     ) -> SetMeshNormal:
         """Create Set Mesh Normal with operation 'Tangent Space'. Store normals in a deformation dependent custom transformation space. This method is slower, but can be better when subsequent operations change the mesh without handling normals specifically."""
         return cls(mode="TANGENT_SPACE", mesh=mesh, custom_normal=custom_normal)
@@ -7758,7 +7759,7 @@ class SetMeshNormal(BaseNode):
     @classmethod
     def point(
         cls,
-        mesh: InputGeometry = None,
+        mesh: InputGeometry = UNSET,
         remove_custom: InputBoolean = True,
         edge_sharpness: InputBoolean = False,
         face_sharpness: InputBoolean = False,
@@ -7778,7 +7779,7 @@ class SetMeshNormal(BaseNode):
     @classmethod
     def face(
         cls,
-        mesh: InputGeometry = None,
+        mesh: InputGeometry = UNSET,
         remove_custom: InputBoolean = True,
         edge_sharpness: InputBoolean = False,
         face_sharpness: InputBoolean = False,
@@ -7798,7 +7799,7 @@ class SetMeshNormal(BaseNode):
     @classmethod
     def face_corner(
         cls,
-        mesh: InputGeometry = None,
+        mesh: InputGeometry = UNSET,
         remove_custom: InputBoolean = True,
         edge_sharpness: InputBoolean = False,
         face_sharpness: InputBoolean = False,
@@ -7884,8 +7885,8 @@ class SetNURBSOrder(BaseNode):
 
     def __init__(
         self,
-        curves: InputGeometry = None,
-        selection: InputBoolean = None,
+        curves: InputGeometry = UNSET,
+        selection: InputBoolean = UNSET,
         order: InputInteger = 4,
     ):
         super().__init__()
@@ -7946,8 +7947,8 @@ class SetNURBSWeight(BaseNode):
 
     def __init__(
         self,
-        curves: InputGeometry = None,
-        selection: InputBoolean = None,
+        curves: InputGeometry = UNSET,
+        selection: InputBoolean = UNSET,
         weight: InputFloat = 1.0,
     ):
         super().__init__()
@@ -8002,7 +8003,7 @@ class SetPointCloudType(BaseNode):
 
     def __init__(
         self,
-        points: InputGeometry = None,
+        points: InputGeometry = UNSET,
         type: InputMenu | Literal["Points", "3D Gaussian Splat"] = "Points",
     ):
         super().__init__()
@@ -8011,12 +8012,12 @@ class SetPointCloudType(BaseNode):
         self._establish_links(**key_args)
 
     @classmethod
-    def points(cls, points: InputGeometry = None) -> SetPointCloudType:
+    def points(cls, points: InputGeometry = UNSET) -> SetPointCloudType:
         """Create Set Point Cloud Type node with type 'Points'."""
         return cls(points=points, type="Points")
 
     @classmethod
-    def type_3d_gaussian_splat(cls, points: InputGeometry = None) -> SetPointCloudType:
+    def type_3d_gaussian_splat(cls, points: InputGeometry = UNSET) -> SetPointCloudType:
         """Create Set Point Cloud Type node with type '3D Gaussian Splat'."""
         return cls(points=points, type="3D Gaussian Splat")
 
@@ -8073,8 +8074,8 @@ class SetPointRadius(BaseNode):
 
     def __init__(
         self,
-        points: InputGeometry = None,
-        selection: InputBoolean = None,
+        points: InputGeometry = UNSET,
+        selection: InputBoolean = UNSET,
         radius: InputFloat = 0.05,
     ):
         super().__init__()
@@ -8141,9 +8142,9 @@ class SetPosition(BaseNode):
 
     def __init__(
         self,
-        geometry: InputGeometry = None,
-        selection: InputBoolean = None,
-        position: InputVector = None,
+        geometry: InputGeometry = UNSET,
+        selection: InputBoolean = UNSET,
+        position: InputVector = UNSET,
         offset: InputVector = (0.0, 0.0, 0.0),
     ):
         super().__init__()
@@ -8203,7 +8204,7 @@ class SetSelection[T](BaseNode):
 
     def __init__(
         self,
-        geometry: InputGeometry = None,
+        geometry: InputGeometry = UNSET,
         selection: InputAny = True,
         *,
         domain: Literal["POINT", "EDGE", "FACE", "CURVE"] = "POINT",
@@ -8218,7 +8219,7 @@ class SetSelection[T](BaseNode):
     @classmethod
     def point(
         cls,
-        geometry: InputGeometry = None,
+        geometry: InputGeometry = UNSET,
         selection: InputBoolean = True,
         *,
         selection_type: Literal["BOOLEAN", "FLOAT"] = "BOOLEAN",
@@ -8234,7 +8235,7 @@ class SetSelection[T](BaseNode):
     @classmethod
     def edge(
         cls,
-        geometry: InputGeometry = None,
+        geometry: InputGeometry = UNSET,
         selection: InputBoolean = True,
         *,
         selection_type: Literal["BOOLEAN", "FLOAT"] = "BOOLEAN",
@@ -8250,7 +8251,7 @@ class SetSelection[T](BaseNode):
     @classmethod
     def face(
         cls,
-        geometry: InputGeometry = None,
+        geometry: InputGeometry = UNSET,
         selection: InputBoolean = True,
         *,
         selection_type: Literal["BOOLEAN", "FLOAT"] = "BOOLEAN",
@@ -8266,7 +8267,7 @@ class SetSelection[T](BaseNode):
     @classmethod
     def spline(
         cls,
-        geometry: InputGeometry = None,
+        geometry: InputGeometry = UNSET,
         selection: InputBoolean = True,
         *,
         selection_type: Literal["BOOLEAN", "FLOAT"] = "BOOLEAN",
@@ -8282,7 +8283,7 @@ class SetSelection[T](BaseNode):
     @classmethod
     def boolean(
         cls,
-        geometry: InputGeometry = None,
+        geometry: InputGeometry = UNSET,
         selection: InputBoolean = True,
         *,
         domain: Literal["POINT", "EDGE", "FACE", "CURVE"] = "POINT",
@@ -8298,7 +8299,7 @@ class SetSelection[T](BaseNode):
     @classmethod
     def float(
         cls,
-        geometry: InputGeometry = None,
+        geometry: InputGeometry = UNSET,
         selection: InputFloat = 1.0,
         *,
         domain: Literal["POINT", "EDGE", "FACE", "CURVE"] = "POINT",
@@ -8381,8 +8382,8 @@ class SetShadeSmooth(BaseNode):
 
     def __init__(
         self,
-        mesh: InputGeometry = None,
-        selection: InputBoolean = None,
+        mesh: InputGeometry = UNSET,
+        selection: InputBoolean = UNSET,
         shade_smooth: InputBoolean = True,
         *,
         domain: Literal["EDGE", "FACE"] = "FACE",
@@ -8399,8 +8400,8 @@ class SetShadeSmooth(BaseNode):
     @classmethod
     def edge(
         cls,
-        mesh: InputGeometry = None,
-        selection: InputBoolean = None,
+        mesh: InputGeometry = UNSET,
+        selection: InputBoolean = UNSET,
         shade_smooth: InputBoolean = True,
     ) -> SetShadeSmooth:
         """Create Set Shade Smooth with operation 'Edge'. Mesh edge"""
@@ -8411,8 +8412,8 @@ class SetShadeSmooth(BaseNode):
     @classmethod
     def face(
         cls,
-        mesh: InputGeometry = None,
-        selection: InputBoolean = None,
+        mesh: InputGeometry = UNSET,
+        selection: InputBoolean = UNSET,
         shade_smooth: InputBoolean = True,
     ) -> SetShadeSmooth:
         """Create Set Shade Smooth with operation 'Face'. Mesh face"""
@@ -8482,8 +8483,8 @@ class SetSplineCyclic(BaseNode):
 
     def __init__(
         self,
-        curve: InputGeometry = None,
-        selection: InputBoolean = None,
+        curve: InputGeometry = UNSET,
+        selection: InputBoolean = UNSET,
         cyclic: InputBoolean = False,
     ):
         super().__init__()
@@ -8545,8 +8546,8 @@ class SetSplineResolution(BaseNode):
 
     def __init__(
         self,
-        curve: InputGeometry = None,
-        selection: InputBoolean = None,
+        curve: InputGeometry = UNSET,
+        selection: InputBoolean = UNSET,
         resolution: InputInteger = 12,
     ):
         super().__init__()
@@ -8601,8 +8602,8 @@ class SetSplineType(BaseNode):
 
     def __init__(
         self,
-        curve: InputGeometry = None,
-        selection: InputBoolean = None,
+        curve: InputGeometry = UNSET,
+        selection: InputBoolean = UNSET,
         *,
         spline_type: Literal["CATMULL_ROM", "POLY", "BEZIER", "NURBS"] = "POLY",
     ):
@@ -8613,28 +8614,28 @@ class SetSplineType(BaseNode):
 
     @classmethod
     def catmull_rom(
-        cls, curve: InputGeometry = None, selection: InputBoolean = None
+        cls, curve: InputGeometry = UNSET, selection: InputBoolean = UNSET
     ) -> SetSplineType:
         """Create Set Spline Type with operation 'Catmull Rom'."""
         return cls(spline_type="CATMULL_ROM", curve=curve, selection=selection)
 
     @classmethod
     def poly(
-        cls, curve: InputGeometry = None, selection: InputBoolean = None
+        cls, curve: InputGeometry = UNSET, selection: InputBoolean = UNSET
     ) -> SetSplineType:
         """Create Set Spline Type with operation 'Poly'."""
         return cls(spline_type="POLY", curve=curve, selection=selection)
 
     @classmethod
     def bezier(
-        cls, curve: InputGeometry = None, selection: InputBoolean = None
+        cls, curve: InputGeometry = UNSET, selection: InputBoolean = UNSET
     ) -> SetSplineType:
         """Create Set Spline Type with operation 'Bézier'."""
         return cls(spline_type="BEZIER", curve=curve, selection=selection)
 
     @classmethod
     def nurbs(
-        cls, curve: InputGeometry = None, selection: InputBoolean = None
+        cls, curve: InputGeometry = UNSET, selection: InputBoolean = UNSET
     ) -> SetSplineType:
         """Create Set Spline Type with operation 'NURBS'."""
         return cls(spline_type="NURBS", curve=curve, selection=selection)
@@ -8708,10 +8709,10 @@ class SortElements(BaseNode):
 
     def __init__(
         self,
-        geometry: InputGeometry = None,
-        selection: InputBoolean = None,
-        group_id: InputInteger = None,
-        sort_weight: InputFloat = None,
+        geometry: InputGeometry = UNSET,
+        selection: InputBoolean = UNSET,
+        group_id: InputInteger = UNSET,
+        sort_weight: InputFloat = UNSET,
         *,
         domain: Literal["POINT", "EDGE", "FACE", "CURVE", "INSTANCE"] = "POINT",
     ):
@@ -8728,10 +8729,10 @@ class SortElements(BaseNode):
     @classmethod
     def point(
         cls,
-        geometry: InputGeometry = None,
-        selection: InputBoolean = None,
-        group_id: InputInteger = None,
-        sort_weight: InputFloat = None,
+        geometry: InputGeometry = UNSET,
+        selection: InputBoolean = UNSET,
+        group_id: InputInteger = UNSET,
+        sort_weight: InputFloat = UNSET,
     ) -> SortElements:
         """Create Sort Elements with operation 'Point'. Vertex or point"""
         return cls(
@@ -8745,10 +8746,10 @@ class SortElements(BaseNode):
     @classmethod
     def edge(
         cls,
-        geometry: InputGeometry = None,
-        selection: InputBoolean = None,
-        group_id: InputInteger = None,
-        sort_weight: InputFloat = None,
+        geometry: InputGeometry = UNSET,
+        selection: InputBoolean = UNSET,
+        group_id: InputInteger = UNSET,
+        sort_weight: InputFloat = UNSET,
     ) -> SortElements:
         """Create Sort Elements with operation 'Edge'. Mesh edge"""
         return cls(
@@ -8762,10 +8763,10 @@ class SortElements(BaseNode):
     @classmethod
     def face(
         cls,
-        geometry: InputGeometry = None,
-        selection: InputBoolean = None,
-        group_id: InputInteger = None,
-        sort_weight: InputFloat = None,
+        geometry: InputGeometry = UNSET,
+        selection: InputBoolean = UNSET,
+        group_id: InputInteger = UNSET,
+        sort_weight: InputFloat = UNSET,
     ) -> SortElements:
         """Create Sort Elements with operation 'Face'. Mesh face"""
         return cls(
@@ -8779,10 +8780,10 @@ class SortElements(BaseNode):
     @classmethod
     def spline(
         cls,
-        geometry: InputGeometry = None,
-        selection: InputBoolean = None,
-        group_id: InputInteger = None,
-        sort_weight: InputFloat = None,
+        geometry: InputGeometry = UNSET,
+        selection: InputBoolean = UNSET,
+        group_id: InputInteger = UNSET,
+        sort_weight: InputFloat = UNSET,
     ) -> SortElements:
         """Create Sort Elements with operation 'Spline'."""
         return cls(
@@ -8796,10 +8797,10 @@ class SortElements(BaseNode):
     @classmethod
     def instance(
         cls,
-        geometry: InputGeometry = None,
-        selection: InputBoolean = None,
-        group_id: InputInteger = None,
-        sort_weight: InputFloat = None,
+        geometry: InputGeometry = UNSET,
+        selection: InputBoolean = UNSET,
+        group_id: InputInteger = UNSET,
+        sort_weight: InputFloat = UNSET,
     ) -> SortElements:
         """Create Sort Elements with operation 'Instance'."""
         return cls(
@@ -8957,8 +8958,8 @@ class SplitEdges(BaseNode):
 
     def __init__(
         self,
-        mesh: InputGeometry = None,
-        selection: InputBoolean = None,
+        mesh: InputGeometry = UNSET,
+        selection: InputBoolean = UNSET,
     ):
         super().__init__()
         key_args = {"Mesh": mesh, "Selection": selection}
@@ -9022,9 +9023,9 @@ class SplitToInstances(BaseNode):
 
     def __init__(
         self,
-        geometry: InputGeometry = None,
-        selection: InputBoolean = None,
-        group_id: InputInteger = None,
+        geometry: InputGeometry = UNSET,
+        selection: InputBoolean = UNSET,
+        group_id: InputInteger = UNSET,
         *,
         domain: Literal[
             "POINT", "EDGE", "FACE", "CURVE", "INSTANCE", "LAYER"
@@ -9038,9 +9039,9 @@ class SplitToInstances(BaseNode):
     @classmethod
     def point(
         cls,
-        geometry: InputGeometry = None,
-        selection: InputBoolean = None,
-        group_id: InputInteger = None,
+        geometry: InputGeometry = UNSET,
+        selection: InputBoolean = UNSET,
+        group_id: InputInteger = UNSET,
     ) -> SplitToInstances:
         """Create Split to Instances with operation 'Point'. Vertex or point"""
         return cls(
@@ -9050,9 +9051,9 @@ class SplitToInstances(BaseNode):
     @classmethod
     def edge(
         cls,
-        geometry: InputGeometry = None,
-        selection: InputBoolean = None,
-        group_id: InputInteger = None,
+        geometry: InputGeometry = UNSET,
+        selection: InputBoolean = UNSET,
+        group_id: InputInteger = UNSET,
     ) -> SplitToInstances:
         """Create Split to Instances with operation 'Edge'. Mesh edge"""
         return cls(
@@ -9062,9 +9063,9 @@ class SplitToInstances(BaseNode):
     @classmethod
     def face(
         cls,
-        geometry: InputGeometry = None,
-        selection: InputBoolean = None,
-        group_id: InputInteger = None,
+        geometry: InputGeometry = UNSET,
+        selection: InputBoolean = UNSET,
+        group_id: InputInteger = UNSET,
     ) -> SplitToInstances:
         """Create Split to Instances with operation 'Face'. Mesh face"""
         return cls(
@@ -9074,9 +9075,9 @@ class SplitToInstances(BaseNode):
     @classmethod
     def spline(
         cls,
-        geometry: InputGeometry = None,
-        selection: InputBoolean = None,
-        group_id: InputInteger = None,
+        geometry: InputGeometry = UNSET,
+        selection: InputBoolean = UNSET,
+        group_id: InputInteger = UNSET,
     ) -> SplitToInstances:
         """Create Split to Instances with operation 'Spline'."""
         return cls(
@@ -9086,9 +9087,9 @@ class SplitToInstances(BaseNode):
     @classmethod
     def instance(
         cls,
-        geometry: InputGeometry = None,
-        selection: InputBoolean = None,
-        group_id: InputInteger = None,
+        geometry: InputGeometry = UNSET,
+        selection: InputBoolean = UNSET,
+        group_id: InputInteger = UNSET,
     ) -> SplitToInstances:
         """Create Split to Instances with operation 'Instance'."""
         return cls(
@@ -9098,9 +9099,9 @@ class SplitToInstances(BaseNode):
     @classmethod
     def layer(
         cls,
-        geometry: InputGeometry = None,
-        selection: InputBoolean = None,
-        group_id: InputInteger = None,
+        geometry: InputGeometry = UNSET,
+        selection: InputBoolean = UNSET,
+        group_id: InputInteger = UNSET,
     ) -> SplitToInstances:
         """Create Split to Instances with operation 'Layer'. Grease Pencil layer"""
         return cls(
@@ -9320,7 +9321,7 @@ class StringToCurves(BaseNode):
         self,
         string: InputString = "",
         size: InputFloat = 1.0,
-        font: InputFont = None,
+        font: InputFont = UNSET,
         align_x: InputMenu
         | Literal["Left", "Center", "Right", "Justify", "Flush"] = "Left",
         align_y: InputMenu
@@ -9410,7 +9411,7 @@ class SubdivideCurve(BaseNode):
 
     def __init__(
         self,
-        curve: InputGeometry = None,
+        curve: InputGeometry = UNSET,
         cuts: InputInteger = 1,
     ):
         super().__init__()
@@ -9465,7 +9466,7 @@ class SubdivideMesh(BaseNode):
 
     def __init__(
         self,
-        mesh: InputGeometry = None,
+        mesh: InputGeometry = UNSET,
         level: InputInteger = 1,
     ):
         super().__init__()
@@ -9556,7 +9557,7 @@ class SubdivisionSurface(BaseNode):
 
     def __init__(
         self,
-        mesh: InputGeometry = None,
+        mesh: InputGeometry = UNSET,
         level: InputInteger = 1,
         edge_crease: InputFloat = 0.0,
         vertex_crease: InputFloat = 0.0,
@@ -9728,22 +9729,22 @@ class TransferAttributes(BaseNode):
 
     def __init__(
         self,
-        target: InputGeometry = None,
-        target_point_id: InputInteger = None,
-        target_edge_id: InputInteger = None,
-        target_face_id: InputInteger = None,
-        target_corner_id: InputInteger = None,
-        target_curve_id: InputInteger = None,
-        target_instance_id: InputInteger = None,
-        source: InputGeometry = None,
-        source_point_id: InputInteger = None,
-        source_edge_id: InputInteger = None,
-        source_face_id: InputInteger = None,
-        source_corner_id: InputInteger = None,
-        source_curve_id: InputInteger = None,
-        source_instance_id: InputInteger = None,
+        target: InputGeometry = UNSET,
+        target_point_id: InputInteger = UNSET,
+        target_edge_id: InputInteger = UNSET,
+        target_face_id: InputInteger = UNSET,
+        target_corner_id: InputInteger = UNSET,
+        target_curve_id: InputInteger = UNSET,
+        target_instance_id: InputInteger = UNSET,
+        source: InputGeometry = UNSET,
+        source_point_id: InputInteger = UNSET,
+        source_edge_id: InputInteger = UNSET,
+        source_face_id: InputInteger = UNSET,
+        source_corner_id: InputInteger = UNSET,
+        source_curve_id: InputInteger = UNSET,
+        source_instance_id: InputInteger = UNSET,
         pattern_mode: InputMenu | Literal["Exact", "Wildcard"] = "Wildcard",
-        attribute_names: InputStringList = None,
+        attribute_names: InputStringList = UNSET,
         exclude_names: InputBoolean = False,
     ):
         super().__init__()
@@ -9840,12 +9841,12 @@ class TransformGeometry(BaseNode):
 
     def __init__(
         self,
-        geometry: InputGeometry = None,
+        geometry: InputGeometry = UNSET,
         mode: InputMenu | Literal["Components", "Matrix"] = "Components",
         translation: InputVector = (0.0, 0.0, 0.0),
         rotation: InputRotation = (0.0, 0.0, 0.0),
         scale: InputVector = (1.0, 1.0, 1.0),
-        transform: InputMatrix = None,
+        transform: InputMatrix = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -9918,8 +9919,8 @@ class TranslateInstances(BaseNode):
 
     def __init__(
         self,
-        instances: InputGeometry = None,
-        selection: InputBoolean = None,
+        instances: InputGeometry = UNSET,
+        selection: InputBoolean = UNSET,
         translation: InputVector = (0.0, 0.0, 0.0),
         local_space: InputBoolean = True,
     ):
@@ -9992,8 +9993,8 @@ class Triangulate(BaseNode):
 
     def __init__(
         self,
-        mesh: InputGeometry = None,
-        selection: InputBoolean = None,
+        mesh: InputGeometry = UNSET,
+        selection: InputBoolean = UNSET,
         quad_method: InputMenu
         | Literal[
             "Beauty",
@@ -10085,8 +10086,8 @@ class TrimCurve(BaseNode):
 
     def __init__(
         self,
-        curve: InputGeometry = None,
-        selection: InputBoolean = None,
+        curve: InputGeometry = UNSET,
+        selection: InputBoolean = UNSET,
         start: InputFloat = 0.0,
         end: InputFloat = 1.0,
         start_001: InputFloat = 0.0,
@@ -10109,8 +10110,8 @@ class TrimCurve(BaseNode):
     @classmethod
     def factor(
         cls,
-        curve: InputGeometry = None,
-        selection: InputBoolean = None,
+        curve: InputGeometry = UNSET,
+        selection: InputBoolean = UNSET,
         start: InputFloat = 0.0,
         end: InputFloat = 1.0,
     ) -> TrimCurve:
@@ -10122,8 +10123,8 @@ class TrimCurve(BaseNode):
     @classmethod
     def length(
         cls,
-        curve: InputGeometry = None,
-        selection: InputBoolean = None,
+        curve: InputGeometry = UNSET,
+        selection: InputBoolean = UNSET,
         start: InputFloat = 0.0,
         end: InputFloat = 1.0,
     ) -> TrimCurve:
@@ -10299,10 +10300,10 @@ class XPBDSolver(BaseNode):
 
     def __init__(
         self,
-        world: InputBundle = None,
+        world: InputBundle = UNSET,
         delta_time: InputFloat = 0.04,
         filter: InputString = "",
-        simulation_to_world: InputMatrix = None,
+        simulation_to_world: InputMatrix = UNSET,
         substeps: InputInteger = 10,
         constraint_iterations: InputInteger = 1,
         solver_path: InputString = "",

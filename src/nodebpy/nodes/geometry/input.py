@@ -27,6 +27,7 @@ from ...builder.socket import (
     VectorSocket,
 )
 from ...types import (
+    UNSET,
     InputBoolean,
     InputCollection,
     InputFloat,
@@ -256,7 +257,7 @@ class BoneInfo(BaseNode):
 
     def __init__(
         self,
-        armature: InputObject = None,
+        armature: InputObject = UNSET,
         bone_name: InputString = "",
         *,
         transform_space: Literal["ORIGINAL", "RELATIVE"] = "ORIGINAL",
@@ -387,7 +388,7 @@ class CameraInfo(BaseNode):
         @property
         def o(self) -> _Outputs: ...
 
-    def __init__(self, camera: InputObject = None):
+    def __init__(self, camera: InputObject = UNSET):
         super().__init__()
         key_args = {"Camera": camera}
 
@@ -444,7 +445,7 @@ class CollectionChildren(BaseNode):
 
     def __init__(
         self,
-        collection: InputCollection = None,
+        collection: InputCollection = UNSET,
         recursive: InputBoolean = False,
     ):
         super().__init__()
@@ -505,7 +506,7 @@ class CollectionInfo(BaseNode):
 
     def __init__(
         self,
-        collection: InputCollection = None,
+        collection: InputCollection = UNSET,
         separate_children: InputBoolean = False,
         reset_children: InputBoolean = False,
         *,
@@ -627,8 +628,8 @@ class CornersOfEdge(BaseNode):
 
     def __init__(
         self,
-        edge_index: InputInteger = None,
-        weights: InputFloat = None,
+        edge_index: InputInteger = UNSET,
+        weights: InputFloat = UNSET,
         sort_index: InputInteger = 0,
     ):
         super().__init__()
@@ -697,8 +698,8 @@ class CornersOfFace(BaseNode):
 
     def __init__(
         self,
-        face_index: InputInteger = None,
-        weights: InputFloat = None,
+        face_index: InputInteger = UNSET,
+        weights: InputFloat = UNSET,
         sort_index: InputInteger = 0,
     ):
         super().__init__()
@@ -767,8 +768,8 @@ class CornersOfVertex(BaseNode):
 
     def __init__(
         self,
-        vertex_index: InputInteger = None,
-        weights: InputFloat = None,
+        vertex_index: InputInteger = UNSET,
+        weights: InputFloat = UNSET,
         sort_index: InputInteger = 0,
     ):
         super().__init__()
@@ -940,7 +941,7 @@ class CurveOfPoint(BaseNode):
         @property
         def o(self) -> _Outputs: ...
 
-    def __init__(self, point_index: InputInteger = None):
+    def __init__(self, point_index: InputInteger = UNSET):
         super().__init__()
         key_args = {"Point Index": point_index}
 
@@ -1065,8 +1066,8 @@ class EdgePathsToSelection(BaseNode):
 
     def __init__(
         self,
-        start_vertices: InputBoolean = None,
-        next_vertex_index: InputInteger = None,
+        start_vertices: InputBoolean = UNSET,
+        next_vertex_index: InputInteger = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -1165,7 +1166,7 @@ class EdgesOfCorner(BaseNode):
         @property
         def o(self) -> _Outputs: ...
 
-    def __init__(self, corner_index: InputInteger = None):
+    def __init__(self, corner_index: InputInteger = UNSET):
         super().__init__()
         key_args = {"Corner Index": corner_index}
 
@@ -1228,8 +1229,8 @@ class EdgesOfVertex(BaseNode):
 
     def __init__(
         self,
-        vertex_index: InputInteger = None,
-        weights: InputFloat = None,
+        vertex_index: InputInteger = UNSET,
+        weights: InputFloat = UNSET,
         sort_index: InputInteger = 0,
     ):
         super().__init__()
@@ -1280,7 +1281,7 @@ class EdgesToFaceGroups(BaseNode):
         @property
         def o(self) -> _Outputs: ...
 
-    def __init__(self, boundary_edges: InputBoolean = None):
+    def __init__(self, boundary_edges: InputBoolean = UNSET):
         super().__init__()
         key_args = {"Boundary Edges": boundary_edges}
 
@@ -1415,7 +1416,7 @@ class FaceGroupBoundaries(BaseNode):
         @property
         def o(self) -> _Outputs: ...
 
-    def __init__(self, face_group_id: InputInteger = None):
+    def __init__(self, face_group_id: InputInteger = UNSET):
         super().__init__()
         key_args = {"Face Set": face_group_id}
 
@@ -1540,7 +1541,7 @@ class FaceOfCorner(BaseNode):
         @property
         def o(self) -> _Outputs: ...
 
-    def __init__(self, corner_index: InputInteger = None):
+    def __init__(self, corner_index: InputInteger = UNSET):
         super().__init__()
         key_args = {"Corner Index": corner_index}
 
@@ -2014,7 +2015,7 @@ class ImageInfo(BaseNode):
 
     def __init__(
         self,
-        image: InputImage = None,
+        image: InputImage = UNSET,
         frame: InputInteger = 0,
     ):
         super().__init__()
@@ -3255,7 +3256,7 @@ class ObjectInfo(BaseNode):
 
     def __init__(
         self,
-        object: InputObject = None,
+        object: InputObject = UNSET,
         as_instance: InputBoolean = False,
         *,
         transform_space: Literal["ORIGINAL", "RELATIVE"] = "ORIGINAL",
@@ -3320,7 +3321,7 @@ class OffsetCornerInFace(BaseNode):
 
     def __init__(
         self,
-        corner_index: InputInteger = None,
+        corner_index: InputInteger = UNSET,
         offset: InputInteger = 0,
     ):
         super().__init__()
@@ -3379,7 +3380,7 @@ class OffsetPointInCurve(BaseNode):
 
     def __init__(
         self,
-        point_index: InputInteger = None,
+        point_index: InputInteger = UNSET,
         offset: InputInteger = 0,
     ):
         super().__init__()
@@ -3444,8 +3445,8 @@ class PointsOfCurve(BaseNode):
 
     def __init__(
         self,
-        curve_index: InputInteger = None,
-        weights: InputFloat = None,
+        curve_index: InputInteger = UNSET,
+        weights: InputFloat = UNSET,
         sort_index: InputInteger = 0,
     ):
         super().__init__()
@@ -3730,8 +3731,8 @@ class ShortestEdgePaths(BaseNode):
 
     def __init__(
         self,
-        end_vertex: InputBoolean = None,
-        edge_cost: InputFloat = None,
+        end_vertex: InputBoolean = UNSET,
+        edge_cost: InputFloat = UNSET,
     ):
         super().__init__()
         key_args = {"End Vertex": end_vertex, "Edge Cost": edge_cost}
@@ -4118,7 +4119,7 @@ class VertexOfCorner(BaseNode):
         @property
         def o(self) -> _Outputs: ...
 
-    def __init__(self, corner_index: InputInteger = None):
+    def __init__(self, corner_index: InputInteger = UNSET):
         super().__init__()
         key_args = {"Corner Index": corner_index}
 

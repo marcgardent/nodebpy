@@ -15,6 +15,7 @@ from ...builder.socket import (
     VectorSocket,
 )
 from ...types import (
+    UNSET,
     InputBoolean,
     InputColor,
     InputFloat,
@@ -69,8 +70,8 @@ class AddShader(BaseNode):
 
     def __init__(
         self,
-        shader: InputShader = None,
-        shader_001: InputShader = None,
+        shader: InputShader = UNSET,
+        shader_001: InputShader = UNSET,
     ):
         super().__init__()
         key_args = {"Shader": shader, "Shader_001": shader_001}
@@ -188,7 +189,7 @@ class DiffuseBSDF(BaseNode):
         self,
         color: InputColor = (0.8, 0.8, 0.8, 1.0),
         roughness: InputFloat = 0.0,
-        normal: InputVector = None,
+        normal: InputVector = UNSET,
     ):
         super().__init__()
         key_args = {"Color": color, "Roughness": roughness, "Normal": normal}
@@ -344,8 +345,8 @@ class GlassBSDF(BaseNode):
         anisotropy: InputFloat = 0.0,
         rotation: InputFloat = 0.0,
         ior: InputFloat = 1.5,
-        normal: InputVector = None,
-        tangent: InputVector = None,
+        normal: InputVector = UNSET,
+        tangent: InputVector = UNSET,
         thin_film_thickness: InputFloat = 0.0,
         thin_film_ior: InputFloat = 1.33,
         *,
@@ -449,8 +450,8 @@ class GlossyBSDF(BaseNode):
         roughness: InputFloat = 0.5,
         anisotropy: InputFloat = 0.0,
         rotation: InputFloat = 0.0,
-        normal: InputVector = None,
-        tangent: InputVector = None,
+        normal: InputVector = UNSET,
+        tangent: InputVector = UNSET,
         *,
         distribution: Literal[
             "BECKMANN", "GGX", "ASHIKHMIN_SHIRLEY", "MULTI_GGX"
@@ -549,7 +550,7 @@ class HairBSDF(BaseNode):
         offset: InputFloat = 0.0,
         roughnessu: InputFloat = 0.1,
         roughnessv: InputFloat = 1.0,
-        tangent: InputVector = None,
+        tangent: InputVector = UNSET,
         *,
         component: Literal["Reflection", "Transmission"] = "Reflection",
     ):
@@ -679,12 +680,12 @@ class LightAccumulation(BaseNode):
 
     def __init__(
         self,
-        diffuse_light: InputColor = None,
-        diffuse_color: InputColor = None,
-        glossy_light: InputColor = None,
-        glossy_color: InputColor = None,
-        transmission_light: InputColor = None,
-        transmission_color: InputColor = None,
+        diffuse_light: InputColor = UNSET,
+        diffuse_color: InputColor = UNSET,
+        glossy_light: InputColor = UNSET,
+        glossy_color: InputColor = UNSET,
+        transmission_light: InputColor = UNSET,
+        transmission_color: InputColor = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -806,8 +807,8 @@ class MetallicBSDF(BaseNode):
         roughness: InputFloat = 0.5,
         anisotropy: InputFloat = 0.0,
         rotation: InputFloat = 0.0,
-        normal: InputVector = None,
-        tangent: InputVector = None,
+        normal: InputVector = UNSET,
+        tangent: InputVector = UNSET,
         thin_film_thickness: InputFloat = 0.0,
         thin_film_ior: InputFloat = 1.33,
         *,
@@ -840,8 +841,8 @@ class MetallicBSDF(BaseNode):
         roughness: InputFloat = 0.5,
         anisotropy: InputFloat = 0.0,
         rotation: InputFloat = 0.0,
-        normal: InputVector = None,
-        tangent: InputVector = None,
+        normal: InputVector = UNSET,
+        tangent: InputVector = UNSET,
         thin_film_thickness: InputFloat = 0.0,
         thin_film_ior: InputFloat = 1.33,
         *,
@@ -870,8 +871,8 @@ class MetallicBSDF(BaseNode):
         roughness: InputFloat = 0.5,
         anisotropy: InputFloat = 0.0,
         rotation: InputFloat = 0.0,
-        normal: InputVector = None,
-        tangent: InputVector = None,
+        normal: InputVector = UNSET,
+        tangent: InputVector = UNSET,
         thin_film_thickness: InputFloat = 0.0,
         thin_film_ior: InputFloat = 1.33,
         *,
@@ -963,8 +964,8 @@ class MixShader(BaseNode):
     def __init__(
         self,
         factor: InputFloat = 0.5,
-        shader: InputShader = None,
-        shader_001: InputShader = None,
+        shader: InputShader = UNSET,
+        shader_001: InputShader = UNSET,
     ):
         super().__init__()
         key_args = {"Fac": factor, "Shader": shader, "Shader_001": shader_001}
@@ -1210,7 +1211,7 @@ class PrincipledBSDF(BaseNode):
         ior: InputFloat = 1.5,
         alpha: InputFloat = 1.0,
         thin_wall: InputBoolean = False,
-        normal: InputVector = None,
+        normal: InputVector = UNSET,
         diffuse_roughness: InputFloat = 0.0,
         subsurface_weight: InputFloat = 0.0,
         subsurface_radius: InputVector = (1.0, 0.2, 0.1),
@@ -1221,7 +1222,7 @@ class PrincipledBSDF(BaseNode):
         specular_tint: InputColor = (1.0, 1.0, 1.0, 1.0),
         anisotropic: InputFloat = 0.0,
         anisotropic_rotation: InputFloat = 0.0,
-        tangent: InputVector = None,
+        tangent: InputVector = UNSET,
         transmission_weight: InputFloat = 0.0,
         transmission_dispersion_scale: InputFloat = 0.0,
         transmission_dispersion_abbe_number: InputFloat = 20.0,
@@ -1229,7 +1230,7 @@ class PrincipledBSDF(BaseNode):
         coat_roughness: InputFloat = 0.03,
         coat_ior: InputFloat = 1.5,
         coat_tint: InputColor = (1.0, 1.0, 1.0, 1.0),
-        coat_normal: InputVector = None,
+        coat_normal: InputVector = UNSET,
         sheen_weight: InputFloat = 0.0,
         sheen_roughness: InputFloat = 0.5,
         sheen_tint: InputColor = (1.0, 1.0, 1.0, 1.0),
@@ -1461,7 +1462,7 @@ class PrincipledHairBSDF(BaseNode):
         offset: InputFloat = 0.034906585,
         random_color: InputFloat = 0.0,
         random_roughness: InputFloat = 0.0,
-        random: InputFloat = None,
+        random: InputFloat = UNSET,
         reflection: InputFloat = 1.0,
         transmission: InputFloat = 1.0,
         secondary_reflection: InputFloat = 1.0,
@@ -1563,8 +1564,8 @@ class RayPortalBSDF(BaseNode):
     def __init__(
         self,
         color: InputColor = (1.0, 1.0, 1.0, 1.0),
-        position: InputVector = None,
-        direction: InputVector = None,
+        position: InputVector = UNSET,
+        direction: InputVector = UNSET,
     ):
         super().__init__()
         key_args = {"Color": color, "Position": position, "Direction": direction}
@@ -1633,7 +1634,7 @@ class RefractionBSDF(BaseNode):
         color: InputColor = (1.0, 1.0, 1.0, 1.0),
         roughness: InputFloat = 0.0,
         ior: InputFloat = 1.45,
-        normal: InputVector = None,
+        normal: InputVector = UNSET,
         *,
         distribution: Literal["BECKMANN", "GGX"] = "BECKMANN",
     ):
@@ -1711,7 +1712,7 @@ class SheenBSDF(BaseNode):
         self,
         color: InputColor = (0.8, 0.8, 0.8, 1.0),
         roughness: InputFloat = 0.5,
-        normal: InputVector = None,
+        normal: InputVector = UNSET,
         *,
         distribution: Literal["ASHIKHMIN", "MICROFIBER"] = "MICROFIBER",
     ):
@@ -1822,10 +1823,10 @@ class SpecularBSDF(BaseNode):
         roughness: InputFloat = 0.2,
         emissive_color: InputColor = (0.0, 0.0, 0.0, 1.0),
         transparency: InputFloat = 0.0,
-        normal: InputVector = None,
+        normal: InputVector = UNSET,
         clear_coat: InputFloat = 0.0,
         clear_coat_roughness: InputFloat = 0.0,
-        clear_coat_normal: InputVector = None,
+        clear_coat_normal: InputVector = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -1926,7 +1927,7 @@ class SubsurfaceScattering(BaseNode):
         ior: InputFloat = 1.4,
         roughness: InputFloat = 1.0,
         anisotropy: InputFloat = 0.0,
-        normal: InputVector = None,
+        normal: InputVector = UNSET,
         *,
         falloff: Literal[
             "BURLEY", "RANDOM_WALK", "RANDOM_WALK_SKIN", "RANDOM_WALK_LEGACY"
@@ -2022,7 +2023,7 @@ class ToonBSDF(BaseNode):
         color: InputColor = (0.8, 0.8, 0.8, 1.0),
         size: InputFloat = 0.5,
         smooth: InputFloat = 0.0,
-        normal: InputVector = None,
+        normal: InputVector = UNSET,
         *,
         component: Literal["DIFFUSE", "GLOSSY"] = "DIFFUSE",
     ):
@@ -2087,7 +2088,7 @@ class TranslucentBSDF(BaseNode):
     def __init__(
         self,
         color: InputColor = (0.8, 0.8, 0.8, 1.0),
-        normal: InputVector = None,
+        normal: InputVector = UNSET,
     ):
         super().__init__()
         key_args = {"Color": color, "Normal": normal}

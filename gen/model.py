@@ -126,16 +126,18 @@ class SocketInfo:
         hides its value (``hide_value``) has one Blender never shows and often
         ignores — Set Position's *Position* reads the position field when
         unlinked, a *Selection* means "everything" — so the parameter defaults
-        to ``None`` (leave the socket alone) rather than advertising a value
-        that would be misleading.
+        to ``UNSET`` (leave the socket alone) rather than advertising a value
+        that would be misleading. So does a socket whose value has no Python
+        literal (an Object, a Font, ...).
         """
         if (
             "GRID" in self.structure_type
             or "LIST" in self.structure_type
             or self.hide_value
         ):
-            return "None"
-        return format_python_value(self.default_value)
+            return "UNSET"
+        source = format_python_value(self.default_value)
+        return "UNSET" if source == "None" else source
 
     def format_argument_string(self) -> str:
         param_name = get_socket_param_name(self)

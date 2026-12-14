@@ -493,7 +493,7 @@ def generate_file_header(nodes: list[NodeInfo], config: TreeTypeConfig) -> str:
     all = sockets + grids + lists
     # InputAny is the widened type used for generic input parameters; ruff prunes
     # it from modules that don't use it.
-    inputs = [f"Input{x}".replace("Socket", "") for x in all] + ["InputAny"]
+    inputs = [f"Input{x}".replace("Socket", "") for x in all] + ["InputAny", "UNSET"]
 
     # The socket-name → Input*/…Socket mapping over-generates a few names that
     # don't actually exist (e.g. "INT" → InputInt/IntSocket, "RGBA" →

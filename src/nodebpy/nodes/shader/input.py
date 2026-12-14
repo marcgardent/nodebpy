@@ -13,6 +13,7 @@ from ...builder.socket import (
     VectorSocket,
 )
 from ...types import (
+    UNSET,
     InputColor,
     InputFloat,
     InputVector,
@@ -79,7 +80,7 @@ class AmbientOcclusion(BaseNode):
         self,
         color: InputColor = (1.0, 1.0, 1.0, 1.0),
         distance: InputFloat = 1.0,
-        normal: InputVector = None,
+        normal: InputVector = UNSET,
         *,
         samples: int = 16,
         inside: bool = False,
@@ -263,7 +264,7 @@ class Bevel(BaseNode):
     def __init__(
         self,
         radius: InputFloat = 0.05,
-        normal: InputVector = None,
+        normal: InputVector = UNSET,
         *,
         samples: int = 4,
     ):
@@ -505,7 +506,7 @@ class Fresnel(BaseNode):
     def __init__(
         self,
         ior: InputFloat = 1.5,
-        normal: InputVector = None,
+        normal: InputVector = UNSET,
     ):
         super().__init__()
         key_args = {"IOR": ior, "Normal": normal}
@@ -631,7 +632,7 @@ class LayerWeight(BaseNode):
     def __init__(
         self,
         blend: InputFloat = 0.5,
-        normal: InputVector = None,
+        normal: InputVector = UNSET,
     ):
         super().__init__()
         key_args = {"Blend": blend, "Normal": normal}
@@ -703,8 +704,8 @@ class LightEvaluation(BaseNode):
 
     def __init__(
         self,
-        position: InputVector = None,
-        normal: InputVector = None,
+        position: InputVector = UNSET,
+        normal: InputVector = UNSET,
         roughness: InputFloat = 0.5,
         *,
         mode: Literal["DIFFUSE", "GLOSSY"] = "DIFFUSE",
@@ -716,7 +717,7 @@ class LightEvaluation(BaseNode):
 
     @classmethod
     def diffuse(
-        cls, position: InputVector = None, normal: InputVector = None
+        cls, position: InputVector = UNSET, normal: InputVector = UNSET
     ) -> LightEvaluation:
         """Create Light Evaluation with operation 'Diffuse'."""
         return cls(mode="DIFFUSE", position=position, normal=normal)
@@ -724,8 +725,8 @@ class LightEvaluation(BaseNode):
     @classmethod
     def glossy(
         cls,
-        position: InputVector = None,
-        normal: InputVector = None,
+        position: InputVector = UNSET,
+        normal: InputVector = UNSET,
         roughness: InputFloat = 0.5,
     ) -> LightEvaluation:
         """Create Light Evaluation with operation 'Glossy'."""
@@ -1099,8 +1100,8 @@ class Raycast(_RaycastMixin, BaseNode):
 
     def __init__(
         self,
-        position: InputVector = None,
-        direction: InputVector = None,
+        position: InputVector = UNSET,
+        direction: InputVector = UNSET,
         length: InputFloat = 1.0,
         *,
         only_local: bool = False,
@@ -1165,7 +1166,7 @@ class ShadowRaycast(BaseNode):
 
     def __init__(
         self,
-        position: InputVector = None,
+        position: InputVector = UNSET,
         softness: InputFloat = 1.0,
     ):
         super().__init__()
