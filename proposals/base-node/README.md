@@ -322,7 +322,7 @@ node, option and input, the first line that has it (a `_since = (5, 3)` table be
 `nodes/_blender.py`). Then `TreeBuilder(min_blender=(5, 2))`, or a `with nodebpy.target((5, 2)):`
 scope, raises `NodeUnavailableError` while building in 5.3, at the user's line. This fits #46's
 question of how to version for several Blender lines, and adds nothing to the generated classes'
-signatures.
+signatures. The full design, and its pull requests in order, is in [targets.md](targets.md).
 
 ### 10. Layout beside the code
 

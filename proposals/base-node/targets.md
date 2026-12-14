@@ -1,0 +1,127 @@
+# Targets: one catalog per Blender version
+
+A design for nodebpy, from Base Node's targets. Nothing here is upstream yet.
+
+## The problem
+
+nodebpy generates its node classes from one Blender (`nodes/_blender.py`, `GENERATED_FOR = (5, 3)`)
+and also runs on the line before it. On that older line, what it lacks is found while the tree is
+built:
+
+- an input that only 5.3 has is skipped when left at its default and raises `NodeUnavailableError`
+  otherwise (`builder/node.py:383`),
+- a node or a menu option that only 5.3 has raises the same error (`builder/tree.py:393`,
+  `builder/_utils.py:82`),
+- a few renamed settings are mapped by hand (`_legacy_menu_values`).
+
+So an add-on author working in 5.3 learns that a tree needs 5.3 from a user on 5.2, or from the CI
+job on 5.2: one error at a time, and only for the line before the one generated from. Nothing says
+which Blender a script needs before it runs there, and nothing covers 4.5 LTS or the next line.
+
+Issue 46 ("How to version the package") reached the same point: run the generator once per
+Blender, store each result as data, then combine. Brady: "That is likely the only way to merge data
+from multiple versions". This proposal is that data, and what it buys.
+
+## What Base Node does
+
+Each Blender version has a catalog of its nodes, written from what that Blender reports
+(`targets/backends/blender-<x.y>.json`, ~100 KB each): per tree type, every node with its settings
+(enum items, defaults), inputs and outputs. `targets/blender.json` names the versions a text
+promises (`promised: 4.5, 5.2, 5.3`) and which are LTS. A text is checked against every promised
+version without running any of them, and each issue names the node, the version and the line
+(`python/base_node_blender/targets.py:863`, `check_targets`).
+
+## Design for nodebpy
+
+### 1. Catalogs (data only)
+
+`src/nodebpy/targets/blender-<x.y>.json`, one per supported Blender, written by a new
+`python -m gen.catalog` run inside that Blender. It serializes what `gen.introspect.introspect_node`
+already collects, the same `NodeInfo` the classes are generated from:
+
+```json
+{
+  "blender": "5.2.5 LTS",
+  "trees": {
+    "GeometryNodeTree": {
+      "GeometryNodeRandomValue": {
+        "settings": {"data_type": ["FLOAT", "INT", "FLOAT_VECTOR", "BOOLEAN"]},
+        "inputs": {"Min": "VALUE", "Max": "VALUE", "Min_001": "INT", "...": "..."},
+        "outputs": {"Value": "VALUE", "...": "..."}
+      }
+    }
+  }
+}
+```
+
+and `src/nodebpy/targets/blender.json`:
+
+```json
+{"generated_from": "5.3", "promised": ["4.5", "5.2", "5.3"], "lts": ["4.5", "5.2"]}
+```
+
+The CI jobs that already exist per Blender (`tests-5.2.yml`, `tests-5.3.yml`, `tests-5.4.yml`)
+regenerate their catalog and fail when it differs from the checked-in one, as the node classes are
+checked today. A new line (5.4) is a new file, nothing else.
+
+The format could be the one Base Node uses, so that both projects read each other's catalogs.
+
+### 2. A checker: build once, check for every version
+
+```python
+from nodebpy import targets
+
+issues = targets.check(tree, ["5.2", "4.5"])
+# [Issue(node="Construct Curves", what="node", missing_in="5.2"),
+#  Issue(node="Set Grease Pencil Color", what="option mode='BOTH'", missing_in="5.2"), ...]
+```
+
+It reads a built `bpy` node tree, whoever built it (nodebpy, `to_python` output, a hand-made tree),
+and reports every node, setting value, linked socket, unlinked socket away from its default,
+interface socket type and zone that a version lacks, all at once. And from the command line:
+
+```bash
+nodebpy check my_addon/trees.py --target 5.2 --target 4.5
+```
+
+runs the script headless in the Blender at hand, then checks each tree it built. Base Node checks
+its text without running it; nodebpy's input is Python, so it runs it once, in one Blender, and
+checks the result for all of them. Running once is what a static check of Python would need anyway.
+
+### 3. Errors at build time, from the data
+
+`TreeBuilder(target="5.2")`, or `with nodebpy.target("5.2"):`, makes the builder raise
+`NodeUnavailableError` at the user's line while building in 5.3, for anything 5.2 lacks. The same
+lookup replaces the version branches written by hand in `builder/node.py` and `builder/tree.py`,
+and the message names the first version that has it: "Construct Curves needs Blender 5.3; this tree
+targets 5.2".
+
+### 4. Docs and code generation from the data
+
+With every catalog at hand, the generator knows, per node, setting value and input, the first
+version that has it. The reference docs say "New in Blender 5.3", and `to_python(tree, target="5.2")`
+warns when the tree it writes needs a newer Blender. The node classes and their signatures don't
+change: still one set, generated from one Blender.
+
+## Pull requests, in order
+
+Each one is useful on its own and small enough to review.
+
+1. **Catalogs.** `gen/catalog.py`, the catalogs for 5.2 and 5.3, `targets/blender.json`, a CI step
+   that checks they are up to date. No behaviour change. Tests: a catalog round trip, and that the
+   5.3 catalog agrees with the generated classes.
+2. **`targets.check()` and `nodebpy check`.** Tests: a tree using a node, an option and an input
+   5.3 added is reported for 5.2 and not for 5.3; a tree that fits both reports nothing.
+3. **Build-time target.** `TreeBuilder(target=...)` and the scope; the hand-written version branches
+   read the catalogs instead. Tests: the existing 5.2 suite keeps passing, plus a target test run in
+   5.3.
+4. **Docs and `to_python(target=...)`.** "New in" notes in the reference, the warning in codegen.
+5. **4.5 LTS catalog.** Only a catalog: checks against 4.5 work although nodebpy does not run there.
+
+## Bringing it to Brady
+
+1. The `UNSET` PR first, so the first contact is a fix he asked for (issues 251 and 340).
+2. A comment on issue 46: the data step it already agreed on, this design, and a working branch on
+   the fork with PRs 1 and 2, so he can try `nodebpy check` on his own trees. Base Node is cited as
+   where the design comes from.
+3. PR 1 upstream only once he agrees on the format.
