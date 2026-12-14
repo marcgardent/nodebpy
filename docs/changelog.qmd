@@ -17,6 +17,11 @@ title: Changelog
 
 - `InputInterfaceContext` and `OutputInterfaceContext` (and `DirectionalContext`) warn when constructed; use `tree.inputs` / `tree.outputs`. Removed in 540.
 
+### Fixes
+
+- **A generic constructor given another type leaves the inputs that change type at Blender's default for that type (#340).** `g.RandomValue(data_type="INT")` wrote the Float default 1.0 into Max, where Blender's default is 100, and `EvaluateOnDomain(data_type="BOOLEAN")`, `HashValue(data_type="STRING")`, `AccumulateField(data_type="TRANSFORM")`, `StoreBundleItem(socket_type="GEOMETRY")` and others raised. Those parameters now default to `UNSET` in the generic constructors, as do `value` in `StoreNamedAttribute`, `SampleIndex` and `SampleCurve`; the typed variants (`g.RandomValue.integer()`, ...) keep their typed defaults.
+- `to_python` compares an unlinked input with a fresh node of the same type, so a value at that type's default is left out: `g.RandomValue.integer()` and `g.RandomValue.boolean()` are no longer written `integer(max=100)` and `boolean(0.5)`.
+
 ## v530.0.3
 530.0.2 was yanked from PyPI: it was published from the wrong commit.
 

@@ -172,7 +172,7 @@ class ImplicitConversion[T](BaseNode):
 
     def __init__(
         self,
-        value: InputAny = (0.0, 0.0, 0.0, 1.0),
+        value: InputAny = UNSET,
         *,
         data_type: Literal[
             "FLOAT",
@@ -345,8 +345,8 @@ class IndexSwitch[T](BaseNode):
     def __init__(
         self,
         index: InputInteger = 0,
-        input_0: InputAny = (0.8, 0.8, 0.8, 1.0),
-        input_1: InputAny = (0.8, 0.8, 0.8, 1.0),
+        input_0: InputAny = UNSET,
+        input_1: InputAny = UNSET,
         input_socket: InputLinkable = UNSET,
         *,
         data_type: Literal[

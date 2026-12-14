@@ -640,7 +640,7 @@ class StoreNamedAttribute[T: BaseSocket](BaseNode):
         geometry: InputGeometry = None,
         selection: InputBoolean = True,
         name: InputString = "",
-        value: InputAny = 0.0,
+        value: InputAny = UNSET,
         *,
         data_type: _NamedAttributeDataTypes = "FLOAT",
         domain: _AttributeDomains = "POINT",
@@ -3080,7 +3080,7 @@ class SampleCurve[T: BaseSocket](BaseNode):
     def __init__(
         self,
         curves: InputGeometry = None,
-        value: InputAny = 0.0,
+        value: InputAny = UNSET,
         factor: InputFloat = 0.0,
         length: InputFloat = 0.0,
         curve_index: InputInteger = 0,
@@ -3326,7 +3326,7 @@ class SampleIndex[T: BaseSocket](BaseNode):
     def __init__(
         self,
         geometry: InputGeometry = None,
-        value: InputAny = 0.0,
+        value: InputAny = UNSET,
         index: InputInteger = 0,
         *,
         data_type: Literal[

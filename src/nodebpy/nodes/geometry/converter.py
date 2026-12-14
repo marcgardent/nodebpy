@@ -155,7 +155,7 @@ class AccumulateField[T](BaseNode):
 
     def __init__(
         self,
-        value: InputAny = 1.0,
+        value: InputAny = UNSET,
         group_id: InputInteger = UNSET,
         *,
         data_type: Literal["FLOAT", "INT", "FLOAT_VECTOR", "TRANSFORM"] = "FLOAT",
@@ -1925,7 +1925,7 @@ class EvaluateOnDomain[T](BaseNode):
 
     def __init__(
         self,
-        value: InputAny = 0.0,
+        value: InputAny = UNSET,
         *,
         domain: Literal[
             "POINT", "EDGE", "FACE", "CORNER", "CURVE", "INSTANCE", "LAYER"
@@ -2090,7 +2090,7 @@ class FieldAverage[T](BaseNode):
 
     def __init__(
         self,
-        value: InputAny = 0.0,
+        value: InputAny = UNSET,
         group_id: InputInteger = UNSET,
         *,
         data_type: Literal["FLOAT", "FLOAT_VECTOR"] = "FLOAT",
@@ -2203,7 +2203,7 @@ class FieldMinAndMax[T](BaseNode):
 
     def __init__(
         self,
-        value: InputAny = 0.0,
+        value: InputAny = UNSET,
         group_id: InputInteger = UNSET,
         *,
         data_type: Literal["FLOAT", "INT", "FLOAT_VECTOR"] = "FLOAT",
@@ -2324,7 +2324,7 @@ class FieldVariance[T](BaseNode):
 
     def __init__(
         self,
-        value: InputAny = 0.0,
+        value: InputAny = UNSET,
         group_id: InputInteger = UNSET,
         *,
         data_type: Literal["FLOAT", "FLOAT_VECTOR"] = "FLOAT",
@@ -4408,7 +4408,7 @@ class HashValue[T](BaseNode):
 
     def __init__(
         self,
-        value: InputAny = 0,
+        value: InputAny = UNSET,
         seed: InputInteger = 0,
         *,
         data_type: Literal[
@@ -4525,7 +4525,7 @@ class ImplicitConversion[T](BaseNode):
 
     def __init__(
         self,
-        value: InputAny = (0.0, 0.0, 0.0, 1.0),
+        value: InputAny = UNSET,
         *,
         data_type: Literal[
             "FLOAT",
@@ -7254,8 +7254,8 @@ class RandomValue[T](BaseNode):
 
     def __init__(
         self,
-        min: InputAny = 0.0,
-        max: InputAny = 1.0,
+        min: InputAny = UNSET,
+        max: InputAny = UNSET,
         id: InputInteger = UNSET,
         seed: InputInteger = 0,
         probability: InputFloat = None,
@@ -8970,7 +8970,7 @@ class StoreBundleItem[T](BaseNode):
         self,
         bundle: InputBundle = UNSET,
         path: InputString = "",
-        item: InputAny = 0.0,
+        item: InputAny = UNSET,
         *,
         socket_type: Literal[
             "FLOAT",
@@ -10507,7 +10507,7 @@ class ValueToString[T](BaseNode):
 
     def __init__(
         self,
-        value: InputAny = 0.0,
+        value: InputAny = UNSET,
         decimals: InputInteger = 0,
         base: InputInteger = 10,
         padding: InputInteger = 0,
