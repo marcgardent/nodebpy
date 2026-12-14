@@ -23,6 +23,7 @@ from ...builder.socket import (
     VectorSocketGrid,
 )
 from ...types import (
+    UNSET,
     InputAny,
     InputBoolean,
     InputBooleanGrid,
@@ -103,8 +104,8 @@ class AdvectGrid[T](BaseNode):
 
     def __init__(
         self,
-        grid: InputAny = None,
-        velocity: InputVectorGrid = None,
+        grid: InputAny = UNSET,
+        velocity: InputVectorGrid = UNSET,
         time_step: InputFloat = 1.0,
         integration_scheme: InputMenu
         | Literal[
@@ -133,8 +134,8 @@ class AdvectGrid[T](BaseNode):
     @classmethod
     def float(
         cls,
-        grid: InputFloatGrid = None,
-        velocity: InputVectorGrid = None,
+        grid: InputFloatGrid = UNSET,
+        velocity: InputVectorGrid = UNSET,
         time_step: InputFloat = 1.0,
         integration_scheme: InputMenu
         | Literal[
@@ -160,8 +161,8 @@ class AdvectGrid[T](BaseNode):
     @classmethod
     def integer(
         cls,
-        grid: InputIntegerGrid = None,
-        velocity: InputVectorGrid = None,
+        grid: InputIntegerGrid = UNSET,
+        velocity: InputVectorGrid = UNSET,
         time_step: InputFloat = 1.0,
         integration_scheme: InputMenu
         | Literal[
@@ -187,8 +188,8 @@ class AdvectGrid[T](BaseNode):
     @classmethod
     def vector(
         cls,
-        grid: InputVectorGrid = None,
-        velocity: InputVectorGrid = None,
+        grid: InputVectorGrid = UNSET,
+        velocity: InputVectorGrid = UNSET,
         time_step: InputFloat = 1.0,
         integration_scheme: InputMenu
         | Literal[
@@ -296,7 +297,7 @@ class ClipGrid[T](BaseNode):
 
     def __init__(
         self,
-        grid: InputAny = None,
+        grid: InputAny = UNSET,
         min_x: InputInteger = 0,
         min_y: InputInteger = 0,
         min_z: InputInteger = 0,
@@ -322,7 +323,7 @@ class ClipGrid[T](BaseNode):
     @classmethod
     def float(
         cls,
-        grid: InputFloatGrid = None,
+        grid: InputFloatGrid = UNSET,
         min_x: InputInteger = 0,
         min_y: InputInteger = 0,
         min_z: InputInteger = 0,
@@ -345,7 +346,7 @@ class ClipGrid[T](BaseNode):
     @classmethod
     def integer(
         cls,
-        grid: InputIntegerGrid = None,
+        grid: InputIntegerGrid = UNSET,
         min_x: InputInteger = 0,
         min_y: InputInteger = 0,
         min_z: InputInteger = 0,
@@ -368,7 +369,7 @@ class ClipGrid[T](BaseNode):
     @classmethod
     def boolean(
         cls,
-        grid: InputBooleanGrid = None,
+        grid: InputBooleanGrid = UNSET,
         min_x: InputInteger = 0,
         min_y: InputInteger = 0,
         min_z: InputInteger = 0,
@@ -391,7 +392,7 @@ class ClipGrid[T](BaseNode):
     @classmethod
     def vector(
         cls,
-        grid: InputVectorGrid = None,
+        grid: InputVectorGrid = UNSET,
         min_x: InputInteger = 0,
         min_y: InputInteger = 0,
         min_z: InputInteger = 0,
@@ -572,8 +573,8 @@ class DeactivateVoxels[T](BaseNode):
 
     def __init__(
         self,
-        grid: InputAny = None,
-        selection: InputBoolean = None,
+        grid: InputAny = UNSET,
+        selection: InputBoolean = UNSET,
         *,
         data_type: Literal["FLOAT", "INT", "BOOLEAN", "VECTOR"] = "FLOAT",
     ):
@@ -584,28 +585,28 @@ class DeactivateVoxels[T](BaseNode):
 
     @classmethod
     def float(
-        cls, grid: InputFloatGrid = None, selection: InputBoolean = None
+        cls, grid: InputFloatGrid = UNSET, selection: InputBoolean = UNSET
     ) -> DeactivateVoxels[FloatSocketGrid]:
         """Create Deactivate Voxels with operation 'Float'."""
         return DeactivateVoxels(data_type="FLOAT", grid=grid, selection=selection)
 
     @classmethod
     def integer(
-        cls, grid: InputIntegerGrid = None, selection: InputBoolean = None
+        cls, grid: InputIntegerGrid = UNSET, selection: InputBoolean = UNSET
     ) -> DeactivateVoxels[IntegerSocketGrid]:
         """Create Deactivate Voxels with operation 'Integer'."""
         return DeactivateVoxels(data_type="INT", grid=grid, selection=selection)
 
     @classmethod
     def boolean(
-        cls, grid: InputBooleanGrid = None, selection: InputBoolean = None
+        cls, grid: InputBooleanGrid = UNSET, selection: InputBoolean = UNSET
     ) -> DeactivateVoxels[BooleanSocketGrid]:
         """Create Deactivate Voxels with operation 'Boolean'."""
         return DeactivateVoxels(data_type="BOOLEAN", grid=grid, selection=selection)
 
     @classmethod
     def vector(
-        cls, grid: InputVectorGrid = None, selection: InputBoolean = None
+        cls, grid: InputVectorGrid = UNSET, selection: InputBoolean = UNSET
     ) -> DeactivateVoxels[VectorSocketGrid]:
         """Create Deactivate Voxels with operation 'Vector'."""
         return DeactivateVoxels(data_type="VECTOR", grid=grid, selection=selection)
@@ -683,7 +684,7 @@ class DistributePointsInGrid(BaseNode):
 
     def __init__(
         self,
-        grid: InputFloatGrid = None,
+        grid: InputFloatGrid = UNSET,
         density: InputFloat = 1.0,
         seed: InputInteger = 0,
         spacing: InputVector = (0.3, 0.3, 0.3),
@@ -705,7 +706,7 @@ class DistributePointsInGrid(BaseNode):
     @classmethod
     def random(
         cls,
-        grid: InputFloatGrid = None,
+        grid: InputFloatGrid = UNSET,
         density: InputFloat = 1.0,
         seed: InputInteger = 0,
     ) -> DistributePointsInGrid:
@@ -715,7 +716,7 @@ class DistributePointsInGrid(BaseNode):
     @classmethod
     def grid(
         cls,
-        grid: InputFloatGrid = None,
+        grid: InputFloatGrid = UNSET,
         spacing: InputVector = (0.3, 0.3, 0.3),
         threshold: InputFloat = 0.1,
     ) -> DistributePointsInGrid:
@@ -801,7 +802,7 @@ class DistributePointsInVolume(BaseNode):
 
     def __init__(
         self,
-        volume: InputGeometry = None,
+        volume: InputGeometry = UNSET,
         mode: InputMenu | Literal["Random", "Grid"] = "Random",
         density: InputFloat = 1.0,
         seed: InputInteger = 0,
@@ -859,7 +860,7 @@ class GetGridNames(BaseNode):
         @property
         def o(self) -> _Outputs: ...
 
-    def __init__(self, volume: InputGeometry = None):
+    def __init__(self, volume: InputGeometry = UNSET):
         super().__init__()
         key_args = {"Volume": volume}
 
@@ -922,7 +923,7 @@ class GetNamedGrid[T](BaseNode):
 
     def __init__(
         self,
-        volume: InputGeometry = None,
+        volume: InputGeometry = UNSET,
         name: InputString = "",
         remove: InputBoolean = True,
         *,
@@ -936,7 +937,7 @@ class GetNamedGrid[T](BaseNode):
     @classmethod
     def float(
         cls,
-        volume: InputGeometry = None,
+        volume: InputGeometry = UNSET,
         name: InputString = "",
         remove: InputBoolean = True,
     ) -> GetNamedGrid[FloatSocketGrid]:
@@ -946,7 +947,7 @@ class GetNamedGrid[T](BaseNode):
     @classmethod
     def integer(
         cls,
-        volume: InputGeometry = None,
+        volume: InputGeometry = UNSET,
         name: InputString = "",
         remove: InputBoolean = True,
     ) -> GetNamedGrid[IntegerSocketGrid]:
@@ -956,7 +957,7 @@ class GetNamedGrid[T](BaseNode):
     @classmethod
     def boolean(
         cls,
-        volume: InputGeometry = None,
+        volume: InputGeometry = UNSET,
         name: InputString = "",
         remove: InputBoolean = True,
     ) -> GetNamedGrid[BooleanSocketGrid]:
@@ -968,7 +969,7 @@ class GetNamedGrid[T](BaseNode):
     @classmethod
     def vector(
         cls,
-        volume: InputGeometry = None,
+        volume: InputGeometry = UNSET,
         name: InputString = "",
         remove: InputBoolean = True,
     ) -> GetNamedGrid[VectorSocketGrid]:
@@ -1022,7 +1023,7 @@ class GridCurl(BaseNode):
         @property
         def o(self) -> _Outputs: ...
 
-    def __init__(self, grid: InputVectorGrid = None):
+    def __init__(self, grid: InputVectorGrid = UNSET):
         super().__init__()
         key_args = {"Grid": grid}
 
@@ -1087,7 +1088,7 @@ class GridDilateErode[T](BaseNode):
 
     def __init__(
         self,
-        grid: InputAny = None,
+        grid: InputAny = UNSET,
         connectivity: InputMenu | Literal["Face", "Edge", "Vertex"] = "Face",
         tiles: InputMenu | Literal["Ignore", "Expand", "Preserve"] = "Preserve",
         steps: InputInteger = 1,
@@ -1107,7 +1108,7 @@ class GridDilateErode[T](BaseNode):
     @classmethod
     def float(
         cls,
-        grid: InputFloatGrid = None,
+        grid: InputFloatGrid = UNSET,
         connectivity: InputMenu | Literal["Face", "Edge", "Vertex"] = "Face",
         tiles: InputMenu | Literal["Ignore", "Expand", "Preserve"] = "Preserve",
         steps: InputInteger = 1,
@@ -1124,7 +1125,7 @@ class GridDilateErode[T](BaseNode):
     @classmethod
     def integer(
         cls,
-        grid: InputIntegerGrid = None,
+        grid: InputIntegerGrid = UNSET,
         connectivity: InputMenu | Literal["Face", "Edge", "Vertex"] = "Face",
         tiles: InputMenu | Literal["Ignore", "Expand", "Preserve"] = "Preserve",
         steps: InputInteger = 1,
@@ -1141,7 +1142,7 @@ class GridDilateErode[T](BaseNode):
     @classmethod
     def boolean(
         cls,
-        grid: InputBooleanGrid = None,
+        grid: InputBooleanGrid = UNSET,
         connectivity: InputMenu | Literal["Face", "Edge", "Vertex"] = "Face",
         tiles: InputMenu | Literal["Ignore", "Expand", "Preserve"] = "Preserve",
         steps: InputInteger = 1,
@@ -1158,7 +1159,7 @@ class GridDilateErode[T](BaseNode):
     @classmethod
     def vector(
         cls,
-        grid: InputVectorGrid = None,
+        grid: InputVectorGrid = UNSET,
         connectivity: InputMenu | Literal["Face", "Edge", "Vertex"] = "Face",
         tiles: InputMenu | Literal["Ignore", "Expand", "Preserve"] = "Preserve",
         steps: InputInteger = 1,
@@ -1219,7 +1220,7 @@ class GridDivergence(BaseNode):
         @property
         def o(self) -> _Outputs: ...
 
-    def __init__(self, grid: InputVectorGrid = None):
+    def __init__(self, grid: InputVectorGrid = UNSET):
         super().__init__()
         key_args = {"Grid": grid}
 
@@ -1264,7 +1265,7 @@ class GridGradient(BaseNode):
         @property
         def o(self) -> _Outputs: ...
 
-    def __init__(self, grid: InputFloatGrid = None):
+    def __init__(self, grid: InputFloatGrid = UNSET):
         super().__init__()
         key_args = {"Grid": grid}
 
@@ -1315,7 +1316,7 @@ class GridInfo[T, TGrid](BaseNode):
 
     def __init__(
         self,
-        grid: InputAny = None,
+        grid: InputAny = UNSET,
         *,
         data_type: Literal["FLOAT", "INT", "BOOLEAN", "VECTOR"] = "FLOAT",
     ):
@@ -1326,28 +1327,28 @@ class GridInfo[T, TGrid](BaseNode):
 
     @classmethod
     def float(
-        cls, grid: InputFloatGrid = None
+        cls, grid: InputFloatGrid = UNSET
     ) -> GridInfo[FloatSocket, FloatSocketGrid]:
         """Create Grid Info with operation 'Float'."""
         return GridInfo(data_type="FLOAT", grid=grid)
 
     @classmethod
     def integer(
-        cls, grid: InputIntegerGrid = None
+        cls, grid: InputIntegerGrid = UNSET
     ) -> GridInfo[IntegerSocket, IntegerSocketGrid]:
         """Create Grid Info with operation 'Integer'."""
         return GridInfo(data_type="INT", grid=grid)
 
     @classmethod
     def boolean(
-        cls, grid: InputBooleanGrid = None
+        cls, grid: InputBooleanGrid = UNSET
     ) -> GridInfo[BooleanSocket, BooleanSocketGrid]:
         """Create Grid Info with operation 'Boolean'."""
         return GridInfo(data_type="BOOLEAN", grid=grid)
 
     @classmethod
     def vector(
-        cls, grid: InputVectorGrid = None
+        cls, grid: InputVectorGrid = UNSET
     ) -> GridInfo[VectorSocket, VectorSocketGrid]:
         """Create Grid Info with operation 'Vector'."""
         return GridInfo(data_type="VECTOR", grid=grid)
@@ -1399,7 +1400,7 @@ class GridLaplacian(BaseNode):
         @property
         def o(self) -> _Outputs: ...
 
-    def __init__(self, grid: InputFloatGrid = None):
+    def __init__(self, grid: InputFloatGrid = UNSET):
         super().__init__()
         key_args = {"Grid": grid}
 
@@ -1458,7 +1459,7 @@ class GridMean[T](BaseNode):
 
     def __init__(
         self,
-        grid: InputAny = None,
+        grid: InputAny = UNSET,
         width: InputInteger = 1,
         iterations: InputInteger = 1,
         *,
@@ -1472,7 +1473,7 @@ class GridMean[T](BaseNode):
     @classmethod
     def float(
         cls,
-        grid: InputFloatGrid = None,
+        grid: InputFloatGrid = UNSET,
         width: InputInteger = 1,
         iterations: InputInteger = 1,
     ) -> GridMean[FloatSocketGrid]:
@@ -1484,7 +1485,7 @@ class GridMean[T](BaseNode):
     @classmethod
     def integer(
         cls,
-        grid: InputIntegerGrid = None,
+        grid: InputIntegerGrid = UNSET,
         width: InputInteger = 1,
         iterations: InputInteger = 1,
     ) -> GridMean[IntegerSocketGrid]:
@@ -1494,7 +1495,7 @@ class GridMean[T](BaseNode):
     @classmethod
     def vector(
         cls,
-        grid: InputVectorGrid = None,
+        grid: InputVectorGrid = UNSET,
         width: InputInteger = 1,
         iterations: InputInteger = 1,
     ) -> GridMean[VectorSocketGrid]:
@@ -1564,7 +1565,7 @@ class GridMedian[T](BaseNode):
 
     def __init__(
         self,
-        grid: InputAny = None,
+        grid: InputAny = UNSET,
         width: InputInteger = 1,
         iterations: InputInteger = 1,
         *,
@@ -1578,7 +1579,7 @@ class GridMedian[T](BaseNode):
     @classmethod
     def float(
         cls,
-        grid: InputFloatGrid = None,
+        grid: InputFloatGrid = UNSET,
         width: InputInteger = 1,
         iterations: InputInteger = 1,
     ) -> GridMedian[FloatSocketGrid]:
@@ -1590,7 +1591,7 @@ class GridMedian[T](BaseNode):
     @classmethod
     def integer(
         cls,
-        grid: InputIntegerGrid = None,
+        grid: InputIntegerGrid = UNSET,
         width: InputInteger = 1,
         iterations: InputInteger = 1,
     ) -> GridMedian[IntegerSocketGrid]:
@@ -1602,7 +1603,7 @@ class GridMedian[T](BaseNode):
     @classmethod
     def vector(
         cls,
-        grid: InputVectorGrid = None,
+        grid: InputVectorGrid = UNSET,
         width: InputInteger = 1,
         iterations: InputInteger = 1,
     ) -> GridMedian[VectorSocketGrid]:
@@ -1730,13 +1731,13 @@ class GridSolvePoisson(BaseNode):
 
     def __init__(
         self,
-        grid: InputFloatGrid = None,
+        grid: InputFloatGrid = UNSET,
         max_iterations: InputInteger = 100,
         error_threshold: InputFloat = 0.001,
         threshold_mode: InputMenu | Literal["Relative", "Absolute"] = "Relative",
         boundary: InputMenu | Literal["Fixed", "Gradient", "Mixed"] = "Fixed",
-        boundary_value: InputFloat = None,
-        boundary_gradient: InputVector = None,
+        boundary_value: InputFloat = UNSET,
+        boundary_gradient: InputVector = UNSET,
         boundary_factor: InputFloat = 0.0,
     ):
         super().__init__()
@@ -1808,8 +1809,8 @@ class GridTopologyBoolean[T](BaseNode):
         self,
         operation: InputMenu
         | Literal["Intersect", "Union", "Difference"] = "Intersect",
-        grid_1: InputAny = None,
-        grid_2: InputAny = None,
+        grid_1: InputAny = UNSET,
+        grid_2: InputAny = UNSET,
         *,
         data_type: Literal["FLOAT", "INT", "BOOLEAN", "VECTOR"] = "FLOAT",
     ):
@@ -1823,8 +1824,8 @@ class GridTopologyBoolean[T](BaseNode):
         cls,
         operation: InputMenu
         | Literal["Intersect", "Union", "Difference"] = "Intersect",
-        grid_1: InputFloatGrid = None,
-        grid_2: InputFloatGrid = None,
+        grid_1: InputFloatGrid = UNSET,
+        grid_2: InputFloatGrid = UNSET,
     ) -> GridTopologyBoolean[FloatSocketGrid]:
         """Create Grid Topology Boolean with operation 'Float'."""
         return GridTopologyBoolean(
@@ -1836,8 +1837,8 @@ class GridTopologyBoolean[T](BaseNode):
         cls,
         operation: InputMenu
         | Literal["Intersect", "Union", "Difference"] = "Intersect",
-        grid_1: InputIntegerGrid = None,
-        grid_2: InputIntegerGrid = None,
+        grid_1: InputIntegerGrid = UNSET,
+        grid_2: InputIntegerGrid = UNSET,
     ) -> GridTopologyBoolean[IntegerSocketGrid]:
         """Create Grid Topology Boolean with operation 'Integer'."""
         return GridTopologyBoolean(
@@ -1849,8 +1850,8 @@ class GridTopologyBoolean[T](BaseNode):
         cls,
         operation: InputMenu
         | Literal["Intersect", "Union", "Difference"] = "Intersect",
-        grid_1: InputBooleanGrid = None,
-        grid_2: InputBooleanGrid = None,
+        grid_1: InputBooleanGrid = UNSET,
+        grid_2: InputBooleanGrid = UNSET,
     ) -> GridTopologyBoolean[BooleanSocketGrid]:
         """Create Grid Topology Boolean with operation 'Boolean'."""
         return GridTopologyBoolean(
@@ -1862,8 +1863,8 @@ class GridTopologyBoolean[T](BaseNode):
         cls,
         operation: InputMenu
         | Literal["Intersect", "Union", "Difference"] = "Intersect",
-        grid_1: InputVectorGrid = None,
-        grid_2: InputVectorGrid = None,
+        grid_1: InputVectorGrid = UNSET,
+        grid_2: InputVectorGrid = UNSET,
     ) -> GridTopologyBoolean[VectorSocketGrid]:
         """Create Grid Topology Boolean with operation 'Vector'."""
         return GridTopologyBoolean(
@@ -1931,7 +1932,7 @@ class GridToMesh(BaseNode):
 
     def __init__(
         self,
-        grid: InputFloatGrid = None,
+        grid: InputFloatGrid = UNSET,
         threshold: InputFloat = 0.1,
         adaptivity: InputFloat = 0.0,
     ):
@@ -2005,7 +2006,7 @@ class GridToPoints[T, TGrid](BaseNode):
 
     def __init__(
         self,
-        grid: InputAny = None,
+        grid: InputAny = UNSET,
         *,
         data_type: Literal["FLOAT", "INT", "BOOLEAN", "VECTOR"] = "FLOAT",
     ):
@@ -2016,28 +2017,28 @@ class GridToPoints[T, TGrid](BaseNode):
 
     @classmethod
     def float(
-        cls, grid: InputFloatGrid = None
+        cls, grid: InputFloatGrid = UNSET
     ) -> GridToPoints[FloatSocket, FloatSocketGrid]:
         """Create Grid to Points with operation 'Float'."""
         return GridToPoints(data_type="FLOAT", grid=grid)
 
     @classmethod
     def integer(
-        cls, grid: InputIntegerGrid = None
+        cls, grid: InputIntegerGrid = UNSET
     ) -> GridToPoints[IntegerSocket, IntegerSocketGrid]:
         """Create Grid to Points with operation 'Integer'."""
         return GridToPoints(data_type="INT", grid=grid)
 
     @classmethod
     def boolean(
-        cls, grid: InputBooleanGrid = None
+        cls, grid: InputBooleanGrid = UNSET
     ) -> GridToPoints[BooleanSocket, BooleanSocketGrid]:
         """Create Grid to Points with operation 'Boolean'."""
         return GridToPoints(data_type="BOOLEAN", grid=grid)
 
     @classmethod
     def vector(
-        cls, grid: InputVectorGrid = None
+        cls, grid: InputVectorGrid = UNSET
     ) -> GridToPoints[VectorSocket, VectorSocketGrid]:
         """Create Grid to Points with operation 'Vector'."""
         return GridToPoints(data_type="VECTOR", grid=grid)
@@ -2109,7 +2110,7 @@ class MeshToDensityGrid(BaseNode):
 
     def __init__(
         self,
-        mesh: InputGeometry = None,
+        mesh: InputGeometry = UNSET,
         density: InputFloat = 1.0,
         voxel_size: InputFloat = 0.3,
         gradient_width: InputFloat = 0.2,
@@ -2177,7 +2178,7 @@ class MeshToSDFGrid(BaseNode):
 
     def __init__(
         self,
-        mesh: InputGeometry = None,
+        mesh: InputGeometry = UNSET,
         voxel_size: InputFloat = 0.3,
         band_width: InputInteger = 3,
     ):
@@ -2257,7 +2258,7 @@ class MeshToVolume(BaseNode):
 
     def __init__(
         self,
-        mesh: InputGeometry = None,
+        mesh: InputGeometry = UNSET,
         density: InputFloat = 1.0,
         resolution_mode: InputMenu | Literal["Amount", "Size"] = "Amount",
         voxel_size: InputFloat = 0.3,
@@ -2329,7 +2330,7 @@ class PointsToSDFGrid(BaseNode):
 
     def __init__(
         self,
-        points: InputGeometry = None,
+        points: InputGeometry = UNSET,
         radius: InputFloat = 0.5,
         voxel_size: InputFloat = 0.3,
     ):
@@ -2409,7 +2410,7 @@ class PointsToVolume(BaseNode):
 
     def __init__(
         self,
-        points: InputGeometry = None,
+        points: InputGeometry = UNSET,
         density: InputFloat = 1.0,
         resolution_mode: InputMenu | Literal["Amount", "Size"] = "Amount",
         voxel_size: InputFloat = 0.3,
@@ -2481,9 +2482,9 @@ class PruneGrid[T, TGrid](BaseNode):
 
     def __init__(
         self,
-        grid: InputAny = None,
+        grid: InputAny = UNSET,
         mode: InputMenu | Literal["Inactive", "Threshold", "SDF"] = "Threshold",
-        threshold: InputAny = 0.01,
+        threshold: InputAny = UNSET,
         *,
         data_type: Literal["FLOAT", "INT", "BOOLEAN", "VECTOR"] = "FLOAT",
     ):
@@ -2495,7 +2496,7 @@ class PruneGrid[T, TGrid](BaseNode):
     @classmethod
     def float(
         cls,
-        grid: InputFloatGrid = None,
+        grid: InputFloatGrid = UNSET,
         mode: InputMenu | Literal["Inactive", "Threshold", "SDF"] = "Threshold",
         threshold: InputFloat = 0.01,
     ) -> PruneGrid[FloatSocket, FloatSocketGrid]:
@@ -2505,7 +2506,7 @@ class PruneGrid[T, TGrid](BaseNode):
     @classmethod
     def integer(
         cls,
-        grid: InputIntegerGrid = None,
+        grid: InputIntegerGrid = UNSET,
         mode: InputMenu | Literal["Inactive", "Threshold", "SDF"] = "Threshold",
         threshold: InputInteger = 0,
     ) -> PruneGrid[IntegerSocket, IntegerSocketGrid]:
@@ -2515,7 +2516,7 @@ class PruneGrid[T, TGrid](BaseNode):
     @classmethod
     def boolean(
         cls,
-        grid: InputBooleanGrid = None,
+        grid: InputBooleanGrid = UNSET,
         mode: InputMenu | Literal["Inactive", "Threshold", "SDF"] = "Threshold",
     ) -> PruneGrid[BooleanSocket, BooleanSocketGrid]:
         """Create Prune Grid with operation 'Boolean'."""
@@ -2524,7 +2525,7 @@ class PruneGrid[T, TGrid](BaseNode):
     @classmethod
     def vector(
         cls,
-        grid: InputVectorGrid = None,
+        grid: InputVectorGrid = UNSET,
         mode: InputMenu | Literal["Inactive", "Threshold", "SDF"] = "Threshold",
         threshold: InputVector = (0.01, 0.01, 0.01),
     ) -> PruneGrid[VectorSocket, VectorSocketGrid]:
@@ -2586,7 +2587,7 @@ class SDFGridFillet(BaseNode):
 
     def __init__(
         self,
-        grid: InputFloatGrid = None,
+        grid: InputFloatGrid = UNSET,
         iterations: InputInteger = 1,
     ):
         super().__init__()
@@ -2641,7 +2642,7 @@ class SDFGridLaplacian(BaseNode):
 
     def __init__(
         self,
-        grid: InputFloatGrid = None,
+        grid: InputFloatGrid = UNSET,
         iterations: InputInteger = 1,
     ):
         super().__init__()
@@ -2702,7 +2703,7 @@ class SDFGridMean(BaseNode):
 
     def __init__(
         self,
-        grid: InputFloatGrid = None,
+        grid: InputFloatGrid = UNSET,
         width: InputInteger = 1,
         iterations: InputInteger = 1,
     ):
@@ -2758,7 +2759,7 @@ class SDFGridMeanCurvature(BaseNode):
 
     def __init__(
         self,
-        grid: InputFloatGrid = None,
+        grid: InputFloatGrid = UNSET,
         iterations: InputInteger = 1,
     ):
         super().__init__()
@@ -2819,7 +2820,7 @@ class SDFGridMedian(BaseNode):
 
     def __init__(
         self,
-        grid: InputFloatGrid = None,
+        grid: InputFloatGrid = UNSET,
         width: InputInteger = 1,
         iterations: InputInteger = 1,
     ):
@@ -2875,7 +2876,7 @@ class SDFGridOffset(BaseNode):
 
     def __init__(
         self,
-        grid: InputFloatGrid = None,
+        grid: InputFloatGrid = UNSET,
         distance: InputFloat = 0.1,
     ):
         super().__init__()
@@ -2936,8 +2937,8 @@ class SampleGrid[T, TGrid](BaseNode):
 
     def __init__(
         self,
-        grid: InputAny = None,
-        position: InputVector = None,
+        grid: InputAny = UNSET,
+        position: InputVector = UNSET,
         interpolation: InputMenu
         | Literal[
             "Nearest Neighbor", "Trilinear", "Triquadratic", "Tricubic"
@@ -2953,8 +2954,8 @@ class SampleGrid[T, TGrid](BaseNode):
     @classmethod
     def float(
         cls,
-        grid: InputFloatGrid = None,
-        position: InputVector = None,
+        grid: InputFloatGrid = UNSET,
+        position: InputVector = UNSET,
         interpolation: InputMenu
         | Literal[
             "Nearest Neighbor", "Trilinear", "Triquadratic", "Tricubic"
@@ -2968,8 +2969,8 @@ class SampleGrid[T, TGrid](BaseNode):
     @classmethod
     def integer(
         cls,
-        grid: InputIntegerGrid = None,
-        position: InputVector = None,
+        grid: InputIntegerGrid = UNSET,
+        position: InputVector = UNSET,
         interpolation: InputMenu
         | Literal[
             "Nearest Neighbor", "Trilinear", "Triquadratic", "Tricubic"
@@ -2983,8 +2984,8 @@ class SampleGrid[T, TGrid](BaseNode):
     @classmethod
     def boolean(
         cls,
-        grid: InputBooleanGrid = None,
-        position: InputVector = None,
+        grid: InputBooleanGrid = UNSET,
+        position: InputVector = UNSET,
         interpolation: InputMenu
         | Literal[
             "Nearest Neighbor", "Trilinear", "Triquadratic", "Tricubic"
@@ -3001,8 +3002,8 @@ class SampleGrid[T, TGrid](BaseNode):
     @classmethod
     def vector(
         cls,
-        grid: InputVectorGrid = None,
-        position: InputVector = None,
+        grid: InputVectorGrid = UNSET,
+        position: InputVector = UNSET,
         interpolation: InputMenu
         | Literal[
             "Nearest Neighbor", "Trilinear", "Triquadratic", "Tricubic"
@@ -3083,7 +3084,7 @@ class SampleGridIndex[T, TGrid](BaseNode):
 
     def __init__(
         self,
-        grid: InputAny = None,
+        grid: InputAny = UNSET,
         x: InputInteger = 0,
         y: InputInteger = 0,
         z: InputInteger = 0,
@@ -3098,7 +3099,7 @@ class SampleGridIndex[T, TGrid](BaseNode):
     @classmethod
     def float(
         cls,
-        grid: InputFloatGrid = None,
+        grid: InputFloatGrid = UNSET,
         x: InputInteger = 0,
         y: InputInteger = 0,
         z: InputInteger = 0,
@@ -3109,7 +3110,7 @@ class SampleGridIndex[T, TGrid](BaseNode):
     @classmethod
     def integer(
         cls,
-        grid: InputIntegerGrid = None,
+        grid: InputIntegerGrid = UNSET,
         x: InputInteger = 0,
         y: InputInteger = 0,
         z: InputInteger = 0,
@@ -3120,7 +3121,7 @@ class SampleGridIndex[T, TGrid](BaseNode):
     @classmethod
     def boolean(
         cls,
-        grid: InputBooleanGrid = None,
+        grid: InputBooleanGrid = UNSET,
         x: InputInteger = 0,
         y: InputInteger = 0,
         z: InputInteger = 0,
@@ -3131,7 +3132,7 @@ class SampleGridIndex[T, TGrid](BaseNode):
     @classmethod
     def vector(
         cls,
-        grid: InputVectorGrid = None,
+        grid: InputVectorGrid = UNSET,
         x: InputInteger = 0,
         y: InputInteger = 0,
         z: InputInteger = 0,
@@ -3200,8 +3201,8 @@ class SetGridBackground[T, TGrid](BaseNode):
 
     def __init__(
         self,
-        grid: InputAny = None,
-        background: InputAny = 0.0,
+        grid: InputAny = UNSET,
+        background: InputAny = UNSET,
         update_inactive: InputBoolean = False,
         *,
         data_type: Literal["FLOAT", "INT", "BOOLEAN", "VECTOR"] = "FLOAT",
@@ -3218,7 +3219,7 @@ class SetGridBackground[T, TGrid](BaseNode):
     @classmethod
     def float(
         cls,
-        grid: InputFloatGrid = None,
+        grid: InputFloatGrid = UNSET,
         background: InputFloat = 0.0,
         update_inactive: InputBoolean = False,
     ) -> SetGridBackground[FloatSocket, FloatSocketGrid]:
@@ -3233,7 +3234,7 @@ class SetGridBackground[T, TGrid](BaseNode):
     @classmethod
     def integer(
         cls,
-        grid: InputIntegerGrid = None,
+        grid: InputIntegerGrid = UNSET,
         background: InputInteger = 0,
         update_inactive: InputBoolean = False,
     ) -> SetGridBackground[IntegerSocket, IntegerSocketGrid]:
@@ -3248,7 +3249,7 @@ class SetGridBackground[T, TGrid](BaseNode):
     @classmethod
     def boolean(
         cls,
-        grid: InputBooleanGrid = None,
+        grid: InputBooleanGrid = UNSET,
         background: InputBoolean = False,
         update_inactive: InputBoolean = False,
     ) -> SetGridBackground[BooleanSocket, BooleanSocketGrid]:
@@ -3263,7 +3264,7 @@ class SetGridBackground[T, TGrid](BaseNode):
     @classmethod
     def vector(
         cls,
-        grid: InputVectorGrid = None,
+        grid: InputVectorGrid = UNSET,
         background: InputVector = (0.0, 0.0, 0.0),
         update_inactive: InputBoolean = False,
     ) -> SetGridBackground[VectorSocket, VectorSocketGrid]:
@@ -3334,8 +3335,8 @@ class SetGridTransform[T](BaseNode):
 
     def __init__(
         self,
-        grid: InputAny = None,
-        transform: InputMatrix = None,
+        grid: InputAny = UNSET,
+        transform: InputMatrix = UNSET,
         *,
         data_type: Literal["FLOAT", "INT", "BOOLEAN", "VECTOR"] = "FLOAT",
     ):
@@ -3346,28 +3347,28 @@ class SetGridTransform[T](BaseNode):
 
     @classmethod
     def float(
-        cls, grid: InputFloatGrid = None, transform: InputMatrix = None
+        cls, grid: InputFloatGrid = UNSET, transform: InputMatrix = UNSET
     ) -> SetGridTransform[FloatSocketGrid]:
         """Create Set Grid Transform with operation 'Float'."""
         return SetGridTransform(data_type="FLOAT", grid=grid, transform=transform)
 
     @classmethod
     def integer(
-        cls, grid: InputIntegerGrid = None, transform: InputMatrix = None
+        cls, grid: InputIntegerGrid = UNSET, transform: InputMatrix = UNSET
     ) -> SetGridTransform[IntegerSocketGrid]:
         """Create Set Grid Transform with operation 'Integer'."""
         return SetGridTransform(data_type="INT", grid=grid, transform=transform)
 
     @classmethod
     def boolean(
-        cls, grid: InputBooleanGrid = None, transform: InputMatrix = None
+        cls, grid: InputBooleanGrid = UNSET, transform: InputMatrix = UNSET
     ) -> SetGridTransform[BooleanSocketGrid]:
         """Create Set Grid Transform with operation 'Boolean'."""
         return SetGridTransform(data_type="BOOLEAN", grid=grid, transform=transform)
 
     @classmethod
     def vector(
-        cls, grid: InputVectorGrid = None, transform: InputMatrix = None
+        cls, grid: InputVectorGrid = UNSET, transform: InputMatrix = UNSET
     ) -> SetGridTransform[VectorSocketGrid]:
         """Create Set Grid Transform with operation 'Vector'."""
         return SetGridTransform(data_type="VECTOR", grid=grid, transform=transform)
@@ -3433,9 +3434,9 @@ class StoreNamedGrid[T](BaseNode):
 
     def __init__(
         self,
-        volume: InputGeometry = None,
+        volume: InputGeometry = UNSET,
         name: InputString = "",
-        grid: InputAny = None,
+        grid: InputAny = UNSET,
         *,
         data_type: Literal["BOOLEAN", "FLOAT", "INT", "VECTOR_FLOAT"] = "FLOAT",
     ):
@@ -3447,9 +3448,9 @@ class StoreNamedGrid[T](BaseNode):
     @classmethod
     def boolean(
         cls,
-        volume: InputGeometry = None,
+        volume: InputGeometry = UNSET,
         name: InputString = "",
-        grid: InputBooleanGrid = None,
+        grid: InputBooleanGrid = UNSET,
     ) -> StoreNamedGrid[BooleanSocketGrid]:
         """Create Store Named Grid with operation 'Boolean'. Boolean"""
         return StoreNamedGrid(data_type="BOOLEAN", volume=volume, name=name, grid=grid)
@@ -3457,9 +3458,9 @@ class StoreNamedGrid[T](BaseNode):
     @classmethod
     def float(
         cls,
-        volume: InputGeometry = None,
+        volume: InputGeometry = UNSET,
         name: InputString = "",
-        grid: InputFloatGrid = None,
+        grid: InputFloatGrid = UNSET,
     ) -> StoreNamedGrid[FloatSocketGrid]:
         """Create Store Named Grid with operation 'Float'. Single precision float"""
         return StoreNamedGrid(data_type="FLOAT", volume=volume, name=name, grid=grid)
@@ -3467,9 +3468,9 @@ class StoreNamedGrid[T](BaseNode):
     @classmethod
     def integer(
         cls,
-        volume: InputGeometry = None,
+        volume: InputGeometry = UNSET,
         name: InputString = "",
-        grid: InputIntegerGrid = None,
+        grid: InputIntegerGrid = UNSET,
     ) -> StoreNamedGrid[IntegerSocketGrid]:
         """Create Store Named Grid with operation 'Integer'. 32-bit integer"""
         return StoreNamedGrid(data_type="INT", volume=volume, name=name, grid=grid)
@@ -3477,9 +3478,9 @@ class StoreNamedGrid[T](BaseNode):
     @classmethod
     def vector(
         cls,
-        volume: InputGeometry = None,
+        volume: InputGeometry = UNSET,
         name: InputString = "",
-        grid: InputVectorGrid = None,
+        grid: InputVectorGrid = UNSET,
     ) -> StoreNamedGrid[VectorSocketGrid]:
         """Create Store Named Grid with operation 'Vector'. 3D float vector"""
         return StoreNamedGrid(
@@ -3665,7 +3666,7 @@ class VolumeToMesh(BaseNode):
 
     def __init__(
         self,
-        volume: InputGeometry = None,
+        volume: InputGeometry = UNSET,
         resolution_mode: InputMenu | Literal["Grid", "Amount", "Size"] = "Grid",
         voxel_size: InputFloat = 0.3,
         voxel_amount: InputFloat = 64.0,
@@ -3725,7 +3726,7 @@ class VoxelizeGrid[T](BaseNode):
 
     def __init__(
         self,
-        grid: InputAny = None,
+        grid: InputAny = UNSET,
         *,
         data_type: Literal["FLOAT", "INT", "BOOLEAN", "VECTOR"] = "FLOAT",
     ):
@@ -3735,22 +3736,22 @@ class VoxelizeGrid[T](BaseNode):
         self._establish_links(**key_args)
 
     @classmethod
-    def float(cls, grid: InputFloatGrid = None) -> VoxelizeGrid[FloatSocketGrid]:
+    def float(cls, grid: InputFloatGrid = UNSET) -> VoxelizeGrid[FloatSocketGrid]:
         """Create Voxelize Grid with operation 'Float'."""
         return VoxelizeGrid(data_type="FLOAT", grid=grid)
 
     @classmethod
-    def integer(cls, grid: InputIntegerGrid = None) -> VoxelizeGrid[IntegerSocketGrid]:
+    def integer(cls, grid: InputIntegerGrid = UNSET) -> VoxelizeGrid[IntegerSocketGrid]:
         """Create Voxelize Grid with operation 'Integer'."""
         return VoxelizeGrid(data_type="INT", grid=grid)
 
     @classmethod
-    def boolean(cls, grid: InputBooleanGrid = None) -> VoxelizeGrid[BooleanSocketGrid]:
+    def boolean(cls, grid: InputBooleanGrid = UNSET) -> VoxelizeGrid[BooleanSocketGrid]:
         """Create Voxelize Grid with operation 'Boolean'."""
         return VoxelizeGrid(data_type="BOOLEAN", grid=grid)
 
     @classmethod
-    def vector(cls, grid: InputVectorGrid = None) -> VoxelizeGrid[VectorSocketGrid]:
+    def vector(cls, grid: InputVectorGrid = UNSET) -> VoxelizeGrid[VectorSocketGrid]:
         """Create Voxelize Grid with operation 'Vector'."""
         return VoxelizeGrid(data_type="VECTOR", grid=grid)
 

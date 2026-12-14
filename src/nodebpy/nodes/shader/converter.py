@@ -21,6 +21,7 @@ from ...builder.socket import (
     VectorSocket,
 )
 from ...types import (
+    UNSET,
     InputAny,
     InputBoolean,
     InputBundle,
@@ -171,7 +172,7 @@ class ImplicitConversion[T](BaseNode):
 
     def __init__(
         self,
-        value: InputAny = (0.0, 0.0, 0.0, 1.0),
+        value: InputAny = UNSET,
         *,
         data_type: Literal[
             "FLOAT",
@@ -226,22 +227,22 @@ class ImplicitConversion[T](BaseNode):
         return ImplicitConversion(data_type="STRING", value=value)
 
     @classmethod
-    def menu(cls, value: InputMenu = None) -> ImplicitConversion[MenuSocket]:
+    def menu(cls, value: InputMenu = UNSET) -> ImplicitConversion[MenuSocket]:
         """Create Implicit Conversion with operation 'Menu'."""
         return ImplicitConversion(data_type="MENU", value=value)
 
     @classmethod
-    def shader(cls, value: InputShader = None) -> ImplicitConversion[ShaderSocket]:
+    def shader(cls, value: InputShader = UNSET) -> ImplicitConversion[ShaderSocket]:
         """Create Implicit Conversion with operation 'Shader'."""
         return ImplicitConversion(data_type="SHADER", value=value)
 
     @classmethod
-    def bundle(cls, value: InputBundle = None) -> ImplicitConversion[BundleSocket]:
+    def bundle(cls, value: InputBundle = UNSET) -> ImplicitConversion[BundleSocket]:
         """Create Implicit Conversion with operation 'Bundle'."""
         return ImplicitConversion(data_type="BUNDLE", value=value)
 
     @classmethod
-    def closure(cls, value: InputClosure = None) -> ImplicitConversion[ClosureSocket]:
+    def closure(cls, value: InputClosure = UNSET) -> ImplicitConversion[ClosureSocket]:
         """Create Implicit Conversion with operation 'Closure'."""
         return ImplicitConversion(data_type="CLOSURE", value=value)
 
@@ -344,9 +345,9 @@ class IndexSwitch[T](BaseNode):
     def __init__(
         self,
         index: InputInteger = 0,
-        input_0: InputAny = (0.8, 0.8, 0.8, 1.0),
-        input_1: InputAny = (0.8, 0.8, 0.8, 1.0),
-        input_socket: InputLinkable = None,
+        input_0: InputAny = UNSET,
+        input_1: InputAny = UNSET,
+        input_socket: InputLinkable = UNSET,
         *,
         data_type: Literal[
             "FLOAT",
@@ -377,7 +378,7 @@ class IndexSwitch[T](BaseNode):
         index: InputInteger = 0,
         input_0: InputFloat = 0.0,
         input_1: InputFloat = 0.0,
-        input_socket: InputLinkable = None,
+        input_socket: InputLinkable = UNSET,
     ) -> IndexSwitch[FloatSocket]:
         """Create Index Switch with operation 'Float'."""
         return IndexSwitch(
@@ -394,7 +395,7 @@ class IndexSwitch[T](BaseNode):
         index: InputInteger = 0,
         input_0: InputInteger = 0,
         input_1: InputInteger = 0,
-        input_socket: InputLinkable = None,
+        input_socket: InputLinkable = UNSET,
     ) -> IndexSwitch[IntegerSocket]:
         """Create Index Switch with operation 'Integer'."""
         return IndexSwitch(
@@ -411,7 +412,7 @@ class IndexSwitch[T](BaseNode):
         index: InputInteger = 0,
         input_0: InputBoolean = False,
         input_1: InputBoolean = False,
-        input_socket: InputLinkable = None,
+        input_socket: InputLinkable = UNSET,
     ) -> IndexSwitch[BooleanSocket]:
         """Create Index Switch with operation 'Boolean'."""
         return IndexSwitch(
@@ -428,7 +429,7 @@ class IndexSwitch[T](BaseNode):
         index: InputInteger = 0,
         input_0: InputVector = (0.0, 0.0, 0.0),
         input_1: InputVector = (0.0, 0.0, 0.0),
-        input_socket: InputLinkable = None,
+        input_socket: InputLinkable = UNSET,
     ) -> IndexSwitch[VectorSocket]:
         """Create Index Switch with operation 'Vector'."""
         return IndexSwitch(
@@ -445,7 +446,7 @@ class IndexSwitch[T](BaseNode):
         index: InputInteger = 0,
         input_0: InputColor = (0.8, 0.8, 0.8, 1.0),
         input_1: InputColor = (0.8, 0.8, 0.8, 1.0),
-        input_socket: InputLinkable = None,
+        input_socket: InputLinkable = UNSET,
     ) -> IndexSwitch[ColorSocket]:
         """Create Index Switch with operation 'Color'."""
         return IndexSwitch(
@@ -462,7 +463,7 @@ class IndexSwitch[T](BaseNode):
         index: InputInteger = 0,
         input_0: InputString = "",
         input_1: InputString = "",
-        input_socket: InputLinkable = None,
+        input_socket: InputLinkable = UNSET,
     ) -> IndexSwitch[StringSocket]:
         """Create Index Switch with operation 'String'."""
         return IndexSwitch(
@@ -477,9 +478,9 @@ class IndexSwitch[T](BaseNode):
     def menu(
         cls,
         index: InputInteger = 0,
-        input_0: InputMenu = None,
-        input_1: InputMenu = None,
-        input_socket: InputLinkable = None,
+        input_0: InputMenu = UNSET,
+        input_1: InputMenu = UNSET,
+        input_socket: InputLinkable = UNSET,
     ) -> IndexSwitch[MenuSocket]:
         """Create Index Switch with operation 'Menu'."""
         return IndexSwitch(
@@ -494,9 +495,9 @@ class IndexSwitch[T](BaseNode):
     def shader(
         cls,
         index: InputInteger = 0,
-        input_0: InputShader = None,
-        input_1: InputShader = None,
-        input_socket: InputLinkable = None,
+        input_0: InputShader = UNSET,
+        input_1: InputShader = UNSET,
+        input_socket: InputLinkable = UNSET,
     ) -> IndexSwitch[ShaderSocket]:
         """Create Index Switch with operation 'Shader'."""
         return IndexSwitch(
@@ -511,9 +512,9 @@ class IndexSwitch[T](BaseNode):
     def bundle(
         cls,
         index: InputInteger = 0,
-        input_0: InputBundle = None,
-        input_1: InputBundle = None,
-        input_socket: InputLinkable = None,
+        input_0: InputBundle = UNSET,
+        input_1: InputBundle = UNSET,
+        input_socket: InputLinkable = UNSET,
     ) -> IndexSwitch[BundleSocket]:
         """Create Index Switch with operation 'Bundle'."""
         return IndexSwitch(
@@ -528,9 +529,9 @@ class IndexSwitch[T](BaseNode):
     def closure(
         cls,
         index: InputInteger = 0,
-        input_0: InputClosure = None,
-        input_1: InputClosure = None,
-        input_socket: InputLinkable = None,
+        input_0: InputClosure = UNSET,
+        input_1: InputClosure = UNSET,
+        input_socket: InputLinkable = UNSET,
     ) -> IndexSwitch[ClosureSocket]:
         """Create Index Switch with operation 'Closure'."""
         return IndexSwitch(
@@ -1127,7 +1128,7 @@ class ShaderToRGB(BaseNode):
         @property
         def o(self) -> _Outputs: ...
 
-    def __init__(self, shader: InputShader = None):
+    def __init__(self, shader: InputShader = UNSET):
         super().__init__()
         key_args = {"Shader": shader}
 
@@ -1250,8 +1251,8 @@ class Switch[T](_SwitchMixin, BaseNode):
     def menu(
         cls,
         switch: InputBoolean = False,
-        false: InputMenu = None,
-        true: InputMenu = None,
+        false: InputMenu = UNSET,
+        true: InputMenu = UNSET,
     ) -> Switch[MenuSocket]:
         """Create Switch with operation 'Menu'."""
         return Switch(input_type="MENU", switch=switch, false=false, true=true)
@@ -1260,8 +1261,8 @@ class Switch[T](_SwitchMixin, BaseNode):
     def shader(
         cls,
         switch: InputBoolean = False,
-        false: InputShader = None,
-        true: InputShader = None,
+        false: InputShader = UNSET,
+        true: InputShader = UNSET,
     ) -> Switch[ShaderSocket]:
         """Create Switch with operation 'Shader'."""
         return Switch(input_type="SHADER", switch=switch, false=false, true=true)
@@ -1270,8 +1271,8 @@ class Switch[T](_SwitchMixin, BaseNode):
     def bundle(
         cls,
         switch: InputBoolean = False,
-        false: InputBundle = None,
-        true: InputBundle = None,
+        false: InputBundle = UNSET,
+        true: InputBundle = UNSET,
     ) -> Switch[BundleSocket]:
         """Create Switch with operation 'Bundle'."""
         return Switch(input_type="BUNDLE", switch=switch, false=false, true=true)
@@ -1280,8 +1281,8 @@ class Switch[T](_SwitchMixin, BaseNode):
     def closure(
         cls,
         switch: InputBoolean = False,
-        false: InputClosure = None,
-        true: InputClosure = None,
+        false: InputClosure = UNSET,
+        true: InputClosure = UNSET,
     ) -> Switch[ClosureSocket]:
         """Create Switch with operation 'Closure'."""
         return Switch(input_type="CLOSURE", switch=switch, false=false, true=true)

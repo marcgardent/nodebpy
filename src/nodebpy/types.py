@@ -1,9 +1,10 @@
 from __future__ import annotations
 
 import enum
+import sys
 import typing
 from types import EllipsisType
-from typing import Literal
+from typing import Final, Literal
 
 from bpy.types import (
     Collection,
@@ -87,6 +88,32 @@ if typing.TYPE_CHECKING:
     from .nodes.geometry.converter import CombineMatrix, CombineTransform
 
 
+# ``UNSET`` is the default of a socket parameter that leaves the socket at
+# Blender's own default: nothing was passed, so nothing is set or linked. It is
+# one token for every such parameter, whatever the socket's type, and it means
+# that alone, where ``None`` is also an ordinary value. Python 3.15 has the
+# builtin for it (PEP 661); before 3.15, a one-member enum is the typed sentinel
+# of PEP 484. Both read the same in signatures (``= UNSET``), in annotations
+# (``| Unset``) and in checks (``value is UNSET``, which narrows the type), so
+# moving to 3.15 changes these two definitions and nothing else.
+if sys.version_info >= (3, 15):
+    # ``sentinel`` is a builtin from Python 3.15.
+    UNSET = sentinel("UNSET")  # noqa: F821
+    type Unset = UNSET
+else:
+
+    class _Unset(enum.Enum):
+        UNSET = "UNSET"
+
+        def __repr__(self) -> str:
+            return "UNSET"
+
+        __str__ = __repr__
+
+    UNSET: Final = _Unset.UNSET
+    type Unset = _Unset
+
+
 def _is_default_value(value: InputAny):
     return isinstance(value, (int, float, str, bool, tuple, list, Euler))
 
@@ -150,6 +177,7 @@ InputLinkable = typing.Union[
     "SocketLinker",
     NodeSocket,
     None,
+    Unset,
     EllipsisType,
     Default,
 ]
@@ -200,7 +228,9 @@ InputColor = typing.Union[
     InputLinkable,
     "ColorSocket",
 ]
-InputString = typing.Union[None, str, NodeSocketString, EllipsisType, "StringSocket"]
+InputString = typing.Union[
+    None, Unset, str, NodeSocketString, EllipsisType, "StringSocket"
+]
 InputGeometry = typing.Union[NodeSocketGeometry, InputLinkable, "GeometrySocket"]
 InputObject = typing.Union[NodeSocketObject, Object, InputLinkable, "ObjectSocket"]
 InputMaterial = typing.Union[
@@ -232,32 +262,34 @@ InputShader = typing.Union[
 InputFont = typing.Union[NodeSocketFont, InputLinkable, VectorFont, "FontSocket"]
 InputSound = typing.Union[NodeSocketSound, InputLinkable, "SoundSocket", Sound]
 
-InputFloatGrid = typing.Union[NodeSocketFloat, "FloatSocketGrid", None]
-InputVectorGrid = typing.Union[NodeSocketVector, "VectorSocketGrid", None]
-InputIntegerGrid = typing.Union[NodeSocketInt, "IntegerSocketGrid", None]
-InputBooleanGrid = typing.Union[NodeSocketBool, "BooleanSocketGrid", None]
+InputFloatGrid = typing.Union[NodeSocketFloat, "FloatSocketGrid", None, Unset]
+InputVectorGrid = typing.Union[NodeSocketVector, "VectorSocketGrid", None, Unset]
+InputIntegerGrid = typing.Union[NodeSocketInt, "IntegerSocketGrid", None, Unset]
+InputBooleanGrid = typing.Union[NodeSocketBool, "BooleanSocketGrid", None, Unset]
 
 InputGrid = InputFloatGrid | InputVectorGrid | InputIntegerGrid | InputBooleanGrid
 
-InputFloatList = typing.Union[NodeSocketFloat, "FloatSocketList", None]
-InputVectorList = typing.Union[NodeSocketVector, "VectorSocketList", None]
-InputColorList = typing.Union[NodeSocketColor, "ColorSocketList", None]
-InputIntegerList = typing.Union[NodeSocketInt, "IntegerSocketList", None]
-InputBooleanList = typing.Union[NodeSocketBool, "BooleanSocketList", None]
-InputRotationList = typing.Union[NodeSocketRotation, "RotationSocketList", None]
-InputMatrixList = typing.Union[NodeSocketMatrix, "MatrixSocketList", None]
-InputStringList = typing.Union[NodeSocketString, "StringSocketList", None]
-InputMenuList = typing.Union[NodeSocketMenu, "MenuSocketList", None]
-InputObjectList = typing.Union[NodeSocketObject, "ObjectSocketList", None]
-InputGeometryList = typing.Union[NodeSocketGeometry, "GeometrySocketList", None]
-InputCollectionList = typing.Union[NodeSocketCollection, "CollectionSocketList", None]
-InputImageList = typing.Union[NodeSocketImage, "ImageSocketList", None]
-InputMaterialList = typing.Union[NodeSocketMaterial, "MaterialSocketList", None]
-InputBundleList = typing.Union[NodeSocketBundle, "BundleSocketList", None]
-InputClosureList = typing.Union[NodeSocketClosure, "ClosureSocketList", None]
-InputShaderList = typing.Union[NodeSocketShader, "ShaderSocketList", None]
-InputFontList = typing.Union[NodeSocketFont, "FontSocketList", None]
-InputSoundList = typing.Union[NodeSocketSound, "SoundSocketList", None]
+InputFloatList = typing.Union[NodeSocketFloat, "FloatSocketList", None, Unset]
+InputVectorList = typing.Union[NodeSocketVector, "VectorSocketList", None, Unset]
+InputColorList = typing.Union[NodeSocketColor, "ColorSocketList", None, Unset]
+InputIntegerList = typing.Union[NodeSocketInt, "IntegerSocketList", None, Unset]
+InputBooleanList = typing.Union[NodeSocketBool, "BooleanSocketList", None, Unset]
+InputRotationList = typing.Union[NodeSocketRotation, "RotationSocketList", None, Unset]
+InputMatrixList = typing.Union[NodeSocketMatrix, "MatrixSocketList", None, Unset]
+InputStringList = typing.Union[NodeSocketString, "StringSocketList", None, Unset]
+InputMenuList = typing.Union[NodeSocketMenu, "MenuSocketList", None, Unset]
+InputObjectList = typing.Union[NodeSocketObject, "ObjectSocketList", None, Unset]
+InputGeometryList = typing.Union[NodeSocketGeometry, "GeometrySocketList", None, Unset]
+InputCollectionList = typing.Union[
+    NodeSocketCollection, "CollectionSocketList", None, Unset
+]
+InputImageList = typing.Union[NodeSocketImage, "ImageSocketList", None, Unset]
+InputMaterialList = typing.Union[NodeSocketMaterial, "MaterialSocketList", None, Unset]
+InputBundleList = typing.Union[NodeSocketBundle, "BundleSocketList", None, Unset]
+InputClosureList = typing.Union[NodeSocketClosure, "ClosureSocketList", None, Unset]
+InputShaderList = typing.Union[NodeSocketShader, "ShaderSocketList", None, Unset]
+InputFontList = typing.Union[NodeSocketFont, "FontSocketList", None, Unset]
+InputSoundList = typing.Union[NodeSocketSound, "SoundSocketList", None, Unset]
 
 InputList = (
     InputFloatList

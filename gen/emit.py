@@ -107,15 +107,20 @@ def generate_node_class(node_info: NodeInfo, config: TreeTypeConfig) -> str:
     for socket in node_info.inputs:
         param_name = input_names[socket.identifier]
         variants = _socket_type_variants[socket.identifier]
+        default = socket.default_source
         if inputs_generic and socket.identifier in varying_inputs:
             # Generic input — accepts any socket type (matches the S annotation).
             type_hint = "InputAny"
+            # Its default is the default mode's (Random Value's Max is 1.0 for
+            # FLOAT but 100 for INT), and may not even fit another mode's
+            # socket: leave the socket at Blender's default for the mode built.
+            default = "UNSET"
         elif len(variants) > 1:
             type_hint = " | ".join(sorted(variants))
         else:
             type_hint = socket.type_hint
 
-        init_params.append(f"{param_name}: {type_hint} = {socket.default_source}")
+        init_params.append(f"{param_name}: {type_hint} = {default}")
         establish_links_params.append((param_name, socket))
 
     # Add sockets that only appear in certain enum states (e.g. mode="FREE" reveals
@@ -493,7 +498,7 @@ def generate_file_header(nodes: list[NodeInfo], config: TreeTypeConfig) -> str:
     all = sockets + grids + lists
     # InputAny is the widened type used for generic input parameters; ruff prunes
     # it from modules that don't use it.
-    inputs = [f"Input{x}".replace("Socket", "") for x in all] + ["InputAny"]
+    inputs = [f"Input{x}".replace("Socket", "") for x in all] + ["InputAny", "UNSET"]
 
     # The socket-name → Input*/…Socket mapping over-generates a few names that
     # don't actually exist (e.g. "INT" → InputInt/IntSocket, "RGBA" →

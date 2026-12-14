@@ -15,6 +15,7 @@ from ...builder.socket import (
     VectorSocket,
 )
 from ...types import (
+    UNSET,
     InputFloat,
     InputVector,
 )
@@ -60,7 +61,7 @@ class EnvironmentTexture(BaseNode):
 
     def __init__(
         self,
-        vector: InputVector = None,
+        vector: InputVector = UNSET,
         *,
         image: bpy.types.Image | None = None,
         projection: Literal["EQUIRECTANGULAR", "MIRROR_BALL"] = "EQUIRECTANGULAR",
@@ -147,7 +148,7 @@ class IESTexture(BaseNode):
 
     def __init__(
         self,
-        vector: InputVector = None,
+        vector: InputVector = UNSET,
         strength: InputFloat = 1.0,
         *,
         ies: bpy.types.Text | None = None,
@@ -165,7 +166,7 @@ class IESTexture(BaseNode):
     @classmethod
     def internal(
         cls,
-        vector: InputVector = None,
+        vector: InputVector = UNSET,
         strength: InputFloat = 1.0,
         *,
         ies: bpy.types.Text | None = None,
@@ -176,7 +177,7 @@ class IESTexture(BaseNode):
     @classmethod
     def external(
         cls,
-        vector: InputVector = None,
+        vector: InputVector = UNSET,
         strength: InputFloat = 1.0,
         *,
         filepath: str = "",
@@ -253,7 +254,7 @@ class ImageTexture(BaseNode):
 
     def __init__(
         self,
-        vector: InputVector = None,
+        vector: InputVector = UNSET,
         *,
         image: bpy.types.Image | None = None,
         projection: Literal["FLAT", "BOX", "SPHERE", "TUBE"] = "FLAT",
@@ -354,7 +355,7 @@ class SkyTexture(BaseNode):
 
     def __init__(
         self,
-        vector: InputVector = None,
+        vector: InputVector = UNSET,
         *,
         sky_type: Literal[
             "SINGLE_SCATTERING", "MULTIPLE_SCATTERING", "PREETHAM", "HOSEK_WILKIE"
@@ -448,7 +449,7 @@ class SkyTexture(BaseNode):
     @classmethod
     def preetham(
         cls,
-        vector: InputVector = None,
+        vector: InputVector = UNSET,
         *,
         sun_direction: tuple[float, float, float] = (0.0, 0.0, 1.0),
         turbidity: float = 2.2,
@@ -464,7 +465,7 @@ class SkyTexture(BaseNode):
     @classmethod
     def hosek_wilkie(
         cls,
-        vector: InputVector = None,
+        vector: InputVector = UNSET,
         *,
         sun_direction: tuple[float, float, float] = (0.0, 0.0, 1.0),
         turbidity: float = 2.2,

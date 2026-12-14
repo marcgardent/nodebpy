@@ -92,9 +92,10 @@ with g.tree("Scatter Cubes", clear=True, is_modifier=True) as tree:
   `g.StoreNamedAttribute.point.vector(name="vel", value=v)`.
 - **Socket inputs are constructor arguments** (snake_case of the socket name). A value
   can be a node (its best-matching output is linked), a socket, a plain value (the
-  default), a list (each item linked into a multi-input such as Join Geometry), `None`
-  (left alone) or `...` (filled by the next `>>`). A tuple that mixes values and
-  sockets, `g.Cube(size=(1, 1, height))`, becomes a Combine XYZ / Combine Color.
+  default), a list (each item linked into a multi-input such as Join Geometry), `UNSET`
+  or `None` (left alone; `UNSET` is the default of an input with no value to set) or
+  `...` (filled by the next `>>`). A tuple that mixes values and sockets,
+  `g.Cube(size=(1, 1, height))`, becomes a Combine XYZ / Combine Color.
 - **Properties are keyword-only UPPER_CASE enums** (`domain="FACE"`); menu *sockets*
   take the item's display name (`g.ResampleCurve(mode="Count")`). New nodes start with
   the values a node added in the editor has.

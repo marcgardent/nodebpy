@@ -12,6 +12,7 @@ from ...builder.socket import (
     FloatSocket,
 )
 from ...types import (
+    UNSET,
     InputColor,
     InputFloat,
 )
@@ -63,7 +64,7 @@ class Gamma(BaseNode):
 
     def __init__(
         self,
-        color: InputColor = None,
+        color: InputColor = UNSET,
         gamma: InputFloat = 1.0,
     ):
         super().__init__()
