@@ -124,7 +124,7 @@ Regenerating can change public names without anyone editing them. For example, B
 uv run python -m gen.api_diff v530.0.0
 ```
 
-It lists every public class, method, parameter, socket attribute and `Literal` value that is gone, and every positional slot that now takes a different argument. It exits 1 when it finds anything. Every line needs one of the following:
+It lists every public class, method, parameter, socket attribute and `Literal` value that is gone, every positional slot that now takes a different argument, and every parameter default that changed. It exits 1 when it finds anything. Every line needs one of the following:
 
 Generated signatures follow Blender: parameters take Blender's socket order and the values Blender takes now, even when that breaks positional calls. Shims keep the old *spellings* working, with a warning:
 
@@ -150,6 +150,7 @@ Generated signatures follow Blender: parameters take Blender's socket order and 
 - **An `i.` / `o.` socket attribute is renamed, or positional parameters change order:** there's no shim. List it as breaking in the changelog. If Blender only relabelled the socket and kept its identifier, the old attribute still resolves (Import PLY's `o.mesh`), and the generator says so in the socket's docstring (`gen.util.former_name`).
 - **An input is GPU-only:** Blender declares some inputs `.available(is_gpu_internal)` (the shaders' `Weight`). `gen.socket_order` records them in `INTERNAL_SOCKETS`, and the generator leaves them out.
 - **A name falls back to a socket identifier** (`input_14`, `socket_1`): two sockets share a display name. Fix the naming instead of shipping it.
+- **A default changed:** a call that leaves the parameter out now builds another node, with no error: Blender changed its default (Blackbody's Temperature went from 1500 to 6500 in 5.0), or nodebpy now leaves the socket to Blender (`UNSET`). There's no shim. List it in the changelog with the old value, which a script passes to keep its tree. `None` and `UNSET` count as the same default.
 - **A node Blender deprecates:** it stays and warns on construction through `_DeprecatedNodeMixin` (see Rotate Euler in `gen/customizations.py`). Remove it when Blender removes the node.
 
 ### Removing at the next Blender line
