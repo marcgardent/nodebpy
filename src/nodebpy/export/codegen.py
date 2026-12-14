@@ -752,18 +752,30 @@ def _with_probe_tree[T](tree_idname: str, fn: Callable[[Any], T], default: T) ->
         return default
 
 
-_BLENDER_SOCKET_DEFAULTS: dict[tuple[str, str], dict[str, object]] = {}
+type _Mode = tuple[tuple[str, object], ...]
+"""A node's settings as ``(bpy property, value)`` pairs, in the order to set them."""
+
+_BLENDER_SOCKET_DEFAULTS: dict[tuple[str, str, _Mode], dict[str, object]] = {}
 
 
-def _get_blender_socket_defaults(tree_idname: str, bl_idname: str) -> dict[str, object]:
-    """Socket identifier → default value for a freshly created node of this type."""
-    key = (tree_idname, bl_idname)
+def _get_blender_socket_defaults(
+    tree_idname: str, bl_idname: str, mode: _Mode = ()
+) -> dict[str, object]:
+    """Socket identifier → default value for a freshly created node of this
+    type, with the settings of ``mode`` applied first: a socket's default can
+    depend on them (Random Value's Max is 1.0 for FLOAT but 100 for INT)."""
+    key = (tree_idname, bl_idname, mode)
     if key in _BLENDER_SOCKET_DEFAULTS:
         return _BLENDER_SOCKET_DEFAULTS[key]
 
     def probe(probe_tree) -> dict[str, object]:
         defaults: dict[str, object] = {}
         node = probe_tree.nodes.new(bl_idname)
+        for prop, value in mode:
+            try:
+                setattr(node, prop, value)
+            except (AttributeError, TypeError, ValueError):
+                pass  # a setting this Blender lacks or refuses: keep the fresh one
         for s in node.inputs:
             if not hasattr(s, "default_value"):
                 continue
@@ -1468,7 +1480,7 @@ class EmitContext:
                 # against Blender's actual default for a fresh node.
                 if blender_defaults is None:
                     blender_defaults = _get_blender_socket_defaults(
-                        self.node_tree.bl_idname, node.bl_idname
+                        self.node_tree.bl_idname, node.bl_idname, _mode(node, cls)
                     )
                 blender_default = blender_defaults.get(socket.identifier)
                 if blender_default is not None:
@@ -1742,6 +1754,22 @@ def _non_default_props(node, cls: type) -> dict[str, Any]:
         if current != param.default:
             result[name] = current
     return result
+
+
+def _mode(node, cls: type) -> _Mode:
+    """The settings the constructor of ``node`` would set, as bpy properties:
+    what a fresh node needs before its socket defaults can be compared with
+    ``node``'s."""
+    rna_props = getattr(getattr(node, "bl_rna", None), "properties", None)
+    pairs: list[tuple[str, object]] = []
+    for name, value in _non_default_props(node, cls).items():
+        rna_name = _property_rna_name(cls, name, rna_props)
+        if rna_name is None or rna_name == "is_active_output":
+            continue
+        if isinstance(value, (set, frozenset)):
+            value = tuple(sorted(value))  # an enum flag: hashable for the cache
+        pairs.append((rna_name, value))
+    return tuple(pairs)
 
 
 def _leaves_socket(default: object) -> bool:

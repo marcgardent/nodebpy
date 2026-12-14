@@ -326,8 +326,8 @@ class Compare[T](BaseNode):
 
     def __init__(
         self,
-        a: InputAny = 0.0,
-        b: InputAny = 0.0,
+        a: InputAny = UNSET,
+        b: InputAny = UNSET,
         epsilon: InputFloat = None,
         *,
         operation: Literal[
@@ -1561,7 +1561,7 @@ class ImplicitConversion[T](BaseNode):
 
     def __init__(
         self,
-        value: InputAny = (0.0, 0.0, 0.0, 1.0),
+        value: InputAny = UNSET,
         *,
         data_type: Literal[
             "FLOAT",
@@ -2277,7 +2277,7 @@ class StoreBundleItem[T](BaseNode):
         self,
         bundle: InputBundle = UNSET,
         path: InputString = "",
-        item: InputAny = 0.0,
+        item: InputAny = UNSET,
         *,
         socket_type: Literal[
             "FLOAT",

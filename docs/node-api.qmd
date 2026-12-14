@@ -57,7 +57,8 @@ context value) for an input. A constructor parameter
 whose value Blender hides defaults to `UNSET`, which leaves the socket alone.
 
 `UNSET` is the default of every socket parameter that has no value to set: a
-hidden value, a Geometry or an Object. Passing it, or leaving the parameter out,
+hidden value, a Geometry or an Object, an input whose type follows the node's
+`data_type` (Random Value's *Max*). Passing it, or leaving the parameter out,
 sets and links nothing; `None` does the same. On Python 3.15 `UNSET` is the
 `sentinel` builtin (PEP 661), before it a one-member enum, and code reads the
 same on both: `value is UNSET` narrows the type, and `Unset` is its type for
