@@ -87,8 +87,19 @@ nodebpy targets my_addon/trees.py --target 5.2 --target 4.5
 (`nodebpy check` is taken: it checks that an asset library's build and dump agree.)
 
 runs the script headless in the Blender at hand, then checks each tree it built. Base Node checks
-its text without running it; nodebpy's input is Python, so it runs it once, in one Blender, and
-checks the result for all of them. Running once is what a static check of Python would need anyway.
+its text without running it, since `.bn` is a closed language. A nodebpy script is any Python: its
+own functions, loops, other libraries, conditions on data. What it builds can't be read off the
+source, so it runs once, in one Blender, and the tree it leaves is checked for every version. The
+check reads nodes, settings and links only, so it takes a tree from anywhere: nodebpy, a hand-made
+tree, another add-on's `.blend`.
+
+Limits:
+
+- Only the path that ran is checked. Under `if bpy.app.version >= (5, 3): ... else: ...` the 5.2
+  branch never builds in 5.3, so it is never checked; a tree that depends on scene data or
+  parameters is checked for the data it ran with.
+- It finds what a version lacks, not a node that behaves differently between two versions that
+  both have it: that still takes a test run in that Blender.
 
 ### 3. Errors at build time, from the data
 
