@@ -154,8 +154,9 @@ one-member `Enum` already is a typed sentinel there: mypy and ty narrow `value i
 branches. [`unset/`](unset/) has both versions side by side, runnable without Blender:
 [`unset_313.py`](unset/unset_313.py) (Enum, runs and type-checks on 3.13 with mypy and ty) and
 [`unset_315.py`](unset/unset_315.py) (`sentinel`, type-checks with ty for 3.15), against
-[`today.py`](unset/today.py), which writes Max = 1.0 into an INT node. Switching later is one line:
-`UNSET = sentinel("UNSET")` in place of the Enum.
+[`today.py`](unset/today.py), which writes Max = 1.0 into an INT node. Switching later changes the two
+definitions only (`UNSET = sentinel("UNSET")`, `type Unset = UNSET`): every signature stays
+`InputFloat | Unset = UNSET`, so the generated classes do not change.
 
 ### 3. The tree description in the `with` form
 

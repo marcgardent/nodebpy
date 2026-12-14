@@ -1,5 +1,7 @@
 """Python 3.15 (PEP 661): the built-in `sentinel` is the "not given" marker.
 
+Only the two definitions differ from unset_313.py; every signature is the same.
+
 The sentinel goes straight into a type, as None does, and `is` narrows it.
 Not run here: no Blender ships Python 3.15 yet.
 
@@ -13,12 +15,13 @@ from _fake_blender import RandomValueNode
 type InputFloat = float | int  # in nodebpy: also a node or a socket
 
 UNSET = sentinel("UNSET")  # the name must match the variable, for type checkers and pickle
+type Unset = UNSET  # the same name as in unset_313.py: signatures do not change
 
 
 def random_value(
-    min: InputFloat | UNSET = UNSET,
-    max: InputFloat | UNSET = UNSET,
-    seed: int | UNSET = UNSET,
+    min: InputFloat | Unset = UNSET,
+    max: InputFloat | Unset = UNSET,
+    seed: int | Unset = UNSET,
     *,
     data_type: str = "FLOAT",
 ) -> RandomValueNode:
