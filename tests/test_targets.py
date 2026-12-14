@@ -57,6 +57,16 @@ def _literal_options(cls):
                 annotation = eval(annotation, dict(namespace))
             except NameError:
                 continue
+        # ``Literal[...] | Unset``: the option's values
+        members = (
+            typing.get_args(annotation)
+            if typing.get_origin(annotation) is not typing.Literal
+            else (annotation,)
+        )
+        literals = [m for m in members if typing.get_origin(m) is typing.Literal]
+        others = {getattr(m, "__name__", None) for m in members if m not in literals}
+        if len(literals) == 1 and others <= {"Unset"}:
+            annotation = literals[0]
         if typing.get_origin(annotation) is typing.Literal:
             yield name, typing.get_args(annotation)
 

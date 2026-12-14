@@ -7,6 +7,10 @@ from typing import TYPE_CHECKING, Literal
 import bpy
 
 from ...builder import BaseNode, SocketAccessor
+from ...types import (
+    UNSET,
+    Unset,
+)
 from .._mixins import _ViewerMixin
 
 
@@ -33,54 +37,55 @@ class Viewer(_ViewerMixin, BaseNode):
 
     def __init__(
         self,
-        ui_shortcut: int = 0,
+        ui_shortcut: int | Unset = UNSET,
         domain: Literal[
             "AUTO", "POINT", "EDGE", "FACE", "CORNER", "CURVE", "INSTANCE", "LAYER"
-        ] = "AUTO",
+        ]
+        | Unset = UNSET,
     ):
         super().__init__()
         key_args = {}
-        self.ui_shortcut = ui_shortcut
-        self.domain = domain
+        self._init_setting("ui_shortcut", "ui_shortcut", ui_shortcut)
+        self._init_setting("domain", "domain", domain)
         self._establish_links(**key_args)
 
     @classmethod
-    def auto(cls, *, ui_shortcut: int = 0) -> Viewer:
+    def auto(cls, *, ui_shortcut: int | Unset = UNSET) -> Viewer:
         """Create Viewer with operation 'Auto'."""
         return cls(domain="AUTO", ui_shortcut=ui_shortcut)
 
     @classmethod
-    def point(cls, *, ui_shortcut: int = 0) -> Viewer:
+    def point(cls, *, ui_shortcut: int | Unset = UNSET) -> Viewer:
         """Create Viewer with operation 'Point'. Vertex or point"""
         return cls(domain="POINT", ui_shortcut=ui_shortcut)
 
     @classmethod
-    def edge(cls, *, ui_shortcut: int = 0) -> Viewer:
+    def edge(cls, *, ui_shortcut: int | Unset = UNSET) -> Viewer:
         """Create Viewer with operation 'Edge'. Mesh edge"""
         return cls(domain="EDGE", ui_shortcut=ui_shortcut)
 
     @classmethod
-    def face(cls, *, ui_shortcut: int = 0) -> Viewer:
+    def face(cls, *, ui_shortcut: int | Unset = UNSET) -> Viewer:
         """Create Viewer with operation 'Face'. Mesh face"""
         return cls(domain="FACE", ui_shortcut=ui_shortcut)
 
     @classmethod
-    def face_corner(cls, *, ui_shortcut: int = 0) -> Viewer:
+    def face_corner(cls, *, ui_shortcut: int | Unset = UNSET) -> Viewer:
         """Create Viewer with operation 'Face Corner'. Mesh face corner"""
         return cls(domain="CORNER", ui_shortcut=ui_shortcut)
 
     @classmethod
-    def spline(cls, *, ui_shortcut: int = 0) -> Viewer:
+    def spline(cls, *, ui_shortcut: int | Unset = UNSET) -> Viewer:
         """Create Viewer with operation 'Spline'."""
         return cls(domain="CURVE", ui_shortcut=ui_shortcut)
 
     @classmethod
-    def instance(cls, *, ui_shortcut: int = 0) -> Viewer:
+    def instance(cls, *, ui_shortcut: int | Unset = UNSET) -> Viewer:
         """Create Viewer with operation 'Instance'."""
         return cls(domain="INSTANCE", ui_shortcut=ui_shortcut)
 
     @classmethod
-    def layer(cls, *, ui_shortcut: int = 0) -> Viewer:
+    def layer(cls, *, ui_shortcut: int | Unset = UNSET) -> Viewer:
         """Create Viewer with operation 'Layer'. Grease Pencil layer"""
         return cls(domain="LAYER", ui_shortcut=ui_shortcut)
 

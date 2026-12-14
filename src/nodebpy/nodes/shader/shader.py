@@ -21,6 +21,7 @@ from ...types import (
     InputFloat,
     InputShader,
     InputVector,
+    Unset,
 )
 
 
@@ -88,8 +89,10 @@ class Background(BaseNode):
         ----------
         color : InputColor
             Color
+            Default in Blender 5.3: ``(0.8, 0.8, 0.8, 1.0)``.
         strength : InputFloat
             Strength
+            Default in Blender 5.3: ``1.0``.
 
         Inputs
         ------
@@ -126,8 +129,8 @@ class Background(BaseNode):
 
     def __init__(
         self,
-        color: InputColor = (0.8, 0.8, 0.8, 1.0),
-        strength: InputFloat = 1.0,
+        color: InputColor = UNSET,
+        strength: InputFloat = UNSET,
     ):
         super().__init__()
         key_args = {"Color": color, "Strength": strength}
@@ -143,8 +146,10 @@ class DiffuseBSDF(BaseNode):
     ----------
     color : InputColor
         Color
+        Default in Blender 5.3: ``(0.8, 0.8, 0.8, 1.0)``.
     roughness : InputFloat
         Roughness
+        Default in Blender 5.3: ``0.0``.
     normal : InputVector
         Normal
 
@@ -187,8 +192,8 @@ class DiffuseBSDF(BaseNode):
 
     def __init__(
         self,
-        color: InputColor = (0.8, 0.8, 0.8, 1.0),
-        roughness: InputFloat = 0.0,
+        color: InputColor = UNSET,
+        roughness: InputFloat = UNSET,
         normal: InputVector = UNSET,
     ):
         super().__init__()
@@ -205,8 +210,10 @@ class Emission(BaseNode):
     ----------
     color : InputColor
         Color
+        Default in Blender 5.3: ``(1.0, 1.0, 1.0, 1.0)``.
     strength : InputFloat
         Strength
+        Default in Blender 5.3: ``1.0``.
 
     Inputs
     ------
@@ -243,8 +250,8 @@ class Emission(BaseNode):
 
     def __init__(
         self,
-        color: InputColor = (1.0, 1.0, 1.0, 1.0),
-        strength: InputFloat = 1.0,
+        color: InputColor = UNSET,
+        strength: InputFloat = UNSET,
     ):
         super().__init__()
         key_args = {"Color": color, "Strength": strength}
@@ -260,22 +267,29 @@ class GlassBSDF(BaseNode):
     ----------
     color : InputColor
         Color
+        Default in Blender 5.3: ``(1.0, 1.0, 1.0, 1.0)``.
     roughness : InputFloat
         Roughness
+        Default in Blender 5.3: ``0.0``.
     anisotropy : InputFloat
         Anisotropy
+        Default in Blender 5.3: ``0.0``.
     rotation : InputFloat
         Rotation
+        Default in Blender 5.3: ``0.0``.
     ior : InputFloat
         IOR
+        Default in Blender 5.3: ``1.5``.
     normal : InputVector
         Normal
     tangent : InputVector
         Tangent
     thin_film_thickness : InputFloat
         Thin Film Thickness
+        Default in Blender 5.3: ``0.0``.
     thin_film_ior : InputFloat
         Thin Film IOR
+        Default in Blender 5.3: ``1.33``.
 
     Inputs
     ------
@@ -340,17 +354,17 @@ class GlassBSDF(BaseNode):
 
     def __init__(
         self,
-        color: InputColor = (1.0, 1.0, 1.0, 1.0),
-        roughness: InputFloat = 0.0,
-        anisotropy: InputFloat = 0.0,
-        rotation: InputFloat = 0.0,
-        ior: InputFloat = 1.5,
+        color: InputColor = UNSET,
+        roughness: InputFloat = UNSET,
+        anisotropy: InputFloat = UNSET,
+        rotation: InputFloat = UNSET,
+        ior: InputFloat = UNSET,
         normal: InputVector = UNSET,
         tangent: InputVector = UNSET,
-        thin_film_thickness: InputFloat = 0.0,
-        thin_film_ior: InputFloat = 1.33,
+        thin_film_thickness: InputFloat = UNSET,
+        thin_film_ior: InputFloat = UNSET,
         *,
-        distribution: Literal["BECKMANN", "GGX", "MULTI_GGX"] = "MULTI_GGX",
+        distribution: Literal["BECKMANN", "GGX", "MULTI_GGX"] | Unset = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -364,7 +378,7 @@ class GlassBSDF(BaseNode):
             "Thin Film Thickness": thin_film_thickness,
             "Thin Film IOR": thin_film_ior,
         }
-        self.distribution = distribution
+        self._init_setting("distribution", "distribution", distribution)
         self._establish_links(**key_args)
 
     @property
@@ -384,12 +398,16 @@ class GlossyBSDF(BaseNode):
     ----------
     color : InputColor
         Color
+        Default in Blender 5.3: ``(0.8, 0.8, 0.8, 1.0)``.
     roughness : InputFloat
         Roughness
+        Default in Blender 5.3: ``0.5``.
     anisotropy : InputFloat
         Anisotropy
+        Default in Blender 5.3: ``0.0``.
     rotation : InputFloat
         Rotation
+        Default in Blender 5.3: ``0.0``.
     normal : InputVector
         Normal
     tangent : InputVector
@@ -446,16 +464,15 @@ class GlossyBSDF(BaseNode):
 
     def __init__(
         self,
-        color: InputColor = (0.8, 0.8, 0.8, 1.0),
-        roughness: InputFloat = 0.5,
-        anisotropy: InputFloat = 0.0,
-        rotation: InputFloat = 0.0,
+        color: InputColor = UNSET,
+        roughness: InputFloat = UNSET,
+        anisotropy: InputFloat = UNSET,
+        rotation: InputFloat = UNSET,
         normal: InputVector = UNSET,
         tangent: InputVector = UNSET,
         *,
-        distribution: Literal[
-            "BECKMANN", "GGX", "ASHIKHMIN_SHIRLEY", "MULTI_GGX"
-        ] = "MULTI_GGX",
+        distribution: Literal["BECKMANN", "GGX", "ASHIKHMIN_SHIRLEY", "MULTI_GGX"]
+        | Unset = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -466,7 +483,7 @@ class GlossyBSDF(BaseNode):
             "Normal": normal,
             "Tangent": tangent,
         }
-        self.distribution = distribution
+        self._init_setting("distribution", "distribution", distribution)
         self._establish_links(**key_args)
 
     @property
@@ -490,12 +507,16 @@ class HairBSDF(BaseNode):
     ----------
     color : InputColor
         Color
+        Default in Blender 5.3: ``(0.8, 0.8, 0.8, 1.0)``.
     offset : InputFloat
         Offset
+        Default in Blender 5.3: ``0.0``.
     roughnessu : InputFloat
         RoughnessU
+        Default in Blender 5.3: ``0.1``.
     roughnessv : InputFloat
         RoughnessV
+        Default in Blender 5.3: ``1.0``.
     tangent : InputVector
         Tangent
 
@@ -546,13 +567,13 @@ class HairBSDF(BaseNode):
 
     def __init__(
         self,
-        color: InputColor = (0.8, 0.8, 0.8, 1.0),
-        offset: InputFloat = 0.0,
-        roughnessu: InputFloat = 0.1,
-        roughnessv: InputFloat = 1.0,
+        color: InputColor = UNSET,
+        offset: InputFloat = UNSET,
+        roughnessu: InputFloat = UNSET,
+        roughnessv: InputFloat = UNSET,
         tangent: InputVector = UNSET,
         *,
-        component: Literal["Reflection", "Transmission"] = "Reflection",
+        component: Literal["Reflection", "Transmission"] | Unset = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -562,7 +583,7 @@ class HairBSDF(BaseNode):
             "RoughnessV": roughnessv,
             "Tangent": tangent,
         }
-        self.component = component
+        self._init_setting("component", "component", component)
         self._establish_links(**key_args)
 
     @property
@@ -708,26 +729,35 @@ class MetallicBSDF(BaseNode):
     ----------
     base_color : InputColor
         Base Color
+        Default in Blender 5.3: ``(0.617, 0.577, 0.54, 1.0)``.
     edge_tint : InputColor
         Edge Tint
+        Default in Blender 5.3: ``(0.695, 0.726, 0.77, 1.0)``.
     ior : InputVector
         IOR
+        Default in Blender 5.3: ``(2.757, 2.513, 2.231)``.
     extinction : InputVector
         Extinction
+        Default in Blender 5.3: ``(3.867, 3.404, 3.009)``.
     roughness : InputFloat
         Roughness
+        Default in Blender 5.3: ``0.5``.
     anisotropy : InputFloat
         Anisotropy
+        Default in Blender 5.3: ``0.0``.
     rotation : InputFloat
         Rotation
+        Default in Blender 5.3: ``0.0``.
     normal : InputVector
         Normal
     tangent : InputVector
         Tangent
     thin_film_thickness : InputFloat
         Thin Film Thickness
+        Default in Blender 5.3: ``0.0``.
     thin_film_ior : InputFloat
         Thin Film IOR
+        Default in Blender 5.3: ``1.33``.
 
     Inputs
     ------
@@ -800,20 +830,20 @@ class MetallicBSDF(BaseNode):
 
     def __init__(
         self,
-        base_color: InputColor = (0.617, 0.577, 0.54, 1.0),
-        edge_tint: InputColor = (0.695, 0.726, 0.77, 1.0),
-        ior: InputVector = (2.757, 2.513, 2.231),
-        extinction: InputVector = (3.867, 3.404, 3.009),
-        roughness: InputFloat = 0.5,
-        anisotropy: InputFloat = 0.0,
-        rotation: InputFloat = 0.0,
+        base_color: InputColor = UNSET,
+        edge_tint: InputColor = UNSET,
+        ior: InputVector = UNSET,
+        extinction: InputVector = UNSET,
+        roughness: InputFloat = UNSET,
+        anisotropy: InputFloat = UNSET,
+        rotation: InputFloat = UNSET,
         normal: InputVector = UNSET,
         tangent: InputVector = UNSET,
-        thin_film_thickness: InputFloat = 0.0,
-        thin_film_ior: InputFloat = 1.33,
+        thin_film_thickness: InputFloat = UNSET,
+        thin_film_ior: InputFloat = UNSET,
         *,
-        distribution: Literal["BECKMANN", "GGX", "MULTI_GGX"] = "MULTI_GGX",
-        fresnel_type: Literal["PHYSICAL_CONDUCTOR", "F82"] = "F82",
+        distribution: Literal["BECKMANN", "GGX", "MULTI_GGX"] | Unset = UNSET,
+        fresnel_type: Literal["PHYSICAL_CONDUCTOR", "F82"] | Unset = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -829,24 +859,24 @@ class MetallicBSDF(BaseNode):
             "Thin Film Thickness": thin_film_thickness,
             "Thin Film IOR": thin_film_ior,
         }
-        self.distribution = distribution
-        self.fresnel_type = fresnel_type
+        self._init_setting("distribution", "distribution", distribution)
+        self._init_setting("fresnel_type", "fresnel_type", fresnel_type)
         self._establish_links(**key_args)
 
     @classmethod
     def physical_conductor(
         cls,
-        ior: InputVector = (2.757, 2.513, 2.231),
-        extinction: InputVector = (3.867, 3.404, 3.009),
-        roughness: InputFloat = 0.5,
-        anisotropy: InputFloat = 0.0,
-        rotation: InputFloat = 0.0,
+        ior: InputVector = UNSET,
+        extinction: InputVector = UNSET,
+        roughness: InputFloat = UNSET,
+        anisotropy: InputFloat = UNSET,
+        rotation: InputFloat = UNSET,
         normal: InputVector = UNSET,
         tangent: InputVector = UNSET,
-        thin_film_thickness: InputFloat = 0.0,
-        thin_film_ior: InputFloat = 1.33,
+        thin_film_thickness: InputFloat = UNSET,
+        thin_film_ior: InputFloat = UNSET,
         *,
-        distribution: Literal["BECKMANN", "GGX", "MULTI_GGX"] = "MULTI_GGX",
+        distribution: Literal["BECKMANN", "GGX", "MULTI_GGX"] | Unset = UNSET,
     ) -> MetallicBSDF:
         """Create Metallic BSDF with operation 'Physical Conductor'. Fresnel conductor based on the complex refractive index per color channel"""
         return cls(
@@ -866,17 +896,17 @@ class MetallicBSDF(BaseNode):
     @classmethod
     def f82_tint(
         cls,
-        base_color: InputColor = (0.617, 0.577, 0.54, 1.0),
-        edge_tint: InputColor = (0.695, 0.726, 0.77, 1.0),
-        roughness: InputFloat = 0.5,
-        anisotropy: InputFloat = 0.0,
-        rotation: InputFloat = 0.0,
+        base_color: InputColor = UNSET,
+        edge_tint: InputColor = UNSET,
+        roughness: InputFloat = UNSET,
+        anisotropy: InputFloat = UNSET,
+        rotation: InputFloat = UNSET,
         normal: InputVector = UNSET,
         tangent: InputVector = UNSET,
-        thin_film_thickness: InputFloat = 0.0,
-        thin_film_ior: InputFloat = 1.33,
+        thin_film_thickness: InputFloat = UNSET,
+        thin_film_ior: InputFloat = UNSET,
         *,
-        distribution: Literal["BECKMANN", "GGX", "MULTI_GGX"] = "MULTI_GGX",
+        distribution: Literal["BECKMANN", "GGX", "MULTI_GGX"] | Unset = UNSET,
     ) -> MetallicBSDF:
         """Create Metallic BSDF with operation 'F82 Tint'. An approximation of the Fresnel conductor curve based on the colors at perpendicular and near-grazing (roughly 82°) angles"""
         return cls(
@@ -918,6 +948,7 @@ class MixShader(BaseNode):
     ----------
     factor : InputFloat
         Factor. Renamed from ``Fac``; ``i.fac`` still resolves to it.
+        Default in Blender 5.3: ``0.5``.
     shader : InputShader
         Shader
     shader_001 : InputShader
@@ -963,7 +994,7 @@ class MixShader(BaseNode):
 
     def __init__(
         self,
-        factor: InputFloat = 0.5,
+        factor: InputFloat = UNSET,
         shader: InputShader = UNSET,
         shader_001: InputShader = UNSET,
     ):
@@ -981,70 +1012,100 @@ class PrincipledBSDF(BaseNode):
     ----------
     base_color : InputColor
         Base Color
+        Default in Blender 5.3: ``(0.8, 0.8, 0.8, 1.0)``.
     metallic : InputFloat
         Metallic
+        Default in Blender 5.3: ``0.0``.
     roughness : InputFloat
         Roughness
+        Default in Blender 5.3: ``0.5``.
     ior : InputFloat
         IOR
+        Default in Blender 5.3: ``1.5``.
     alpha : InputFloat
         Alpha
+        Default in Blender 5.3: ``1.0``.
     thin_wall : InputBoolean
         Thin Wall
+        Default in Blender 5.3: ``False``.
     normal : InputVector
         Normal
     diffuse_roughness : InputFloat
         Diffuse Roughness
+        Default in Blender 5.3: ``0.0``.
     subsurface_weight : InputFloat
         Subsurface Weight
+        Default in Blender 5.3: ``0.0``.
     subsurface_radius : InputVector
         Subsurface Radius
+        Default in Blender 5.3: ``(1.0, 0.2, 0.1)``.
     subsurface_scale : InputFloat
         Subsurface Scale
+        Default in Blender 5.3: ``0.005``.
     subsurface_ior : InputFloat
         Subsurface IOR
+        Default in Blender 5.3: ``1.4``.
     subsurface_anisotropy : InputFloat
         Subsurface Anisotropy
+        Default in Blender 5.3: ``0.0``.
     specular_ior_level : InputFloat
         Specular IOR Level
+        Default in Blender 5.3: ``0.5``.
     specular_tint : InputColor
         Specular Tint
+        Default in Blender 5.3: ``(1.0, 1.0, 1.0, 1.0)``.
     anisotropic : InputFloat
         Anisotropic
+        Default in Blender 5.3: ``0.0``.
     anisotropic_rotation : InputFloat
         Anisotropic Rotation
+        Default in Blender 5.3: ``0.0``.
     tangent : InputVector
         Tangent
     transmission_weight : InputFloat
         Transmission Weight
+        Default in Blender 5.3: ``0.0``.
     transmission_dispersion_scale : InputFloat
         Transmission Dispersion Scale
+        Default in Blender 5.3: ``0.0``.
     transmission_dispersion_abbe_number : InputFloat
         Transmission Dispersion Abbe Number
+        Default in Blender 5.3: ``20.0``.
     coat_weight : InputFloat
         Coat Weight
+        Default in Blender 5.3: ``0.0``.
     coat_roughness : InputFloat
         Coat Roughness
+        Default in Blender 5.3: ``0.03``.
     coat_ior : InputFloat
         Coat IOR
+        Default in Blender 5.3: ``1.5``.
     coat_tint : InputColor
         Coat Tint
+        Default in Blender 5.3: ``(1.0, 1.0, 1.0, 1.0)``.
     coat_normal : InputVector
         Coat Normal
     sheen_weight : InputFloat
         Sheen Weight
+        Default in Blender 5.3: ``0.0``.
     sheen_roughness : InputFloat
         Sheen Roughness
+        Default in Blender 5.3: ``0.5``.
     sheen_tint : InputColor
         Sheen Tint
+        Default in Blender 5.3: ``(1.0, 1.0, 1.0, 1.0)``.
     emission_color : InputColor
         Emission Color
+        Default in Blender 5.3: ``(1.0, 1.0, 1.0, 1.0)``.
     emission_strength : InputFloat
         Emission Strength
+        Default in Blender 5.3: ``0.0``.
     thin_film_thickness : InputFloat
         Thin Film Thickness
+        Default in Blender 5.3: ``0.0``.
     thin_film_ior : InputFloat
         Thin Film IOR
+        Default in Blender 5.3: ``1.33``.
 
     Inputs
     ------
@@ -1205,44 +1266,45 @@ class PrincipledBSDF(BaseNode):
 
     def __init__(
         self,
-        base_color: InputColor = (0.8, 0.8, 0.8, 1.0),
-        metallic: InputFloat = 0.0,
-        roughness: InputFloat = 0.5,
-        ior: InputFloat = 1.5,
-        alpha: InputFloat = 1.0,
-        thin_wall: InputBoolean = False,
+        base_color: InputColor = UNSET,
+        metallic: InputFloat = UNSET,
+        roughness: InputFloat = UNSET,
+        ior: InputFloat = UNSET,
+        alpha: InputFloat = UNSET,
+        thin_wall: InputBoolean = UNSET,
         normal: InputVector = UNSET,
-        diffuse_roughness: InputFloat = 0.0,
-        subsurface_weight: InputFloat = 0.0,
-        subsurface_radius: InputVector = (1.0, 0.2, 0.1),
-        subsurface_scale: InputFloat = 0.005,
-        subsurface_ior: InputFloat = 1.4,
-        subsurface_anisotropy: InputFloat = 0.0,
-        specular_ior_level: InputFloat = 0.5,
-        specular_tint: InputColor = (1.0, 1.0, 1.0, 1.0),
-        anisotropic: InputFloat = 0.0,
-        anisotropic_rotation: InputFloat = 0.0,
+        diffuse_roughness: InputFloat = UNSET,
+        subsurface_weight: InputFloat = UNSET,
+        subsurface_radius: InputVector = UNSET,
+        subsurface_scale: InputFloat = UNSET,
+        subsurface_ior: InputFloat = UNSET,
+        subsurface_anisotropy: InputFloat = UNSET,
+        specular_ior_level: InputFloat = UNSET,
+        specular_tint: InputColor = UNSET,
+        anisotropic: InputFloat = UNSET,
+        anisotropic_rotation: InputFloat = UNSET,
         tangent: InputVector = UNSET,
-        transmission_weight: InputFloat = 0.0,
-        transmission_dispersion_scale: InputFloat = 0.0,
-        transmission_dispersion_abbe_number: InputFloat = 20.0,
-        coat_weight: InputFloat = 0.0,
-        coat_roughness: InputFloat = 0.03,
-        coat_ior: InputFloat = 1.5,
-        coat_tint: InputColor = (1.0, 1.0, 1.0, 1.0),
+        transmission_weight: InputFloat = UNSET,
+        transmission_dispersion_scale: InputFloat = UNSET,
+        transmission_dispersion_abbe_number: InputFloat = UNSET,
+        coat_weight: InputFloat = UNSET,
+        coat_roughness: InputFloat = UNSET,
+        coat_ior: InputFloat = UNSET,
+        coat_tint: InputColor = UNSET,
         coat_normal: InputVector = UNSET,
-        sheen_weight: InputFloat = 0.0,
-        sheen_roughness: InputFloat = 0.5,
-        sheen_tint: InputColor = (1.0, 1.0, 1.0, 1.0),
-        emission_color: InputColor = (1.0, 1.0, 1.0, 1.0),
-        emission_strength: InputFloat = 0.0,
-        thin_film_thickness: InputFloat = 0.0,
-        thin_film_ior: InputFloat = 1.33,
+        sheen_weight: InputFloat = UNSET,
+        sheen_roughness: InputFloat = UNSET,
+        sheen_tint: InputColor = UNSET,
+        emission_color: InputColor = UNSET,
+        emission_strength: InputFloat = UNSET,
+        thin_film_thickness: InputFloat = UNSET,
+        thin_film_ior: InputFloat = UNSET,
         *,
-        distribution: Literal["GGX", "MULTI_GGX"] = "MULTI_GGX",
+        distribution: Literal["GGX", "MULTI_GGX"] | Unset = UNSET,
         subsurface_method: Literal[
             "BURLEY", "RANDOM_WALK", "RANDOM_WALK_SKIN", "RANDOM_WALK_LEGACY"
-        ] = "RANDOM_WALK",
+        ]
+        | Unset = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -1280,8 +1342,8 @@ class PrincipledBSDF(BaseNode):
             "Thin Film Thickness": thin_film_thickness,
             "Thin Film IOR": thin_film_ior,
         }
-        self.distribution = distribution
-        self.subsurface_method = subsurface_method
+        self._init_setting("distribution", "distribution", distribution)
+        self._init_setting("subsurface_method", "subsurface_method", subsurface_method)
         self._establish_links(**key_args)
 
     @property
@@ -1316,38 +1378,54 @@ class PrincipledHairBSDF(BaseNode):
     ----------
     color : InputColor
         Color
+        Default in Blender 5.3: ``(0.017513, 0.005763, 0.002059, 1.0)``.
     melanin : InputFloat
         Melanin
+        Default in Blender 5.3: ``0.8``.
     melanin_redness : InputFloat
         Melanin Redness
+        Default in Blender 5.3: ``1.0``.
     tint : InputColor
         Tint
+        Default in Blender 5.3: ``(1.0, 1.0, 1.0, 1.0)``.
     absorption_coefficient : InputVector
         Absorption Coefficient
+        Default in Blender 5.3: ``(0.245531, 0.52, 1.365)``.
     aspect_ratio : InputFloat
         Aspect Ratio
+        Default in Blender 5.3: ``0.85``.
     roughness : InputFloat
         Roughness
+        Default in Blender 5.3: ``0.3``.
     radial_roughness : InputFloat
         Radial Roughness
+        Default in Blender 5.3: ``0.3``.
     coat : InputFloat
         Coat
+        Default in Blender 5.3: ``0.0``.
     ior : InputFloat
         IOR
+        Default in Blender 5.3: ``1.55``.
     offset : InputFloat
         Offset
+        Default in Blender 5.3: ``0.034906585``.
     random_color : InputFloat
         Random Color
+        Default in Blender 5.3: ``0.0``.
     random_roughness : InputFloat
         Random Roughness
+        Default in Blender 5.3: ``0.0``.
     random : InputFloat
         Random
     reflection : InputFloat
         Reflection. Renamed from ``R lobe``; ``i.r_lobe`` still resolves to it.
+        Default in Blender 5.3: ``1.0``.
     transmission : InputFloat
         Transmission. Renamed from ``TT lobe``; ``i.tt_lobe`` still resolves to it.
+        Default in Blender 5.3: ``1.0``.
     secondary_reflection : InputFloat
         Secondary Reflection. Renamed from ``TRT lobe``; ``i.trt_lobe`` still resolves to it.
+        Default in Blender 5.3: ``1.0``.
 
     Inputs
     ------
@@ -1449,26 +1527,26 @@ class PrincipledHairBSDF(BaseNode):
 
     def __init__(
         self,
-        color: InputColor = (0.017513, 0.005763, 0.002059, 1.0),
-        melanin: InputFloat = 0.8,
-        melanin_redness: InputFloat = 1.0,
-        tint: InputColor = (1.0, 1.0, 1.0, 1.0),
-        absorption_coefficient: InputVector = (0.245531, 0.52, 1.365),
-        aspect_ratio: InputFloat = 0.85,
-        roughness: InputFloat = 0.3,
-        radial_roughness: InputFloat = 0.3,
-        coat: InputFloat = 0.0,
-        ior: InputFloat = 1.55,
-        offset: InputFloat = 0.034906585,
-        random_color: InputFloat = 0.0,
-        random_roughness: InputFloat = 0.0,
+        color: InputColor = UNSET,
+        melanin: InputFloat = UNSET,
+        melanin_redness: InputFloat = UNSET,
+        tint: InputColor = UNSET,
+        absorption_coefficient: InputVector = UNSET,
+        aspect_ratio: InputFloat = UNSET,
+        roughness: InputFloat = UNSET,
+        radial_roughness: InputFloat = UNSET,
+        coat: InputFloat = UNSET,
+        ior: InputFloat = UNSET,
+        offset: InputFloat = UNSET,
+        random_color: InputFloat = UNSET,
+        random_roughness: InputFloat = UNSET,
         random: InputFloat = UNSET,
-        reflection: InputFloat = 1.0,
-        transmission: InputFloat = 1.0,
-        secondary_reflection: InputFloat = 1.0,
+        reflection: InputFloat = UNSET,
+        transmission: InputFloat = UNSET,
+        secondary_reflection: InputFloat = UNSET,
         *,
-        model: Literal["CHIANG", "HUANG"] = "CHIANG",
-        parametrization: Literal["ABSORPTION", "MELANIN", "COLOR"] = "COLOR",
+        model: Literal["CHIANG", "HUANG"] | Unset = UNSET,
+        parametrization: Literal["ABSORPTION", "MELANIN", "COLOR"] | Unset = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -1490,8 +1568,8 @@ class PrincipledHairBSDF(BaseNode):
             "TT lobe": transmission,
             "TRT lobe": secondary_reflection,
         }
-        self.model = model
-        self.parametrization = parametrization
+        self._init_setting("model", "model", model)
+        self._init_setting("parametrization", "parametrization", parametrization)
         self._establish_links(**key_args)
 
     @property
@@ -1519,6 +1597,7 @@ class RayPortalBSDF(BaseNode):
     ----------
     color : InputColor
         Color
+        Default in Blender 5.3: ``(1.0, 1.0, 1.0, 1.0)``.
     position : InputVector
         Position
     direction : InputVector
@@ -1563,7 +1642,7 @@ class RayPortalBSDF(BaseNode):
 
     def __init__(
         self,
-        color: InputColor = (1.0, 1.0, 1.0, 1.0),
+        color: InputColor = UNSET,
         position: InputVector = UNSET,
         direction: InputVector = UNSET,
     ):
@@ -1581,10 +1660,13 @@ class RefractionBSDF(BaseNode):
     ----------
     color : InputColor
         Color
+        Default in Blender 5.3: ``(1.0, 1.0, 1.0, 1.0)``.
     roughness : InputFloat
         Roughness
+        Default in Blender 5.3: ``0.0``.
     ior : InputFloat
         IOR
+        Default in Blender 5.3: ``1.45``.
     normal : InputVector
         Normal
 
@@ -1631,12 +1713,12 @@ class RefractionBSDF(BaseNode):
 
     def __init__(
         self,
-        color: InputColor = (1.0, 1.0, 1.0, 1.0),
-        roughness: InputFloat = 0.0,
-        ior: InputFloat = 1.45,
+        color: InputColor = UNSET,
+        roughness: InputFloat = UNSET,
+        ior: InputFloat = UNSET,
         normal: InputVector = UNSET,
         *,
-        distribution: Literal["BECKMANN", "GGX"] = "BECKMANN",
+        distribution: Literal["BECKMANN", "GGX"] | Unset = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -1645,7 +1727,7 @@ class RefractionBSDF(BaseNode):
             "IOR": ior,
             "Normal": normal,
         }
-        self.distribution = distribution
+        self._init_setting("distribution", "distribution", distribution)
         self._establish_links(**key_args)
 
     @property
@@ -1666,8 +1748,10 @@ class SheenBSDF(BaseNode):
         ----------
         color : InputColor
             Color
+            Default in Blender 5.3: ``(0.8, 0.8, 0.8, 1.0)``.
         roughness : InputFloat
             Roughness
+            Default in Blender 5.3: ``0.5``.
         normal : InputVector
             Normal
 
@@ -1710,15 +1794,15 @@ class SheenBSDF(BaseNode):
 
     def __init__(
         self,
-        color: InputColor = (0.8, 0.8, 0.8, 1.0),
-        roughness: InputFloat = 0.5,
+        color: InputColor = UNSET,
+        roughness: InputFloat = UNSET,
         normal: InputVector = UNSET,
         *,
-        distribution: Literal["ASHIKHMIN", "MICROFIBER"] = "MICROFIBER",
+        distribution: Literal["ASHIKHMIN", "MICROFIBER"] | Unset = UNSET,
     ):
         super().__init__()
         key_args = {"Color": color, "Roughness": roughness, "Normal": normal}
-        self.distribution = distribution
+        self._init_setting("distribution", "distribution", distribution)
         self._establish_links(**key_args)
 
     @property
@@ -1738,20 +1822,27 @@ class SpecularBSDF(BaseNode):
     ----------
     base_color : InputColor
         Base Color
+        Default in Blender 5.3: ``(0.8, 0.8, 0.8, 1.0)``.
     specular : InputColor
         Specular
+        Default in Blender 5.3: ``(0.03, 0.03, 0.03, 1.0)``.
     roughness : InputFloat
         Roughness
+        Default in Blender 5.3: ``0.2``.
     emissive_color : InputColor
         Emissive Color
+        Default in Blender 5.3: ``(0.0, 0.0, 0.0, 1.0)``.
     transparency : InputFloat
         Transparency
+        Default in Blender 5.3: ``0.0``.
     normal : InputVector
         Normal
     clear_coat : InputFloat
         Clear Coat
+        Default in Blender 5.3: ``0.0``.
     clear_coat_roughness : InputFloat
         Clear Coat Roughness
+        Default in Blender 5.3: ``0.0``.
     clear_coat_normal : InputVector
         Clear Coat Normal
 
@@ -1818,14 +1909,14 @@ class SpecularBSDF(BaseNode):
 
     def __init__(
         self,
-        base_color: InputColor = (0.8, 0.8, 0.8, 1.0),
-        specular: InputColor = (0.03, 0.03, 0.03, 1.0),
-        roughness: InputFloat = 0.2,
-        emissive_color: InputColor = (0.0, 0.0, 0.0, 1.0),
-        transparency: InputFloat = 0.0,
+        base_color: InputColor = UNSET,
+        specular: InputColor = UNSET,
+        roughness: InputFloat = UNSET,
+        emissive_color: InputColor = UNSET,
+        transparency: InputFloat = UNSET,
         normal: InputVector = UNSET,
-        clear_coat: InputFloat = 0.0,
-        clear_coat_roughness: InputFloat = 0.0,
+        clear_coat: InputFloat = UNSET,
+        clear_coat_roughness: InputFloat = UNSET,
         clear_coat_normal: InputVector = UNSET,
     ):
         super().__init__()
@@ -1853,16 +1944,22 @@ class SubsurfaceScattering(BaseNode):
         ----------
         color : InputColor
             Color
+            Default in Blender 5.3: ``(0.8, 0.8, 0.8, 1.0)``.
         scale : InputFloat
             Scale
+            Default in Blender 5.3: ``0.005``.
         radius : InputVector
             Radius
+            Default in Blender 5.3: ``(1.0, 0.2, 0.1)``.
         ior : InputFloat
             IOR
+            Default in Blender 5.3: ``1.4``.
         roughness : InputFloat
             Roughness
+            Default in Blender 5.3: ``1.0``.
         anisotropy : InputFloat
             Anisotropy
+            Default in Blender 5.3: ``0.0``.
         normal : InputVector
             Normal
 
@@ -1921,17 +2018,18 @@ class SubsurfaceScattering(BaseNode):
 
     def __init__(
         self,
-        color: InputColor = (0.8, 0.8, 0.8, 1.0),
-        scale: InputFloat = 0.005,
-        radius: InputVector = (1.0, 0.2, 0.1),
-        ior: InputFloat = 1.4,
-        roughness: InputFloat = 1.0,
-        anisotropy: InputFloat = 0.0,
+        color: InputColor = UNSET,
+        scale: InputFloat = UNSET,
+        radius: InputVector = UNSET,
+        ior: InputFloat = UNSET,
+        roughness: InputFloat = UNSET,
+        anisotropy: InputFloat = UNSET,
         normal: InputVector = UNSET,
         *,
         falloff: Literal[
             "BURLEY", "RANDOM_WALK", "RANDOM_WALK_SKIN", "RANDOM_WALK_LEGACY"
-        ] = "RANDOM_WALK",
+        ]
+        | Unset = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -1943,7 +2041,7 @@ class SubsurfaceScattering(BaseNode):
             "Anisotropy": anisotropy,
             "Normal": normal,
         }
-        self.falloff = falloff
+        self._init_setting("falloff", "falloff", falloff)
         self._establish_links(**key_args)
 
     @property
@@ -1970,10 +2068,13 @@ class ToonBSDF(BaseNode):
     ----------
     color : InputColor
         Color
+        Default in Blender 5.3: ``(0.8, 0.8, 0.8, 1.0)``.
     size : InputFloat
         Size
+        Default in Blender 5.3: ``0.5``.
     smooth : InputFloat
         Smooth
+        Default in Blender 5.3: ``0.0``.
     normal : InputVector
         Normal
 
@@ -2020,16 +2121,16 @@ class ToonBSDF(BaseNode):
 
     def __init__(
         self,
-        color: InputColor = (0.8, 0.8, 0.8, 1.0),
-        size: InputFloat = 0.5,
-        smooth: InputFloat = 0.0,
+        color: InputColor = UNSET,
+        size: InputFloat = UNSET,
+        smooth: InputFloat = UNSET,
         normal: InputVector = UNSET,
         *,
-        component: Literal["DIFFUSE", "GLOSSY"] = "DIFFUSE",
+        component: Literal["DIFFUSE", "GLOSSY"] | Unset = UNSET,
     ):
         super().__init__()
         key_args = {"Color": color, "Size": size, "Smooth": smooth, "Normal": normal}
-        self.component = component
+        self._init_setting("component", "component", component)
         self._establish_links(**key_args)
 
     @property
@@ -2049,6 +2150,7 @@ class TranslucentBSDF(BaseNode):
     ----------
     color : InputColor
         Color
+        Default in Blender 5.3: ``(0.8, 0.8, 0.8, 1.0)``.
     normal : InputVector
         Normal
 
@@ -2087,7 +2189,7 @@ class TranslucentBSDF(BaseNode):
 
     def __init__(
         self,
-        color: InputColor = (0.8, 0.8, 0.8, 1.0),
+        color: InputColor = UNSET,
         normal: InputVector = UNSET,
     ):
         super().__init__()
@@ -2104,6 +2206,7 @@ class TransparentBSDF(BaseNode):
     ----------
     color : InputColor
         Color
+        Default in Blender 5.3: ``(1.0, 1.0, 1.0, 1.0)``.
 
     Inputs
     ------
@@ -2134,7 +2237,7 @@ class TransparentBSDF(BaseNode):
         @property
         def o(self) -> _Outputs: ...
 
-    def __init__(self, color: InputColor = (1.0, 1.0, 1.0, 1.0)):
+    def __init__(self, color: InputColor = UNSET):
         super().__init__()
         key_args = {"Color": color}
 

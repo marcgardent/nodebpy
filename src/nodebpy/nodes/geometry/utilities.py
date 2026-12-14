@@ -11,6 +11,7 @@ from ...builder.socket import (
     ColorSocket,
 )
 from ...types import (
+    UNSET,
     InputColor,
 )
 
@@ -23,6 +24,7 @@ class Reroute(BaseNode):
     ----------
     input : InputColor
         Input
+        Default in Blender 5.3: ``(0.0, 0.0, 0.0, 1.0)``.
 
     Inputs
     ------
@@ -53,7 +55,7 @@ class Reroute(BaseNode):
         @property
         def o(self) -> _Outputs: ...
 
-    def __init__(self, input: InputColor = (0.0, 0.0, 0.0, 1.0)):
+    def __init__(self, input: InputColor = UNSET):
         super().__init__()
         key_args = {"Input": input}
 

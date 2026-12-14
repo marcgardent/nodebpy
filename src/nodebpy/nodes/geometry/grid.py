@@ -37,6 +37,7 @@ from ...types import (
     InputString,
     InputVector,
     InputVectorGrid,
+    Unset,
 )
 
 
@@ -52,10 +53,13 @@ class AdvectGrid[T](BaseNode):
         Velocity
     time_step : InputFloat
         Time Step
+        Default in Blender 5.3: ``1.0``.
     integration_scheme : InputMenu | Literal['Semi-Lagrangian', 'Midpoint', 'Runge-Kutta 3', 'Runge-Kutta 4', 'MacCormack', 'BFECC']
         Integration Scheme
+        Default in Blender 5.3: ``"Runge-Kutta 3"``.
     limiter : InputMenu | Literal['None', 'Clamp', 'Revert']
         Limiter
+        Default in Blender 5.3: ``"Clamp"``.
 
     Inputs
     ------
@@ -106,7 +110,7 @@ class AdvectGrid[T](BaseNode):
         self,
         grid: InputAny = UNSET,
         velocity: InputVectorGrid = UNSET,
-        time_step: InputFloat = 1.0,
+        time_step: InputFloat = UNSET,
         integration_scheme: InputMenu
         | Literal[
             "Semi-Lagrangian",
@@ -115,10 +119,10 @@ class AdvectGrid[T](BaseNode):
             "Runge-Kutta 4",
             "MacCormack",
             "BFECC",
-        ] = "Runge-Kutta 3",
-        limiter: InputMenu | Literal["None", "Clamp", "Revert"] = "Clamp",
+        ] = UNSET,
+        limiter: InputMenu | Literal["None", "Clamp", "Revert"] = UNSET,
         *,
-        data_type: Literal["FLOAT", "INT", "VECTOR"] = "FLOAT",
+        data_type: Literal["FLOAT", "INT", "VECTOR"] | Unset = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -128,7 +132,7 @@ class AdvectGrid[T](BaseNode):
             "Integration Scheme": integration_scheme,
             "Limiter": limiter,
         }
-        self.data_type = data_type
+        self._init_setting("data_type", "data_type", data_type)
         self._establish_links(**key_args)
 
     @classmethod
@@ -136,7 +140,7 @@ class AdvectGrid[T](BaseNode):
         cls,
         grid: InputFloatGrid = UNSET,
         velocity: InputVectorGrid = UNSET,
-        time_step: InputFloat = 1.0,
+        time_step: InputFloat = UNSET,
         integration_scheme: InputMenu
         | Literal[
             "Semi-Lagrangian",
@@ -145,8 +149,8 @@ class AdvectGrid[T](BaseNode):
             "Runge-Kutta 4",
             "MacCormack",
             "BFECC",
-        ] = "Runge-Kutta 3",
-        limiter: InputMenu | Literal["None", "Clamp", "Revert"] = "Clamp",
+        ] = UNSET,
+        limiter: InputMenu | Literal["None", "Clamp", "Revert"] = UNSET,
     ) -> AdvectGrid[FloatSocketGrid]:
         """Create Advect Grid with operation 'Float'."""
         return AdvectGrid(
@@ -163,7 +167,7 @@ class AdvectGrid[T](BaseNode):
         cls,
         grid: InputIntegerGrid = UNSET,
         velocity: InputVectorGrid = UNSET,
-        time_step: InputFloat = 1.0,
+        time_step: InputFloat = UNSET,
         integration_scheme: InputMenu
         | Literal[
             "Semi-Lagrangian",
@@ -172,8 +176,8 @@ class AdvectGrid[T](BaseNode):
             "Runge-Kutta 4",
             "MacCormack",
             "BFECC",
-        ] = "Runge-Kutta 3",
-        limiter: InputMenu | Literal["None", "Clamp", "Revert"] = "Clamp",
+        ] = UNSET,
+        limiter: InputMenu | Literal["None", "Clamp", "Revert"] = UNSET,
     ) -> AdvectGrid[IntegerSocketGrid]:
         """Create Advect Grid with operation 'Integer'."""
         return AdvectGrid(
@@ -190,7 +194,7 @@ class AdvectGrid[T](BaseNode):
         cls,
         grid: InputVectorGrid = UNSET,
         velocity: InputVectorGrid = UNSET,
-        time_step: InputFloat = 1.0,
+        time_step: InputFloat = UNSET,
         integration_scheme: InputMenu
         | Literal[
             "Semi-Lagrangian",
@@ -199,8 +203,8 @@ class AdvectGrid[T](BaseNode):
             "Runge-Kutta 4",
             "MacCormack",
             "BFECC",
-        ] = "Runge-Kutta 3",
-        limiter: InputMenu | Literal["None", "Clamp", "Revert"] = "Clamp",
+        ] = UNSET,
+        limiter: InputMenu | Literal["None", "Clamp", "Revert"] = UNSET,
     ) -> AdvectGrid[VectorSocketGrid]:
         """Create Advect Grid with operation 'Vector'."""
         return AdvectGrid(
@@ -231,16 +235,22 @@ class ClipGrid[T](BaseNode):
         Grid
     min_x : InputInteger
         Min X
+        Default in Blender 5.3: ``0``.
     min_y : InputInteger
         Min Y
+        Default in Blender 5.3: ``0``.
     min_z : InputInteger
         Min Z
+        Default in Blender 5.3: ``0``.
     max_x : InputInteger
         Max X
+        Default in Blender 5.3: ``32``.
     max_y : InputInteger
         Max Y
+        Default in Blender 5.3: ``32``.
     max_z : InputInteger
         Max Z
+        Default in Blender 5.3: ``32``.
 
     Inputs
     ------
@@ -298,14 +308,14 @@ class ClipGrid[T](BaseNode):
     def __init__(
         self,
         grid: InputAny = UNSET,
-        min_x: InputInteger = 0,
-        min_y: InputInteger = 0,
-        min_z: InputInteger = 0,
-        max_x: InputInteger = 32,
-        max_y: InputInteger = 32,
-        max_z: InputInteger = 32,
+        min_x: InputInteger = UNSET,
+        min_y: InputInteger = UNSET,
+        min_z: InputInteger = UNSET,
+        max_x: InputInteger = UNSET,
+        max_y: InputInteger = UNSET,
+        max_z: InputInteger = UNSET,
         *,
-        data_type: Literal["FLOAT", "INT", "BOOLEAN", "VECTOR"] = "FLOAT",
+        data_type: Literal["FLOAT", "INT", "BOOLEAN", "VECTOR"] | Unset = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -317,19 +327,19 @@ class ClipGrid[T](BaseNode):
             "Max Y": max_y,
             "Max Z": max_z,
         }
-        self.data_type = data_type
+        self._init_setting("data_type", "data_type", data_type)
         self._establish_links(**key_args)
 
     @classmethod
     def float(
         cls,
         grid: InputFloatGrid = UNSET,
-        min_x: InputInteger = 0,
-        min_y: InputInteger = 0,
-        min_z: InputInteger = 0,
-        max_x: InputInteger = 32,
-        max_y: InputInteger = 32,
-        max_z: InputInteger = 32,
+        min_x: InputInteger = UNSET,
+        min_y: InputInteger = UNSET,
+        min_z: InputInteger = UNSET,
+        max_x: InputInteger = UNSET,
+        max_y: InputInteger = UNSET,
+        max_z: InputInteger = UNSET,
     ) -> ClipGrid[FloatSocketGrid]:
         """Create Clip Grid with operation 'Float'."""
         return ClipGrid(
@@ -347,12 +357,12 @@ class ClipGrid[T](BaseNode):
     def integer(
         cls,
         grid: InputIntegerGrid = UNSET,
-        min_x: InputInteger = 0,
-        min_y: InputInteger = 0,
-        min_z: InputInteger = 0,
-        max_x: InputInteger = 32,
-        max_y: InputInteger = 32,
-        max_z: InputInteger = 32,
+        min_x: InputInteger = UNSET,
+        min_y: InputInteger = UNSET,
+        min_z: InputInteger = UNSET,
+        max_x: InputInteger = UNSET,
+        max_y: InputInteger = UNSET,
+        max_z: InputInteger = UNSET,
     ) -> ClipGrid[IntegerSocketGrid]:
         """Create Clip Grid with operation 'Integer'."""
         return ClipGrid(
@@ -370,12 +380,12 @@ class ClipGrid[T](BaseNode):
     def boolean(
         cls,
         grid: InputBooleanGrid = UNSET,
-        min_x: InputInteger = 0,
-        min_y: InputInteger = 0,
-        min_z: InputInteger = 0,
-        max_x: InputInteger = 32,
-        max_y: InputInteger = 32,
-        max_z: InputInteger = 32,
+        min_x: InputInteger = UNSET,
+        min_y: InputInteger = UNSET,
+        min_z: InputInteger = UNSET,
+        max_x: InputInteger = UNSET,
+        max_y: InputInteger = UNSET,
+        max_z: InputInteger = UNSET,
     ) -> ClipGrid[BooleanSocketGrid]:
         """Create Clip Grid with operation 'Boolean'."""
         return ClipGrid(
@@ -393,12 +403,12 @@ class ClipGrid[T](BaseNode):
     def vector(
         cls,
         grid: InputVectorGrid = UNSET,
-        min_x: InputInteger = 0,
-        min_y: InputInteger = 0,
-        min_z: InputInteger = 0,
-        max_x: InputInteger = 32,
-        max_y: InputInteger = 32,
-        max_z: InputInteger = 32,
+        min_x: InputInteger = UNSET,
+        min_y: InputInteger = UNSET,
+        min_z: InputInteger = UNSET,
+        max_x: InputInteger = UNSET,
+        max_y: InputInteger = UNSET,
+        max_z: InputInteger = UNSET,
     ) -> ClipGrid[VectorSocketGrid]:
         """Create Clip Grid with operation 'Vector'."""
         return ClipGrid(
@@ -429,20 +439,28 @@ class CubeGridTopology(BaseNode):
     ----------
     bounds_min : InputVector
         Bounds Min
+        Default in Blender 5.3: ``(-1.0, -1.0, -1.0)``.
     bounds_max : InputVector
         Bounds Max
+        Default in Blender 5.3: ``(1.0, 1.0, 1.0)``.
     resolution_x : InputInteger
         Resolution X
+        Default in Blender 5.3: ``32``.
     resolution_y : InputInteger
         Resolution Y
+        Default in Blender 5.3: ``32``.
     resolution_z : InputInteger
         Resolution Z
+        Default in Blender 5.3: ``32``.
     min_x : InputInteger
         Min X
+        Default in Blender 5.3: ``0``.
     min_y : InputInteger
         Min Y
+        Default in Blender 5.3: ``0``.
     min_z : InputInteger
         Min Z
+        Default in Blender 5.3: ``0``.
 
     Inputs
     ------
@@ -503,14 +521,14 @@ class CubeGridTopology(BaseNode):
 
     def __init__(
         self,
-        bounds_min: InputVector = (-1.0, -1.0, -1.0),
-        bounds_max: InputVector = (1.0, 1.0, 1.0),
-        resolution_x: InputInteger = 32,
-        resolution_y: InputInteger = 32,
-        resolution_z: InputInteger = 32,
-        min_x: InputInteger = 0,
-        min_y: InputInteger = 0,
-        min_z: InputInteger = 0,
+        bounds_min: InputVector = UNSET,
+        bounds_max: InputVector = UNSET,
+        resolution_x: InputInteger = UNSET,
+        resolution_y: InputInteger = UNSET,
+        resolution_z: InputInteger = UNSET,
+        min_x: InputInteger = UNSET,
+        min_y: InputInteger = UNSET,
+        min_z: InputInteger = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -576,11 +594,11 @@ class DeactivateVoxels[T](BaseNode):
         grid: InputAny = UNSET,
         selection: InputBoolean = UNSET,
         *,
-        data_type: Literal["FLOAT", "INT", "BOOLEAN", "VECTOR"] = "FLOAT",
+        data_type: Literal["FLOAT", "INT", "BOOLEAN", "VECTOR"] | Unset = UNSET,
     ):
         super().__init__()
         key_args = {"Grid": grid, "Selection": selection}
-        self.data_type = data_type
+        self._init_setting("data_type", "data_type", data_type)
         self._establish_links(**key_args)
 
     @classmethod
@@ -630,12 +648,16 @@ class DistributePointsInGrid(BaseNode):
         Grid
     density : InputFloat
         Density
+        Default in Blender 5.3: ``1.0``.
     seed : InputInteger
         Seed
+        Default in Blender 5.3: ``0``.
     spacing : InputVector
         Spacing
+        Default in Blender 5.3: ``(0.3, 0.3, 0.3)``.
     threshold : InputFloat
         Threshold
+        Default in Blender 5.3: ``0.1``.
 
     Inputs
     ------
@@ -685,12 +707,12 @@ class DistributePointsInGrid(BaseNode):
     def __init__(
         self,
         grid: InputFloatGrid = UNSET,
-        density: InputFloat = 1.0,
-        seed: InputInteger = 0,
-        spacing: InputVector = (0.3, 0.3, 0.3),
-        threshold: InputFloat = 0.1,
+        density: InputFloat = UNSET,
+        seed: InputInteger = UNSET,
+        spacing: InputVector = UNSET,
+        threshold: InputFloat = UNSET,
         *,
-        mode: Literal["DENSITY_RANDOM", "DENSITY_GRID"] = "DENSITY_RANDOM",
+        mode: Literal["DENSITY_RANDOM", "DENSITY_GRID"] | Unset = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -700,15 +722,15 @@ class DistributePointsInGrid(BaseNode):
             "Spacing": spacing,
             "Threshold": threshold,
         }
-        self.mode = mode
+        self._init_setting("mode", "mode", mode)
         self._establish_links(**key_args)
 
     @classmethod
     def random(
         cls,
         grid: InputFloatGrid = UNSET,
-        density: InputFloat = 1.0,
-        seed: InputInteger = 0,
+        density: InputFloat = UNSET,
+        seed: InputInteger = UNSET,
     ) -> DistributePointsInGrid:
         """Create Distribute Points in Grid with operation 'Random'. Distribute points randomly inside of the volume"""
         return cls(mode="DENSITY_RANDOM", grid=grid, density=density, seed=seed)
@@ -717,8 +739,8 @@ class DistributePointsInGrid(BaseNode):
     def grid(
         cls,
         grid: InputFloatGrid = UNSET,
-        spacing: InputVector = (0.3, 0.3, 0.3),
-        threshold: InputFloat = 0.1,
+        spacing: InputVector = UNSET,
+        threshold: InputFloat = UNSET,
     ) -> DistributePointsInGrid:
         """Create Distribute Points in Grid with operation 'Grid'. Distribute the points in a grid pattern inside of the volume"""
         return cls(mode="DENSITY_GRID", grid=grid, spacing=spacing, threshold=threshold)
@@ -742,14 +764,19 @@ class DistributePointsInVolume(BaseNode):
         Volume
     mode : InputMenu | Literal['Random', 'Grid']
         Mode
+        Default in Blender 5.3: ``"Random"``.
     density : InputFloat
         Density
+        Default in Blender 5.3: ``1.0``.
     seed : InputInteger
         Seed
+        Default in Blender 5.3: ``0``.
     spacing : InputVector
         Spacing
+        Default in Blender 5.3: ``(0.3, 0.3, 0.3)``.
     threshold : InputFloat
         Threshold
+        Default in Blender 5.3: ``0.1``.
 
     Inputs
     ------
@@ -803,11 +830,11 @@ class DistributePointsInVolume(BaseNode):
     def __init__(
         self,
         volume: InputGeometry = UNSET,
-        mode: InputMenu | Literal["Random", "Grid"] = "Random",
-        density: InputFloat = 1.0,
-        seed: InputInteger = 0,
-        spacing: InputVector = (0.3, 0.3, 0.3),
-        threshold: InputFloat = 0.1,
+        mode: InputMenu | Literal["Random", "Grid"] = UNSET,
+        density: InputFloat = UNSET,
+        seed: InputInteger = UNSET,
+        spacing: InputVector = UNSET,
+        threshold: InputFloat = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -877,8 +904,10 @@ class GetNamedGrid[T](BaseNode):
         Volume
     name : InputString
         Name
+        Default in Blender 5.3: ``""``.
     remove : InputBoolean
         Remove
+        Default in Blender 5.3: ``True``.
 
     Inputs
     ------
@@ -924,22 +953,22 @@ class GetNamedGrid[T](BaseNode):
     def __init__(
         self,
         volume: InputGeometry = UNSET,
-        name: InputString = "",
-        remove: InputBoolean = True,
+        name: InputString = UNSET,
+        remove: InputBoolean = UNSET,
         *,
-        data_type: Literal["FLOAT", "INT", "BOOLEAN", "VECTOR"] = "FLOAT",
+        data_type: Literal["FLOAT", "INT", "BOOLEAN", "VECTOR"] | Unset = UNSET,
     ):
         super().__init__()
         key_args = {"Volume": volume, "Name": name, "Remove": remove}
-        self.data_type = data_type
+        self._init_setting("data_type", "data_type", data_type)
         self._establish_links(**key_args)
 
     @classmethod
     def float(
         cls,
         volume: InputGeometry = UNSET,
-        name: InputString = "",
-        remove: InputBoolean = True,
+        name: InputString = UNSET,
+        remove: InputBoolean = UNSET,
     ) -> GetNamedGrid[FloatSocketGrid]:
         """Create Get Named Grid with operation 'Float'."""
         return GetNamedGrid(data_type="FLOAT", volume=volume, name=name, remove=remove)
@@ -948,8 +977,8 @@ class GetNamedGrid[T](BaseNode):
     def integer(
         cls,
         volume: InputGeometry = UNSET,
-        name: InputString = "",
-        remove: InputBoolean = True,
+        name: InputString = UNSET,
+        remove: InputBoolean = UNSET,
     ) -> GetNamedGrid[IntegerSocketGrid]:
         """Create Get Named Grid with operation 'Integer'."""
         return GetNamedGrid(data_type="INT", volume=volume, name=name, remove=remove)
@@ -958,8 +987,8 @@ class GetNamedGrid[T](BaseNode):
     def boolean(
         cls,
         volume: InputGeometry = UNSET,
-        name: InputString = "",
-        remove: InputBoolean = True,
+        name: InputString = UNSET,
+        remove: InputBoolean = UNSET,
     ) -> GetNamedGrid[BooleanSocketGrid]:
         """Create Get Named Grid with operation 'Boolean'."""
         return GetNamedGrid(
@@ -970,8 +999,8 @@ class GetNamedGrid[T](BaseNode):
     def vector(
         cls,
         volume: InputGeometry = UNSET,
-        name: InputString = "",
-        remove: InputBoolean = True,
+        name: InputString = UNSET,
+        remove: InputBoolean = UNSET,
     ) -> GetNamedGrid[VectorSocketGrid]:
         """Create Get Named Grid with operation 'Vector'."""
         return GetNamedGrid(data_type="VECTOR", volume=volume, name=name, remove=remove)
@@ -1040,10 +1069,13 @@ class GridDilateErode[T](BaseNode):
         Grid
     connectivity : InputMenu | Literal['Face', 'Edge', 'Vertex']
         Connectivity
+        Default in Blender 5.3: ``"Face"``.
     tiles : InputMenu | Literal['Ignore', 'Expand', 'Preserve']
         Tiles
+        Default in Blender 5.3: ``"Preserve"``.
     steps : InputInteger
         Steps
+        Default in Blender 5.3: ``1``.
 
     Inputs
     ------
@@ -1089,11 +1121,11 @@ class GridDilateErode[T](BaseNode):
     def __init__(
         self,
         grid: InputAny = UNSET,
-        connectivity: InputMenu | Literal["Face", "Edge", "Vertex"] = "Face",
-        tiles: InputMenu | Literal["Ignore", "Expand", "Preserve"] = "Preserve",
-        steps: InputInteger = 1,
+        connectivity: InputMenu | Literal["Face", "Edge", "Vertex"] = UNSET,
+        tiles: InputMenu | Literal["Ignore", "Expand", "Preserve"] = UNSET,
+        steps: InputInteger = UNSET,
         *,
-        data_type: Literal["FLOAT", "INT", "BOOLEAN", "VECTOR"] = "FLOAT",
+        data_type: Literal["FLOAT", "INT", "BOOLEAN", "VECTOR"] | Unset = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -1102,16 +1134,16 @@ class GridDilateErode[T](BaseNode):
             "Tiles": tiles,
             "Steps": steps,
         }
-        self.data_type = data_type
+        self._init_setting("data_type", "data_type", data_type)
         self._establish_links(**key_args)
 
     @classmethod
     def float(
         cls,
         grid: InputFloatGrid = UNSET,
-        connectivity: InputMenu | Literal["Face", "Edge", "Vertex"] = "Face",
-        tiles: InputMenu | Literal["Ignore", "Expand", "Preserve"] = "Preserve",
-        steps: InputInteger = 1,
+        connectivity: InputMenu | Literal["Face", "Edge", "Vertex"] = UNSET,
+        tiles: InputMenu | Literal["Ignore", "Expand", "Preserve"] = UNSET,
+        steps: InputInteger = UNSET,
     ) -> GridDilateErode[FloatSocketGrid]:
         """Create Grid Dilate & Erode with operation 'Float'."""
         return GridDilateErode(
@@ -1126,9 +1158,9 @@ class GridDilateErode[T](BaseNode):
     def integer(
         cls,
         grid: InputIntegerGrid = UNSET,
-        connectivity: InputMenu | Literal["Face", "Edge", "Vertex"] = "Face",
-        tiles: InputMenu | Literal["Ignore", "Expand", "Preserve"] = "Preserve",
-        steps: InputInteger = 1,
+        connectivity: InputMenu | Literal["Face", "Edge", "Vertex"] = UNSET,
+        tiles: InputMenu | Literal["Ignore", "Expand", "Preserve"] = UNSET,
+        steps: InputInteger = UNSET,
     ) -> GridDilateErode[IntegerSocketGrid]:
         """Create Grid Dilate & Erode with operation 'Integer'."""
         return GridDilateErode(
@@ -1143,9 +1175,9 @@ class GridDilateErode[T](BaseNode):
     def boolean(
         cls,
         grid: InputBooleanGrid = UNSET,
-        connectivity: InputMenu | Literal["Face", "Edge", "Vertex"] = "Face",
-        tiles: InputMenu | Literal["Ignore", "Expand", "Preserve"] = "Preserve",
-        steps: InputInteger = 1,
+        connectivity: InputMenu | Literal["Face", "Edge", "Vertex"] = UNSET,
+        tiles: InputMenu | Literal["Ignore", "Expand", "Preserve"] = UNSET,
+        steps: InputInteger = UNSET,
     ) -> GridDilateErode[BooleanSocketGrid]:
         """Create Grid Dilate & Erode with operation 'Boolean'."""
         return GridDilateErode(
@@ -1160,9 +1192,9 @@ class GridDilateErode[T](BaseNode):
     def vector(
         cls,
         grid: InputVectorGrid = UNSET,
-        connectivity: InputMenu | Literal["Face", "Edge", "Vertex"] = "Face",
-        tiles: InputMenu | Literal["Ignore", "Expand", "Preserve"] = "Preserve",
-        steps: InputInteger = 1,
+        connectivity: InputMenu | Literal["Face", "Edge", "Vertex"] = UNSET,
+        tiles: InputMenu | Literal["Ignore", "Expand", "Preserve"] = UNSET,
+        steps: InputInteger = UNSET,
     ) -> GridDilateErode[VectorSocketGrid]:
         """Create Grid Dilate & Erode with operation 'Vector'."""
         return GridDilateErode(
@@ -1318,11 +1350,11 @@ class GridInfo[T, TGrid](BaseNode):
         self,
         grid: InputAny = UNSET,
         *,
-        data_type: Literal["FLOAT", "INT", "BOOLEAN", "VECTOR"] = "FLOAT",
+        data_type: Literal["FLOAT", "INT", "BOOLEAN", "VECTOR"] | Unset = UNSET,
     ):
         super().__init__()
         key_args = {"Grid": grid}
-        self.data_type = data_type
+        self._init_setting("data_type", "data_type", data_type)
         self._establish_links(**key_args)
 
     @classmethod
@@ -1417,8 +1449,10 @@ class GridMean[T](BaseNode):
         Grid
     width : InputInteger
         Width
+        Default in Blender 5.3: ``1``.
     iterations : InputInteger
         Iterations
+        Default in Blender 5.3: ``1``.
 
     Inputs
     ------
@@ -1460,22 +1494,22 @@ class GridMean[T](BaseNode):
     def __init__(
         self,
         grid: InputAny = UNSET,
-        width: InputInteger = 1,
-        iterations: InputInteger = 1,
+        width: InputInteger = UNSET,
+        iterations: InputInteger = UNSET,
         *,
-        data_type: Literal["FLOAT", "INT", "VECTOR"] = "FLOAT",
+        data_type: Literal["FLOAT", "INT", "VECTOR"] | Unset = UNSET,
     ):
         super().__init__()
         key_args = {"Grid": grid, "Width": width, "Iterations": iterations}
-        self.data_type = data_type
+        self._init_setting("data_type", "data_type", data_type)
         self._establish_links(**key_args)
 
     @classmethod
     def float(
         cls,
         grid: InputFloatGrid = UNSET,
-        width: InputInteger = 1,
-        iterations: InputInteger = 1,
+        width: InputInteger = UNSET,
+        iterations: InputInteger = UNSET,
     ) -> GridMean[FloatSocketGrid]:
         """Create Grid Mean with operation 'Float'."""
         return GridMean(
@@ -1486,8 +1520,8 @@ class GridMean[T](BaseNode):
     def integer(
         cls,
         grid: InputIntegerGrid = UNSET,
-        width: InputInteger = 1,
-        iterations: InputInteger = 1,
+        width: InputInteger = UNSET,
+        iterations: InputInteger = UNSET,
     ) -> GridMean[IntegerSocketGrid]:
         """Create Grid Mean with operation 'Integer'."""
         return GridMean(data_type="INT", grid=grid, width=width, iterations=iterations)
@@ -1496,8 +1530,8 @@ class GridMean[T](BaseNode):
     def vector(
         cls,
         grid: InputVectorGrid = UNSET,
-        width: InputInteger = 1,
-        iterations: InputInteger = 1,
+        width: InputInteger = UNSET,
+        iterations: InputInteger = UNSET,
     ) -> GridMean[VectorSocketGrid]:
         """Create Grid Mean with operation 'Vector'."""
         return GridMean(
@@ -1523,8 +1557,10 @@ class GridMedian[T](BaseNode):
         Grid
     width : InputInteger
         Width
+        Default in Blender 5.3: ``1``.
     iterations : InputInteger
         Iterations
+        Default in Blender 5.3: ``1``.
 
     Inputs
     ------
@@ -1566,22 +1602,22 @@ class GridMedian[T](BaseNode):
     def __init__(
         self,
         grid: InputAny = UNSET,
-        width: InputInteger = 1,
-        iterations: InputInteger = 1,
+        width: InputInteger = UNSET,
+        iterations: InputInteger = UNSET,
         *,
-        data_type: Literal["FLOAT", "INT", "VECTOR"] = "FLOAT",
+        data_type: Literal["FLOAT", "INT", "VECTOR"] | Unset = UNSET,
     ):
         super().__init__()
         key_args = {"Grid": grid, "Width": width, "Iterations": iterations}
-        self.data_type = data_type
+        self._init_setting("data_type", "data_type", data_type)
         self._establish_links(**key_args)
 
     @classmethod
     def float(
         cls,
         grid: InputFloatGrid = UNSET,
-        width: InputInteger = 1,
-        iterations: InputInteger = 1,
+        width: InputInteger = UNSET,
+        iterations: InputInteger = UNSET,
     ) -> GridMedian[FloatSocketGrid]:
         """Create Grid Median with operation 'Float'."""
         return GridMedian(
@@ -1592,8 +1628,8 @@ class GridMedian[T](BaseNode):
     def integer(
         cls,
         grid: InputIntegerGrid = UNSET,
-        width: InputInteger = 1,
-        iterations: InputInteger = 1,
+        width: InputInteger = UNSET,
+        iterations: InputInteger = UNSET,
     ) -> GridMedian[IntegerSocketGrid]:
         """Create Grid Median with operation 'Integer'."""
         return GridMedian(
@@ -1604,8 +1640,8 @@ class GridMedian[T](BaseNode):
     def vector(
         cls,
         grid: InputVectorGrid = UNSET,
-        width: InputInteger = 1,
-        iterations: InputInteger = 1,
+        width: InputInteger = UNSET,
+        iterations: InputInteger = UNSET,
     ) -> GridMedian[VectorSocketGrid]:
         """Create Grid Median with operation 'Vector'."""
         return GridMedian(
@@ -1631,18 +1667,23 @@ class GridSolvePoisson(BaseNode):
         Grid
     max_iterations : InputInteger
         Max Iterations
+        Default in Blender 5.3: ``100``.
     error_threshold : InputFloat
         Error Threshold
+        Default in Blender 5.3: ``0.001``.
     threshold_mode : InputMenu | Literal['Relative', 'Absolute']
         Threshold Mode
+        Default in Blender 5.3: ``"Relative"``.
     boundary : InputMenu | Literal['Fixed', 'Gradient', 'Mixed']
         Boundary
+        Default in Blender 5.3: ``"Fixed"``.
     boundary_value : InputFloat
         Boundary Value
     boundary_gradient : InputVector
         Boundary Gradient
     boundary_factor : InputFloat
         Boundary Factor
+        Default in Blender 5.3: ``0.0``.
 
     Inputs
     ------
@@ -1732,13 +1773,13 @@ class GridSolvePoisson(BaseNode):
     def __init__(
         self,
         grid: InputFloatGrid = UNSET,
-        max_iterations: InputInteger = 100,
-        error_threshold: InputFloat = 0.001,
-        threshold_mode: InputMenu | Literal["Relative", "Absolute"] = "Relative",
-        boundary: InputMenu | Literal["Fixed", "Gradient", "Mixed"] = "Fixed",
+        max_iterations: InputInteger = UNSET,
+        error_threshold: InputFloat = UNSET,
+        threshold_mode: InputMenu | Literal["Relative", "Absolute"] = UNSET,
+        boundary: InputMenu | Literal["Fixed", "Gradient", "Mixed"] = UNSET,
         boundary_value: InputFloat = UNSET,
         boundary_gradient: InputVector = UNSET,
-        boundary_factor: InputFloat = 0.0,
+        boundary_factor: InputFloat = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -1763,6 +1804,7 @@ class GridTopologyBoolean[T](BaseNode):
     ----------
     operation : InputMenu | Literal['Intersect', 'Union', 'Difference']
         Operation
+        Default in Blender 5.3: ``"Intersect"``.
     grid_1 : InputFloatGrid
         Grid 1
     grid_2 : InputFloatGrid
@@ -1807,23 +1849,21 @@ class GridTopologyBoolean[T](BaseNode):
 
     def __init__(
         self,
-        operation: InputMenu
-        | Literal["Intersect", "Union", "Difference"] = "Intersect",
+        operation: InputMenu | Literal["Intersect", "Union", "Difference"] = UNSET,
         grid_1: InputAny = UNSET,
         grid_2: InputAny = UNSET,
         *,
-        data_type: Literal["FLOAT", "INT", "BOOLEAN", "VECTOR"] = "FLOAT",
+        data_type: Literal["FLOAT", "INT", "BOOLEAN", "VECTOR"] | Unset = UNSET,
     ):
         super().__init__()
         key_args = {"Operation": operation, "Grid 1": grid_1, "Grid 2": grid_2}
-        self.data_type = data_type
+        self._init_setting("data_type", "data_type", data_type)
         self._establish_links(**key_args)
 
     @classmethod
     def float(
         cls,
-        operation: InputMenu
-        | Literal["Intersect", "Union", "Difference"] = "Intersect",
+        operation: InputMenu | Literal["Intersect", "Union", "Difference"] = UNSET,
         grid_1: InputFloatGrid = UNSET,
         grid_2: InputFloatGrid = UNSET,
     ) -> GridTopologyBoolean[FloatSocketGrid]:
@@ -1835,8 +1875,7 @@ class GridTopologyBoolean[T](BaseNode):
     @classmethod
     def integer(
         cls,
-        operation: InputMenu
-        | Literal["Intersect", "Union", "Difference"] = "Intersect",
+        operation: InputMenu | Literal["Intersect", "Union", "Difference"] = UNSET,
         grid_1: InputIntegerGrid = UNSET,
         grid_2: InputIntegerGrid = UNSET,
     ) -> GridTopologyBoolean[IntegerSocketGrid]:
@@ -1848,8 +1887,7 @@ class GridTopologyBoolean[T](BaseNode):
     @classmethod
     def boolean(
         cls,
-        operation: InputMenu
-        | Literal["Intersect", "Union", "Difference"] = "Intersect",
+        operation: InputMenu | Literal["Intersect", "Union", "Difference"] = UNSET,
         grid_1: InputBooleanGrid = UNSET,
         grid_2: InputBooleanGrid = UNSET,
     ) -> GridTopologyBoolean[BooleanSocketGrid]:
@@ -1861,8 +1899,7 @@ class GridTopologyBoolean[T](BaseNode):
     @classmethod
     def vector(
         cls,
-        operation: InputMenu
-        | Literal["Intersect", "Union", "Difference"] = "Intersect",
+        operation: InputMenu | Literal["Intersect", "Union", "Difference"] = UNSET,
         grid_1: InputVectorGrid = UNSET,
         grid_2: InputVectorGrid = UNSET,
     ) -> GridTopologyBoolean[VectorSocketGrid]:
@@ -1890,8 +1927,10 @@ class GridToMesh(BaseNode):
         Grid
     threshold : InputFloat
         Threshold
+        Default in Blender 5.3: ``0.1``.
     adaptivity : InputFloat
         Adaptivity
+        Default in Blender 5.3: ``0.0``.
 
     Inputs
     ------
@@ -1933,8 +1972,8 @@ class GridToMesh(BaseNode):
     def __init__(
         self,
         grid: InputFloatGrid = UNSET,
-        threshold: InputFloat = 0.1,
-        adaptivity: InputFloat = 0.0,
+        threshold: InputFloat = UNSET,
+        adaptivity: InputFloat = UNSET,
     ):
         super().__init__()
         key_args = {"Grid": grid, "Threshold": threshold, "Adaptivity": adaptivity}
@@ -2008,11 +2047,11 @@ class GridToPoints[T, TGrid](BaseNode):
         self,
         grid: InputAny = UNSET,
         *,
-        data_type: Literal["FLOAT", "INT", "BOOLEAN", "VECTOR"] = "FLOAT",
+        data_type: Literal["FLOAT", "INT", "BOOLEAN", "VECTOR"] | Unset = UNSET,
     ):
         super().__init__()
         key_args = {"Grid": grid}
-        self.data_type = data_type
+        self._init_setting("data_type", "data_type", data_type)
         self._establish_links(**key_args)
 
     @classmethod
@@ -2062,10 +2101,13 @@ class MeshToDensityGrid(BaseNode):
         Mesh
     density : InputFloat
         Density
+        Default in Blender 5.3: ``1.0``.
     voxel_size : InputFloat
         Voxel Size
+        Default in Blender 5.3: ``0.3``.
     gradient_width : InputFloat
         Gradient Width
+        Default in Blender 5.3: ``0.2``.
 
     Inputs
     ------
@@ -2111,9 +2153,9 @@ class MeshToDensityGrid(BaseNode):
     def __init__(
         self,
         mesh: InputGeometry = UNSET,
-        density: InputFloat = 1.0,
-        voxel_size: InputFloat = 0.3,
-        gradient_width: InputFloat = 0.2,
+        density: InputFloat = UNSET,
+        voxel_size: InputFloat = UNSET,
+        gradient_width: InputFloat = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -2136,8 +2178,10 @@ class MeshToSDFGrid(BaseNode):
         Mesh
     voxel_size : InputFloat
         Voxel Size
+        Default in Blender 5.3: ``0.3``.
     band_width : InputInteger
         Band Width
+        Default in Blender 5.3: ``3``.
 
     Inputs
     ------
@@ -2179,8 +2223,8 @@ class MeshToSDFGrid(BaseNode):
     def __init__(
         self,
         mesh: InputGeometry = UNSET,
-        voxel_size: InputFloat = 0.3,
-        band_width: InputInteger = 3,
+        voxel_size: InputFloat = UNSET,
+        band_width: InputInteger = UNSET,
     ):
         super().__init__()
         key_args = {"Mesh": mesh, "Voxel Size": voxel_size, "Band Width": band_width}
@@ -2198,14 +2242,19 @@ class MeshToVolume(BaseNode):
         Mesh
     density : InputFloat
         Density
+        Default in Blender 5.3: ``1.0``.
     resolution_mode : InputMenu | Literal['Amount', 'Size']
         Resolution Mode
+        Default in Blender 5.3: ``"Amount"``.
     voxel_size : InputFloat
         Voxel Size
+        Default in Blender 5.3: ``0.3``.
     voxel_amount : InputFloat
         Voxel Amount
+        Default in Blender 5.3: ``64.0``.
     interior_band_width : InputFloat
         Interior Band Width
+        Default in Blender 5.3: ``0.2``.
 
     Inputs
     ------
@@ -2259,11 +2308,11 @@ class MeshToVolume(BaseNode):
     def __init__(
         self,
         mesh: InputGeometry = UNSET,
-        density: InputFloat = 1.0,
-        resolution_mode: InputMenu | Literal["Amount", "Size"] = "Amount",
-        voxel_size: InputFloat = 0.3,
-        voxel_amount: InputFloat = 64.0,
-        interior_band_width: InputFloat = 0.2,
+        density: InputFloat = UNSET,
+        resolution_mode: InputMenu | Literal["Amount", "Size"] = UNSET,
+        voxel_size: InputFloat = UNSET,
+        voxel_amount: InputFloat = UNSET,
+        interior_band_width: InputFloat = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -2288,8 +2337,10 @@ class PointsToSDFGrid(BaseNode):
         Points
     radius : InputFloat
         Radius
+        Default in Blender 5.3: ``0.5``.
     voxel_size : InputFloat
         Voxel Size
+        Default in Blender 5.3: ``0.3``.
 
     Inputs
     ------
@@ -2331,8 +2382,8 @@ class PointsToSDFGrid(BaseNode):
     def __init__(
         self,
         points: InputGeometry = UNSET,
-        radius: InputFloat = 0.5,
-        voxel_size: InputFloat = 0.3,
+        radius: InputFloat = UNSET,
+        voxel_size: InputFloat = UNSET,
     ):
         super().__init__()
         key_args = {"Points": points, "Radius": radius, "Voxel Size": voxel_size}
@@ -2350,14 +2401,19 @@ class PointsToVolume(BaseNode):
         Points
     density : InputFloat
         Density
+        Default in Blender 5.3: ``1.0``.
     resolution_mode : InputMenu | Literal['Amount', 'Size']
         Resolution Mode
+        Default in Blender 5.3: ``"Amount"``.
     voxel_size : InputFloat
         Voxel Size
+        Default in Blender 5.3: ``0.3``.
     voxel_amount : InputFloat
         Voxel Amount
+        Default in Blender 5.3: ``64.0``.
     radius : InputFloat
         Radius
+        Default in Blender 5.3: ``0.5``.
 
     Inputs
     ------
@@ -2411,11 +2467,11 @@ class PointsToVolume(BaseNode):
     def __init__(
         self,
         points: InputGeometry = UNSET,
-        density: InputFloat = 1.0,
-        resolution_mode: InputMenu | Literal["Amount", "Size"] = "Amount",
-        voxel_size: InputFloat = 0.3,
-        voxel_amount: InputFloat = 64.0,
-        radius: InputFloat = 0.5,
+        density: InputFloat = UNSET,
+        resolution_mode: InputMenu | Literal["Amount", "Size"] = UNSET,
+        voxel_size: InputFloat = UNSET,
+        voxel_amount: InputFloat = UNSET,
+        radius: InputFloat = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -2440,6 +2496,7 @@ class PruneGrid[T, TGrid](BaseNode):
         Grid
     mode : InputMenu | Literal['Inactive', 'Threshold', 'SDF']
         Mode
+        Default in Blender 5.3: ``"Threshold"``.
     threshold : InputFloat
         Threshold
 
@@ -2483,22 +2540,22 @@ class PruneGrid[T, TGrid](BaseNode):
     def __init__(
         self,
         grid: InputAny = UNSET,
-        mode: InputMenu | Literal["Inactive", "Threshold", "SDF"] = "Threshold",
+        mode: InputMenu | Literal["Inactive", "Threshold", "SDF"] = UNSET,
         threshold: InputAny = UNSET,
         *,
-        data_type: Literal["FLOAT", "INT", "BOOLEAN", "VECTOR"] = "FLOAT",
+        data_type: Literal["FLOAT", "INT", "BOOLEAN", "VECTOR"] | Unset = UNSET,
     ):
         super().__init__()
         key_args = {"Grid": grid, "Mode": mode, "Threshold": threshold}
-        self.data_type = data_type
+        self._init_setting("data_type", "data_type", data_type)
         self._establish_links(**key_args)
 
     @classmethod
     def float(
         cls,
         grid: InputFloatGrid = UNSET,
-        mode: InputMenu | Literal["Inactive", "Threshold", "SDF"] = "Threshold",
-        threshold: InputFloat = 0.01,
+        mode: InputMenu | Literal["Inactive", "Threshold", "SDF"] = UNSET,
+        threshold: InputFloat = UNSET,
     ) -> PruneGrid[FloatSocket, FloatSocketGrid]:
         """Create Prune Grid with operation 'Float'."""
         return PruneGrid(data_type="FLOAT", grid=grid, mode=mode, threshold=threshold)
@@ -2507,8 +2564,8 @@ class PruneGrid[T, TGrid](BaseNode):
     def integer(
         cls,
         grid: InputIntegerGrid = UNSET,
-        mode: InputMenu | Literal["Inactive", "Threshold", "SDF"] = "Threshold",
-        threshold: InputInteger = 0,
+        mode: InputMenu | Literal["Inactive", "Threshold", "SDF"] = UNSET,
+        threshold: InputInteger = UNSET,
     ) -> PruneGrid[IntegerSocket, IntegerSocketGrid]:
         """Create Prune Grid with operation 'Integer'."""
         return PruneGrid(data_type="INT", grid=grid, mode=mode, threshold=threshold)
@@ -2517,7 +2574,7 @@ class PruneGrid[T, TGrid](BaseNode):
     def boolean(
         cls,
         grid: InputBooleanGrid = UNSET,
-        mode: InputMenu | Literal["Inactive", "Threshold", "SDF"] = "Threshold",
+        mode: InputMenu | Literal["Inactive", "Threshold", "SDF"] = UNSET,
     ) -> PruneGrid[BooleanSocket, BooleanSocketGrid]:
         """Create Prune Grid with operation 'Boolean'."""
         return PruneGrid(data_type="BOOLEAN", grid=grid, mode=mode)
@@ -2526,8 +2583,8 @@ class PruneGrid[T, TGrid](BaseNode):
     def vector(
         cls,
         grid: InputVectorGrid = UNSET,
-        mode: InputMenu | Literal["Inactive", "Threshold", "SDF"] = "Threshold",
-        threshold: InputVector = (0.01, 0.01, 0.01),
+        mode: InputMenu | Literal["Inactive", "Threshold", "SDF"] = UNSET,
+        threshold: InputVector = UNSET,
     ) -> PruneGrid[VectorSocket, VectorSocketGrid]:
         """Create Prune Grid with operation 'Vector'."""
         return PruneGrid(data_type="VECTOR", grid=grid, mode=mode, threshold=threshold)
@@ -2551,6 +2608,7 @@ class SDFGridFillet(BaseNode):
         Grid
     iterations : InputInteger
         Iterations
+        Default in Blender 5.3: ``1``.
 
     Inputs
     ------
@@ -2588,7 +2646,7 @@ class SDFGridFillet(BaseNode):
     def __init__(
         self,
         grid: InputFloatGrid = UNSET,
-        iterations: InputInteger = 1,
+        iterations: InputInteger = UNSET,
     ):
         super().__init__()
         key_args = {"Grid": grid, "Iterations": iterations}
@@ -2606,6 +2664,7 @@ class SDFGridLaplacian(BaseNode):
         Grid
     iterations : InputInteger
         Iterations
+        Default in Blender 5.3: ``1``.
 
     Inputs
     ------
@@ -2643,7 +2702,7 @@ class SDFGridLaplacian(BaseNode):
     def __init__(
         self,
         grid: InputFloatGrid = UNSET,
-        iterations: InputInteger = 1,
+        iterations: InputInteger = UNSET,
     ):
         super().__init__()
         key_args = {"Grid": grid, "Iterations": iterations}
@@ -2661,8 +2720,10 @@ class SDFGridMean(BaseNode):
         Grid
     width : InputInteger
         Width
+        Default in Blender 5.3: ``1``.
     iterations : InputInteger
         Iterations
+        Default in Blender 5.3: ``1``.
 
     Inputs
     ------
@@ -2704,8 +2765,8 @@ class SDFGridMean(BaseNode):
     def __init__(
         self,
         grid: InputFloatGrid = UNSET,
-        width: InputInteger = 1,
-        iterations: InputInteger = 1,
+        width: InputInteger = UNSET,
+        iterations: InputInteger = UNSET,
     ):
         super().__init__()
         key_args = {"Grid": grid, "Width": width, "Iterations": iterations}
@@ -2723,6 +2784,7 @@ class SDFGridMeanCurvature(BaseNode):
         Grid
     iterations : InputInteger
         Iterations
+        Default in Blender 5.3: ``1``.
 
     Inputs
     ------
@@ -2760,7 +2822,7 @@ class SDFGridMeanCurvature(BaseNode):
     def __init__(
         self,
         grid: InputFloatGrid = UNSET,
-        iterations: InputInteger = 1,
+        iterations: InputInteger = UNSET,
     ):
         super().__init__()
         key_args = {"Grid": grid, "Iterations": iterations}
@@ -2778,8 +2840,10 @@ class SDFGridMedian(BaseNode):
         Grid
     width : InputInteger
         Width
+        Default in Blender 5.3: ``1``.
     iterations : InputInteger
         Iterations
+        Default in Blender 5.3: ``1``.
 
     Inputs
     ------
@@ -2821,8 +2885,8 @@ class SDFGridMedian(BaseNode):
     def __init__(
         self,
         grid: InputFloatGrid = UNSET,
-        width: InputInteger = 1,
-        iterations: InputInteger = 1,
+        width: InputInteger = UNSET,
+        iterations: InputInteger = UNSET,
     ):
         super().__init__()
         key_args = {"Grid": grid, "Width": width, "Iterations": iterations}
@@ -2840,6 +2904,7 @@ class SDFGridOffset(BaseNode):
         Grid
     distance : InputFloat
         Distance
+        Default in Blender 5.3: ``0.1``.
 
     Inputs
     ------
@@ -2877,7 +2942,7 @@ class SDFGridOffset(BaseNode):
     def __init__(
         self,
         grid: InputFloatGrid = UNSET,
-        distance: InputFloat = 0.1,
+        distance: InputFloat = UNSET,
     ):
         super().__init__()
         key_args = {"Grid": grid, "Distance": distance}
@@ -2897,6 +2962,7 @@ class SampleGrid[T, TGrid](BaseNode):
         Position
     interpolation : InputMenu | Literal['Nearest Neighbor', 'Trilinear', 'Triquadratic', 'Tricubic']
         Interpolation
+        Default in Blender 5.3: ``"Trilinear"``.
 
     Inputs
     ------
@@ -2940,15 +3006,13 @@ class SampleGrid[T, TGrid](BaseNode):
         grid: InputAny = UNSET,
         position: InputVector = UNSET,
         interpolation: InputMenu
-        | Literal[
-            "Nearest Neighbor", "Trilinear", "Triquadratic", "Tricubic"
-        ] = "Trilinear",
+        | Literal["Nearest Neighbor", "Trilinear", "Triquadratic", "Tricubic"] = UNSET,
         *,
-        data_type: Literal["FLOAT", "INT", "BOOLEAN", "VECTOR"] = "FLOAT",
+        data_type: Literal["FLOAT", "INT", "BOOLEAN", "VECTOR"] | Unset = UNSET,
     ):
         super().__init__()
         key_args = {"Grid": grid, "Position": position, "Interpolation": interpolation}
-        self.data_type = data_type
+        self._init_setting("data_type", "data_type", data_type)
         self._establish_links(**key_args)
 
     @classmethod
@@ -2957,9 +3021,7 @@ class SampleGrid[T, TGrid](BaseNode):
         grid: InputFloatGrid = UNSET,
         position: InputVector = UNSET,
         interpolation: InputMenu
-        | Literal[
-            "Nearest Neighbor", "Trilinear", "Triquadratic", "Tricubic"
-        ] = "Trilinear",
+        | Literal["Nearest Neighbor", "Trilinear", "Triquadratic", "Tricubic"] = UNSET,
     ) -> SampleGrid[FloatSocket, FloatSocketGrid]:
         """Create Sample Grid with operation 'Float'."""
         return SampleGrid(
@@ -2972,9 +3034,7 @@ class SampleGrid[T, TGrid](BaseNode):
         grid: InputIntegerGrid = UNSET,
         position: InputVector = UNSET,
         interpolation: InputMenu
-        | Literal[
-            "Nearest Neighbor", "Trilinear", "Triquadratic", "Tricubic"
-        ] = "Trilinear",
+        | Literal["Nearest Neighbor", "Trilinear", "Triquadratic", "Tricubic"] = UNSET,
     ) -> SampleGrid[IntegerSocket, IntegerSocketGrid]:
         """Create Sample Grid with operation 'Integer'."""
         return SampleGrid(
@@ -2987,9 +3047,7 @@ class SampleGrid[T, TGrid](BaseNode):
         grid: InputBooleanGrid = UNSET,
         position: InputVector = UNSET,
         interpolation: InputMenu
-        | Literal[
-            "Nearest Neighbor", "Trilinear", "Triquadratic", "Tricubic"
-        ] = "Trilinear",
+        | Literal["Nearest Neighbor", "Trilinear", "Triquadratic", "Tricubic"] = UNSET,
     ) -> SampleGrid[BooleanSocket, BooleanSocketGrid]:
         """Create Sample Grid with operation 'Boolean'."""
         return SampleGrid(
@@ -3005,9 +3063,7 @@ class SampleGrid[T, TGrid](BaseNode):
         grid: InputVectorGrid = UNSET,
         position: InputVector = UNSET,
         interpolation: InputMenu
-        | Literal[
-            "Nearest Neighbor", "Trilinear", "Triquadratic", "Tricubic"
-        ] = "Trilinear",
+        | Literal["Nearest Neighbor", "Trilinear", "Triquadratic", "Tricubic"] = UNSET,
     ) -> SampleGrid[VectorSocket, VectorSocketGrid]:
         """Create Sample Grid with operation 'Vector'."""
         return SampleGrid(
@@ -3036,10 +3092,13 @@ class SampleGridIndex[T, TGrid](BaseNode):
         Grid
     x : InputInteger
         X
+        Default in Blender 5.3: ``0``.
     y : InputInteger
         Y
+        Default in Blender 5.3: ``0``.
     z : InputInteger
         Z
+        Default in Blender 5.3: ``0``.
 
     Inputs
     ------
@@ -3085,24 +3144,24 @@ class SampleGridIndex[T, TGrid](BaseNode):
     def __init__(
         self,
         grid: InputAny = UNSET,
-        x: InputInteger = 0,
-        y: InputInteger = 0,
-        z: InputInteger = 0,
+        x: InputInteger = UNSET,
+        y: InputInteger = UNSET,
+        z: InputInteger = UNSET,
         *,
-        data_type: Literal["FLOAT", "INT", "BOOLEAN", "VECTOR"] = "FLOAT",
+        data_type: Literal["FLOAT", "INT", "BOOLEAN", "VECTOR"] | Unset = UNSET,
     ):
         super().__init__()
         key_args = {"Grid": grid, "X": x, "Y": y, "Z": z}
-        self.data_type = data_type
+        self._init_setting("data_type", "data_type", data_type)
         self._establish_links(**key_args)
 
     @classmethod
     def float(
         cls,
         grid: InputFloatGrid = UNSET,
-        x: InputInteger = 0,
-        y: InputInteger = 0,
-        z: InputInteger = 0,
+        x: InputInteger = UNSET,
+        y: InputInteger = UNSET,
+        z: InputInteger = UNSET,
     ) -> SampleGridIndex[FloatSocket, FloatSocketGrid]:
         """Create Sample Grid Index with operation 'Float'."""
         return SampleGridIndex(data_type="FLOAT", grid=grid, x=x, y=y, z=z)
@@ -3111,9 +3170,9 @@ class SampleGridIndex[T, TGrid](BaseNode):
     def integer(
         cls,
         grid: InputIntegerGrid = UNSET,
-        x: InputInteger = 0,
-        y: InputInteger = 0,
-        z: InputInteger = 0,
+        x: InputInteger = UNSET,
+        y: InputInteger = UNSET,
+        z: InputInteger = UNSET,
     ) -> SampleGridIndex[IntegerSocket, IntegerSocketGrid]:
         """Create Sample Grid Index with operation 'Integer'."""
         return SampleGridIndex(data_type="INT", grid=grid, x=x, y=y, z=z)
@@ -3122,9 +3181,9 @@ class SampleGridIndex[T, TGrid](BaseNode):
     def boolean(
         cls,
         grid: InputBooleanGrid = UNSET,
-        x: InputInteger = 0,
-        y: InputInteger = 0,
-        z: InputInteger = 0,
+        x: InputInteger = UNSET,
+        y: InputInteger = UNSET,
+        z: InputInteger = UNSET,
     ) -> SampleGridIndex[BooleanSocket, BooleanSocketGrid]:
         """Create Sample Grid Index with operation 'Boolean'."""
         return SampleGridIndex(data_type="BOOLEAN", grid=grid, x=x, y=y, z=z)
@@ -3133,9 +3192,9 @@ class SampleGridIndex[T, TGrid](BaseNode):
     def vector(
         cls,
         grid: InputVectorGrid = UNSET,
-        x: InputInteger = 0,
-        y: InputInteger = 0,
-        z: InputInteger = 0,
+        x: InputInteger = UNSET,
+        y: InputInteger = UNSET,
+        z: InputInteger = UNSET,
     ) -> SampleGridIndex[VectorSocket, VectorSocketGrid]:
         """Create Sample Grid Index with operation 'Vector'."""
         return SampleGridIndex(data_type="VECTOR", grid=grid, x=x, y=y, z=z)
@@ -3161,6 +3220,7 @@ class SetGridBackground[T, TGrid](BaseNode):
         Background
     update_inactive : InputBoolean
         Update Inactive
+        Default in Blender 5.3: ``False``.
 
     Inputs
     ------
@@ -3203,9 +3263,9 @@ class SetGridBackground[T, TGrid](BaseNode):
         self,
         grid: InputAny = UNSET,
         background: InputAny = UNSET,
-        update_inactive: InputBoolean = False,
+        update_inactive: InputBoolean = UNSET,
         *,
-        data_type: Literal["FLOAT", "INT", "BOOLEAN", "VECTOR"] = "FLOAT",
+        data_type: Literal["FLOAT", "INT", "BOOLEAN", "VECTOR"] | Unset = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -3213,15 +3273,15 @@ class SetGridBackground[T, TGrid](BaseNode):
             "Background": background,
             "Update Inactive": update_inactive,
         }
-        self.data_type = data_type
+        self._init_setting("data_type", "data_type", data_type)
         self._establish_links(**key_args)
 
     @classmethod
     def float(
         cls,
         grid: InputFloatGrid = UNSET,
-        background: InputFloat = 0.0,
-        update_inactive: InputBoolean = False,
+        background: InputFloat = UNSET,
+        update_inactive: InputBoolean = UNSET,
     ) -> SetGridBackground[FloatSocket, FloatSocketGrid]:
         """Create Set Grid Background with operation 'Float'."""
         return SetGridBackground(
@@ -3235,8 +3295,8 @@ class SetGridBackground[T, TGrid](BaseNode):
     def integer(
         cls,
         grid: InputIntegerGrid = UNSET,
-        background: InputInteger = 0,
-        update_inactive: InputBoolean = False,
+        background: InputInteger = UNSET,
+        update_inactive: InputBoolean = UNSET,
     ) -> SetGridBackground[IntegerSocket, IntegerSocketGrid]:
         """Create Set Grid Background with operation 'Integer'."""
         return SetGridBackground(
@@ -3250,8 +3310,8 @@ class SetGridBackground[T, TGrid](BaseNode):
     def boolean(
         cls,
         grid: InputBooleanGrid = UNSET,
-        background: InputBoolean = False,
-        update_inactive: InputBoolean = False,
+        background: InputBoolean = UNSET,
+        update_inactive: InputBoolean = UNSET,
     ) -> SetGridBackground[BooleanSocket, BooleanSocketGrid]:
         """Create Set Grid Background with operation 'Boolean'."""
         return SetGridBackground(
@@ -3265,8 +3325,8 @@ class SetGridBackground[T, TGrid](BaseNode):
     def vector(
         cls,
         grid: InputVectorGrid = UNSET,
-        background: InputVector = (0.0, 0.0, 0.0),
-        update_inactive: InputBoolean = False,
+        background: InputVector = UNSET,
+        update_inactive: InputBoolean = UNSET,
     ) -> SetGridBackground[VectorSocket, VectorSocketGrid]:
         """Create Set Grid Background with operation 'Vector'."""
         return SetGridBackground(
@@ -3338,11 +3398,11 @@ class SetGridTransform[T](BaseNode):
         grid: InputAny = UNSET,
         transform: InputMatrix = UNSET,
         *,
-        data_type: Literal["FLOAT", "INT", "BOOLEAN", "VECTOR"] = "FLOAT",
+        data_type: Literal["FLOAT", "INT", "BOOLEAN", "VECTOR"] | Unset = UNSET,
     ):
         super().__init__()
         key_args = {"Grid": grid, "Transform": transform}
-        self.data_type = data_type
+        self._init_setting("data_type", "data_type", data_type)
         self._establish_links(**key_args)
 
     @classmethod
@@ -3392,6 +3452,7 @@ class StoreNamedGrid[T](BaseNode):
         Volume
     name : InputString
         Name
+        Default in Blender 5.3: ``""``.
     grid : InputFloatGrid
         Grid
 
@@ -3435,21 +3496,21 @@ class StoreNamedGrid[T](BaseNode):
     def __init__(
         self,
         volume: InputGeometry = UNSET,
-        name: InputString = "",
+        name: InputString = UNSET,
         grid: InputAny = UNSET,
         *,
-        data_type: Literal["BOOLEAN", "FLOAT", "INT", "VECTOR_FLOAT"] = "FLOAT",
+        data_type: Literal["BOOLEAN", "FLOAT", "INT", "VECTOR_FLOAT"] | Unset = UNSET,
     ):
         super().__init__()
         key_args = {"Volume": volume, "Name": name, "Grid": grid}
-        self.data_type = data_type
+        self._init_setting("data_type", "data_type", data_type)
         self._establish_links(**key_args)
 
     @classmethod
     def boolean(
         cls,
         volume: InputGeometry = UNSET,
-        name: InputString = "",
+        name: InputString = UNSET,
         grid: InputBooleanGrid = UNSET,
     ) -> StoreNamedGrid[BooleanSocketGrid]:
         """Create Store Named Grid with operation 'Boolean'. Boolean"""
@@ -3459,7 +3520,7 @@ class StoreNamedGrid[T](BaseNode):
     def float(
         cls,
         volume: InputGeometry = UNSET,
-        name: InputString = "",
+        name: InputString = UNSET,
         grid: InputFloatGrid = UNSET,
     ) -> StoreNamedGrid[FloatSocketGrid]:
         """Create Store Named Grid with operation 'Float'. Single precision float"""
@@ -3469,7 +3530,7 @@ class StoreNamedGrid[T](BaseNode):
     def integer(
         cls,
         volume: InputGeometry = UNSET,
-        name: InputString = "",
+        name: InputString = UNSET,
         grid: InputIntegerGrid = UNSET,
     ) -> StoreNamedGrid[IntegerSocketGrid]:
         """Create Store Named Grid with operation 'Integer'. 32-bit integer"""
@@ -3479,7 +3540,7 @@ class StoreNamedGrid[T](BaseNode):
     def vector(
         cls,
         volume: InputGeometry = UNSET,
-        name: InputString = "",
+        name: InputString = UNSET,
         grid: InputVectorGrid = UNSET,
     ) -> StoreNamedGrid[VectorSocketGrid]:
         """Create Store Named Grid with operation 'Vector'. 3D float vector"""
@@ -3506,18 +3567,25 @@ class VolumeCube(BaseNode):
     ----------
     density : InputFloat
         Density
+        Default in Blender 5.3: ``1.0``.
     background : InputFloat
         Background
+        Default in Blender 5.3: ``0.0``.
     min : InputVector
         Min
+        Default in Blender 5.3: ``(-1.0, -1.0, -1.0)``.
     max : InputVector
         Max
+        Default in Blender 5.3: ``(1.0, 1.0, 1.0)``.
     resolution_x : InputInteger
         Resolution X
+        Default in Blender 5.3: ``32``.
     resolution_y : InputInteger
         Resolution Y
+        Default in Blender 5.3: ``32``.
     resolution_z : InputInteger
         Resolution Z
+        Default in Blender 5.3: ``32``.
 
     Inputs
     ------
@@ -3574,13 +3642,13 @@ class VolumeCube(BaseNode):
 
     def __init__(
         self,
-        density: InputFloat = 1.0,
-        background: InputFloat = 0.0,
-        min: InputVector = (-1.0, -1.0, -1.0),
-        max: InputVector = (1.0, 1.0, 1.0),
-        resolution_x: InputInteger = 32,
-        resolution_y: InputInteger = 32,
-        resolution_z: InputInteger = 32,
+        density: InputFloat = UNSET,
+        background: InputFloat = UNSET,
+        min: InputVector = UNSET,
+        max: InputVector = UNSET,
+        resolution_x: InputInteger = UNSET,
+        resolution_y: InputInteger = UNSET,
+        resolution_z: InputInteger = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -3606,14 +3674,19 @@ class VolumeToMesh(BaseNode):
         Volume
     resolution_mode : InputMenu | Literal['Grid', 'Amount', 'Size']
         Resolution Mode
+        Default in Blender 5.3: ``"Grid"``.
     voxel_size : InputFloat
         Voxel Size
+        Default in Blender 5.3: ``0.3``.
     voxel_amount : InputFloat
         Voxel Amount
+        Default in Blender 5.3: ``64.0``.
     threshold : InputFloat
         Threshold
+        Default in Blender 5.3: ``0.1``.
     adaptivity : InputFloat
         Adaptivity
+        Default in Blender 5.3: ``0.0``.
 
     Inputs
     ------
@@ -3667,11 +3740,11 @@ class VolumeToMesh(BaseNode):
     def __init__(
         self,
         volume: InputGeometry = UNSET,
-        resolution_mode: InputMenu | Literal["Grid", "Amount", "Size"] = "Grid",
-        voxel_size: InputFloat = 0.3,
-        voxel_amount: InputFloat = 64.0,
-        threshold: InputFloat = 0.1,
-        adaptivity: InputFloat = 0.0,
+        resolution_mode: InputMenu | Literal["Grid", "Amount", "Size"] = UNSET,
+        voxel_size: InputFloat = UNSET,
+        voxel_amount: InputFloat = UNSET,
+        threshold: InputFloat = UNSET,
+        adaptivity: InputFloat = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -3728,11 +3801,11 @@ class VoxelizeGrid[T](BaseNode):
         self,
         grid: InputAny = UNSET,
         *,
-        data_type: Literal["FLOAT", "INT", "BOOLEAN", "VECTOR"] = "FLOAT",
+        data_type: Literal["FLOAT", "INT", "BOOLEAN", "VECTOR"] | Unset = UNSET,
     ):
         super().__init__()
         key_args = {"Grid": grid}
-        self.data_type = data_type
+        self._init_setting("data_type", "data_type", data_type)
         self._establish_links(**key_args)
 
     @classmethod

@@ -32,7 +32,7 @@ from functools import cache
 from importlib.resources import files
 from typing import Any
 
-__all__ = ["Divergence", "catalog", "divergences", "versions"]
+__all__ = ["Divergence", "catalog", "defaults", "divergences", "versions"]
 
 _FILE = re.compile(r"blender-(\d+)\.(\d+)\.json")
 
@@ -66,6 +66,20 @@ def catalog(version: tuple[int, int] | str) -> dict[str, Any]:
         known = ", ".join(f"{a}.{b}" for a, b in versions())
         raise LookupError(f"No catalog for Blender {major}.{minor}; there are: {known}")
     return json.loads(entry.read_text())
+
+
+def defaults(version: tuple[int, int] | str):
+    """A context manager: trees built inside take the defaults of Blender
+    ``version`` for every parameter their script leaves out, over what the
+    project declares (``[tool.nodebpy] defaults``, the extension's
+    ``blender_version_min``, ``[tool.nodebpy] blender``)::
+
+        with nodebpy.targets.defaults("5.3"), g.tree():
+            ...
+    """
+    from ._bake import defaults as _defaults
+
+    return _defaults(version)
 
 
 @dataclass(frozen=True)

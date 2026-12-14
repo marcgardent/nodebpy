@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import math
 from typing import TYPE_CHECKING, Literal
 
 import bpy
@@ -22,6 +21,7 @@ from ...types import (
     InputImage,
     InputInteger,
     InputVector,
+    Unset,
 )
 
 
@@ -35,22 +35,31 @@ class BrickTexture(BaseNode):
         Vector
     color1 : InputColor
         Color1
+        Default in Blender 5.3: ``(0.8, 0.8, 0.8, 1.0)``.
     color2 : InputColor
         Color2
+        Default in Blender 5.3: ``(0.2, 0.2, 0.2, 1.0)``.
     mortar : InputColor
         Mortar
+        Default in Blender 5.3: ``(0.0, 0.0, 0.0, 1.0)``.
     scale : InputFloat
         Scale
+        Default in Blender 5.3: ``5.0``.
     mortar_size : InputFloat
         Mortar Size
+        Default in Blender 5.3: ``0.02``.
     mortar_smooth : InputFloat
         Mortar Smooth
+        Default in Blender 5.3: ``0.1``.
     bias : InputFloat
         Bias
+        Default in Blender 5.3: ``0.0``.
     brick_width : InputFloat
         Brick Width
+        Default in Blender 5.3: ``0.5``.
     row_height : InputFloat
         Row Height
+        Default in Blender 5.3: ``0.25``.
 
     Inputs
     ------
@@ -124,20 +133,20 @@ class BrickTexture(BaseNode):
     def __init__(
         self,
         vector: InputVector = UNSET,
-        color1: InputColor = (0.8, 0.8, 0.8, 1.0),
-        color2: InputColor = (0.2, 0.2, 0.2, 1.0),
-        mortar: InputColor = (0.0, 0.0, 0.0, 1.0),
-        scale: InputFloat = 5.0,
-        mortar_size: InputFloat = 0.02,
-        mortar_smooth: InputFloat = 0.1,
-        bias: InputFloat = 0.0,
-        brick_width: InputFloat = 0.5,
-        row_height: InputFloat = 0.25,
+        color1: InputColor = UNSET,
+        color2: InputColor = UNSET,
+        mortar: InputColor = UNSET,
+        scale: InputFloat = UNSET,
+        mortar_size: InputFloat = UNSET,
+        mortar_smooth: InputFloat = UNSET,
+        bias: InputFloat = UNSET,
+        brick_width: InputFloat = UNSET,
+        row_height: InputFloat = UNSET,
         *,
-        offset_frequency: int = 2,
-        squash_frequency: int = 2,
-        offset: float = 0.5,
-        squash: float = 1.0,
+        offset_frequency: int | Unset = UNSET,
+        squash_frequency: int | Unset = UNSET,
+        offset: float | Unset = UNSET,
+        squash: float | Unset = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -152,10 +161,10 @@ class BrickTexture(BaseNode):
             "Brick Width": brick_width,
             "Row Height": row_height,
         }
-        self.offset_frequency = offset_frequency
-        self.squash_frequency = squash_frequency
-        self.offset = offset
-        self.squash = squash
+        self._init_setting("offset_frequency", "offset_frequency", offset_frequency)
+        self._init_setting("squash_frequency", "squash_frequency", squash_frequency)
+        self._init_setting("offset", "offset", offset)
+        self._init_setting("squash", "squash", squash)
         self._establish_links(**key_args)
 
     @property
@@ -201,10 +210,13 @@ class CheckerTexture(BaseNode):
         Vector
     color1 : InputColor
         Color1
+        Default in Blender 5.3: ``(0.8, 0.8, 0.8, 1.0)``.
     color2 : InputColor
         Color2
+        Default in Blender 5.3: ``(0.2, 0.2, 0.2, 1.0)``.
     scale : InputFloat
         Scale
+        Default in Blender 5.3: ``5.0``.
 
     Inputs
     ------
@@ -254,9 +266,9 @@ class CheckerTexture(BaseNode):
     def __init__(
         self,
         vector: InputVector = UNSET,
-        color1: InputColor = (0.8, 0.8, 0.8, 1.0),
-        color2: InputColor = (0.2, 0.2, 0.2, 1.0),
-        scale: InputFloat = 5.0,
+        color1: InputColor = UNSET,
+        color2: InputColor = UNSET,
+        scale: InputFloat = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -279,14 +291,19 @@ class GaborTexture(BaseNode):
         Vector
     scale : InputFloat
         Scale
+        Default in Blender 5.3: ``5.0``.
     frequency : InputFloat
         Frequency
+        Default in Blender 5.3: ``2.0``.
     anisotropy : InputFloat
         Anisotropy
+        Default in Blender 5.3: ``1.0``.
     orientation_2d : InputFloat
         Orientation
+        Default in Blender 5.3: ``math.pi / 4``.
     orientation_3d : InputVector
         Orientation
+        Default in Blender 5.3: ``(1.4142135, 1.4142135, 0.0)``.
 
     Inputs
     ------
@@ -348,13 +365,13 @@ class GaborTexture(BaseNode):
     def __init__(
         self,
         vector: InputVector = UNSET,
-        scale: InputFloat = 5.0,
-        frequency: InputFloat = 2.0,
-        anisotropy: InputFloat = 1.0,
-        orientation_2d: InputFloat = math.pi / 4,
-        orientation_3d: InputVector = (1.4142135, 1.4142135, 0.0),
+        scale: InputFloat = UNSET,
+        frequency: InputFloat = UNSET,
+        anisotropy: InputFloat = UNSET,
+        orientation_2d: InputFloat = UNSET,
+        orientation_3d: InputVector = UNSET,
         *,
-        gabor_type: Literal["2D", "3D"] = "2D",
+        gabor_type: Literal["2D", "3D"] | Unset = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -365,17 +382,17 @@ class GaborTexture(BaseNode):
             "Orientation 2D": orientation_2d,
             "Orientation 3D": orientation_3d,
         }
-        self.gabor_type = gabor_type
+        self._init_setting("gabor_type", "gabor_type", gabor_type)
         self._establish_links(**key_args)
 
     @classmethod
     def type_2d(
         cls,
         vector: InputVector = UNSET,
-        scale: InputFloat = 5.0,
-        frequency: InputFloat = 2.0,
-        anisotropy: InputFloat = 1.0,
-        orientation_2d: InputFloat = math.pi / 4,
+        scale: InputFloat = UNSET,
+        frequency: InputFloat = UNSET,
+        anisotropy: InputFloat = UNSET,
+        orientation_2d: InputFloat = UNSET,
     ) -> GaborTexture:
         """Create Gabor Texture with operation '2D'. Use the 2D vector (X, Y) as input. The Z component is ignored."""
         return cls(
@@ -391,10 +408,10 @@ class GaborTexture(BaseNode):
     def type_3d(
         cls,
         vector: InputVector = UNSET,
-        scale: InputFloat = 5.0,
-        frequency: InputFloat = 2.0,
-        anisotropy: InputFloat = 1.0,
-        orientation_3d: InputVector = (1.4142135, 1.4142135, 0.0),
+        scale: InputFloat = UNSET,
+        frequency: InputFloat = UNSET,
+        anisotropy: InputFloat = UNSET,
+        orientation_3d: InputVector = UNSET,
     ) -> GaborTexture:
         """Create Gabor Texture with operation '3D'. Use the 3D vector (X, Y, Z) as input"""
         return cls(
@@ -469,11 +486,12 @@ class GradientTexture(BaseNode):
             "SPHERICAL",
             "QUADRATIC_SPHERE",
             "RADIAL",
-        ] = "LINEAR",
+        ]
+        | Unset = UNSET,
     ):
         super().__init__()
         key_args = {"Vector": vector}
-        self.gradient_type = gradient_type
+        self._init_setting("gradient_type", "gradient_type", gradient_type)
         self._establish_links(**key_args)
 
     @classmethod
@@ -553,6 +571,7 @@ class ImageTexture(BaseNode):
         Vector
     frame : InputInteger
         Frame
+        Default in Blender 5.3: ``0``.
 
     Inputs
     ------
@@ -599,15 +618,15 @@ class ImageTexture(BaseNode):
         self,
         image: InputImage = UNSET,
         vector: InputVector = UNSET,
-        frame: InputInteger = 0,
+        frame: InputInteger = UNSET,
         *,
-        interpolation: Literal["Linear", "Closest", "Cubic"] = "Linear",
-        extension: Literal["REPEAT", "EXTEND", "CLIP", "MIRROR"] = "REPEAT",
+        interpolation: Literal["Linear", "Closest", "Cubic"] | Unset = UNSET,
+        extension: Literal["REPEAT", "EXTEND", "CLIP", "MIRROR"] | Unset = UNSET,
     ):
         super().__init__()
         key_args = {"Image": image, "Vector": vector, "Frame": frame}
-        self.interpolation = interpolation
-        self.extension = extension
+        self._init_setting("interpolation", "interpolation", interpolation)
+        self._init_setting("extension", "extension", extension)
         self._establish_links(**key_args)
 
     @property
@@ -637,8 +656,10 @@ class MagicTexture(BaseNode):
         Vector
     scale : InputFloat
         Scale
+        Default in Blender 5.3: ``5.0``.
     distortion : InputFloat
         Distortion
+        Default in Blender 5.3: ``1.0``.
 
     Inputs
     ------
@@ -684,14 +705,14 @@ class MagicTexture(BaseNode):
     def __init__(
         self,
         vector: InputVector = UNSET,
-        scale: InputFloat = 5.0,
-        distortion: InputFloat = 1.0,
+        scale: InputFloat = UNSET,
+        distortion: InputFloat = UNSET,
         *,
-        turbulence_depth: int = 2,
+        turbulence_depth: int | Unset = UNSET,
     ):
         super().__init__()
         key_args = {"Vector": vector, "Scale": scale, "Distortion": distortion}
-        self.turbulence_depth = turbulence_depth
+        self._init_setting("turbulence_depth", "turbulence_depth", turbulence_depth)
         self._establish_links(**key_args)
 
     @property
@@ -713,20 +734,28 @@ class NoiseTexture(BaseNode):
         Vector
     w : InputFloat
         W
+        Default in Blender 5.3: ``0.0``.
     scale : InputFloat
         Scale
+        Default in Blender 5.3: ``5.0``.
     detail : InputFloat
         Detail
+        Default in Blender 5.3: ``2.0``.
     roughness : InputFloat
         Roughness
+        Default in Blender 5.3: ``0.5``.
     lacunarity : InputFloat
         Lacunarity
+        Default in Blender 5.3: ``2.0``.
     offset : InputFloat
         Offset
+        Default in Blender 5.3: ``0.0``.
     gain : InputFloat
         Gain
+        Default in Blender 5.3: ``1.0``.
     distortion : InputFloat
         Distortion
+        Default in Blender 5.3: ``0.0``.
 
     Inputs
     ------
@@ -796,14 +825,14 @@ class NoiseTexture(BaseNode):
     def __init__(
         self,
         vector: InputVector = UNSET,
-        w: InputFloat = 0.0,
-        scale: InputFloat = 5.0,
-        detail: InputFloat = 2.0,
-        roughness: InputFloat = 0.5,
-        lacunarity: InputFloat = 2.0,
-        offset: InputFloat = 0.0,
-        gain: InputFloat = 1.0,
-        distortion: InputFloat = 0.0,
+        w: InputFloat = UNSET,
+        scale: InputFloat = UNSET,
+        detail: InputFloat = UNSET,
+        roughness: InputFloat = UNSET,
+        lacunarity: InputFloat = UNSET,
+        offset: InputFloat = UNSET,
+        gain: InputFloat = UNSET,
+        distortion: InputFloat = UNSET,
         *,
         noise_dimensions: Literal["1D", "2D", "3D", "4D"] | None = None,
         noise_type: Literal[
@@ -812,8 +841,9 @@ class NoiseTexture(BaseNode):
             "HYBRID_MULTIFRACTAL",
             "FBM",
             "HETERO_TERRAIN",
-        ] = "FBM",
-        normalize: bool = True,
+        ]
+        | Unset = UNSET,
+        normalize: bool | Unset = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -829,19 +859,19 @@ class NoiseTexture(BaseNode):
         }
         if noise_dimensions is not None:
             self.noise_dimensions = noise_dimensions
-        self.noise_type = noise_type
-        self.normalize = normalize
+        self._init_setting("noise_type", "noise_type", noise_type)
+        self._init_setting("normalize", "normalize", normalize)
         self._establish_links(**key_args)
 
     @classmethod
     def multifractal(
         cls,
         vector: InputVector = UNSET,
-        scale: InputFloat = 5.0,
-        detail: InputFloat = 2.0,
-        roughness: InputFloat = 0.5,
-        lacunarity: InputFloat = 2.0,
-        distortion: InputFloat = 0.0,
+        scale: InputFloat = UNSET,
+        detail: InputFloat = UNSET,
+        roughness: InputFloat = UNSET,
+        lacunarity: InputFloat = UNSET,
+        distortion: InputFloat = UNSET,
         *,
         noise_dimensions: Literal["1D", "2D", "3D", "4D"] | None = None,
     ) -> NoiseTexture:
@@ -861,13 +891,13 @@ class NoiseTexture(BaseNode):
     def ridged_multifractal(
         cls,
         vector: InputVector = UNSET,
-        scale: InputFloat = 5.0,
-        detail: InputFloat = 2.0,
-        roughness: InputFloat = 0.5,
-        lacunarity: InputFloat = 2.0,
-        offset: InputFloat = 0.0,
-        gain: InputFloat = 1.0,
-        distortion: InputFloat = 0.0,
+        scale: InputFloat = UNSET,
+        detail: InputFloat = UNSET,
+        roughness: InputFloat = UNSET,
+        lacunarity: InputFloat = UNSET,
+        offset: InputFloat = UNSET,
+        gain: InputFloat = UNSET,
+        distortion: InputFloat = UNSET,
         *,
         noise_dimensions: Literal["1D", "2D", "3D", "4D"] | None = None,
     ) -> NoiseTexture:
@@ -889,13 +919,13 @@ class NoiseTexture(BaseNode):
     def hybrid_multifractal(
         cls,
         vector: InputVector = UNSET,
-        scale: InputFloat = 5.0,
-        detail: InputFloat = 2.0,
-        roughness: InputFloat = 0.5,
-        lacunarity: InputFloat = 2.0,
-        offset: InputFloat = 0.0,
-        gain: InputFloat = 1.0,
-        distortion: InputFloat = 0.0,
+        scale: InputFloat = UNSET,
+        detail: InputFloat = UNSET,
+        roughness: InputFloat = UNSET,
+        lacunarity: InputFloat = UNSET,
+        offset: InputFloat = UNSET,
+        gain: InputFloat = UNSET,
+        distortion: InputFloat = UNSET,
         *,
         noise_dimensions: Literal["1D", "2D", "3D", "4D"] | None = None,
     ) -> NoiseTexture:
@@ -917,14 +947,14 @@ class NoiseTexture(BaseNode):
     def fbm(
         cls,
         vector: InputVector = UNSET,
-        scale: InputFloat = 5.0,
-        detail: InputFloat = 2.0,
-        roughness: InputFloat = 0.5,
-        lacunarity: InputFloat = 2.0,
-        distortion: InputFloat = 0.0,
+        scale: InputFloat = UNSET,
+        detail: InputFloat = UNSET,
+        roughness: InputFloat = UNSET,
+        lacunarity: InputFloat = UNSET,
+        distortion: InputFloat = UNSET,
         *,
         noise_dimensions: Literal["1D", "2D", "3D", "4D"] | None = None,
-        normalize: bool = True,
+        normalize: bool | Unset = UNSET,
     ) -> NoiseTexture:
         """Create Noise Texture with operation 'fBM'. The standard fractal Perlin noise"""
         return cls(
@@ -943,12 +973,12 @@ class NoiseTexture(BaseNode):
     def hetero_terrain(
         cls,
         vector: InputVector = UNSET,
-        scale: InputFloat = 5.0,
-        detail: InputFloat = 2.0,
-        roughness: InputFloat = 0.5,
-        lacunarity: InputFloat = 2.0,
-        offset: InputFloat = 0.0,
-        distortion: InputFloat = 0.0,
+        scale: InputFloat = UNSET,
+        detail: InputFloat = UNSET,
+        roughness: InputFloat = UNSET,
+        lacunarity: InputFloat = UNSET,
+        offset: InputFloat = UNSET,
+        distortion: InputFloat = UNSET,
         *,
         noise_dimensions: Literal["1D", "2D", "3D", "4D"] | None = None,
     ) -> NoiseTexture:
@@ -1017,20 +1047,28 @@ class VoronoiTexture(BaseNode):
         Vector
     w : InputFloat
         W
+        Default in Blender 5.3: ``0.0``.
     scale : InputFloat
         Scale
+        Default in Blender 5.3: ``5.0``.
     detail : InputFloat
         Detail
+        Default in Blender 5.3: ``0.0``.
     roughness : InputFloat
         Roughness
+        Default in Blender 5.3: ``0.5``.
     lacunarity : InputFloat
         Lacunarity
+        Default in Blender 5.3: ``2.0``.
     smoothness : InputFloat
         Smoothness
+        Default in Blender 5.3: ``1.0``.
     exponent : InputFloat
         Exponent
+        Default in Blender 5.3: ``0.5``.
     randomness : InputFloat
         Randomness
+        Default in Blender 5.3: ``1.0``.
 
     Inputs
     ------
@@ -1112,23 +1150,21 @@ class VoronoiTexture(BaseNode):
     def __init__(
         self,
         vector: InputVector = UNSET,
-        w: InputFloat = 0.0,
-        scale: InputFloat = 5.0,
-        detail: InputFloat = 0.0,
-        roughness: InputFloat = 0.5,
-        lacunarity: InputFloat = 2.0,
-        smoothness: InputFloat = 1.0,
-        exponent: InputFloat = 0.5,
-        randomness: InputFloat = 1.0,
+        w: InputFloat = UNSET,
+        scale: InputFloat = UNSET,
+        detail: InputFloat = UNSET,
+        roughness: InputFloat = UNSET,
+        lacunarity: InputFloat = UNSET,
+        smoothness: InputFloat = UNSET,
+        exponent: InputFloat = UNSET,
+        randomness: InputFloat = UNSET,
         *,
         voronoi_dimensions: Literal["1D", "2D", "3D", "4D"] | None = None,
-        distance: Literal[
-            "EUCLIDEAN", "MANHATTAN", "CHEBYCHEV", "MINKOWSKI"
-        ] = "EUCLIDEAN",
-        feature: Literal[
-            "F1", "F2", "SMOOTH_F1", "DISTANCE_TO_EDGE", "N_SPHERE_RADIUS"
-        ] = "F1",
-        normalize: bool = False,
+        distance: Literal["EUCLIDEAN", "MANHATTAN", "CHEBYCHEV", "MINKOWSKI"]
+        | Unset = UNSET,
+        feature: Literal["F1", "F2", "SMOOTH_F1", "DISTANCE_TO_EDGE", "N_SPHERE_RADIUS"]
+        | Unset = UNSET,
+        normalize: bool | Unset = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -1144,9 +1180,9 @@ class VoronoiTexture(BaseNode):
         }
         if voronoi_dimensions is not None:
             self.voronoi_dimensions = voronoi_dimensions
-        self.distance = distance
-        self.feature = feature
-        self.normalize = normalize
+        self._init_setting("distance", "distance", distance)
+        self._init_setting("feature", "feature", feature)
+        self._init_setting("normalize", "normalize", normalize)
         self._establish_links(**key_args)
 
     @property
@@ -1199,16 +1235,22 @@ class WaveTexture(BaseNode):
         Vector
     scale : InputFloat
         Scale
+        Default in Blender 5.3: ``5.0``.
     distortion : InputFloat
         Distortion
+        Default in Blender 5.3: ``0.0``.
     detail : InputFloat
         Detail
+        Default in Blender 5.3: ``2.0``.
     detail_scale : InputFloat
         Detail Scale
+        Default in Blender 5.3: ``1.0``.
     detail_roughness : InputFloat
         Detail Roughness
+        Default in Blender 5.3: ``0.5``.
     phase_offset : InputFloat
         Phase Offset
+        Default in Blender 5.3: ``0.0``.
 
     Inputs
     ------
@@ -1270,17 +1312,17 @@ class WaveTexture(BaseNode):
     def __init__(
         self,
         vector: InputVector = UNSET,
-        scale: InputFloat = 5.0,
-        distortion: InputFloat = 0.0,
-        detail: InputFloat = 2.0,
-        detail_scale: InputFloat = 1.0,
-        detail_roughness: InputFloat = 0.5,
-        phase_offset: InputFloat = 0.0,
+        scale: InputFloat = UNSET,
+        distortion: InputFloat = UNSET,
+        detail: InputFloat = UNSET,
+        detail_scale: InputFloat = UNSET,
+        detail_roughness: InputFloat = UNSET,
+        phase_offset: InputFloat = UNSET,
         *,
-        wave_type: Literal["BANDS", "RINGS"] = "BANDS",
-        bands_direction: Literal["X", "Y", "Z", "DIAGONAL"] = "X",
-        rings_direction: Literal["X", "Y", "Z", "SPHERICAL"] = "X",
-        wave_profile: Literal["SIN", "SAW", "TRI"] = "SIN",
+        wave_type: Literal["BANDS", "RINGS"] | Unset = UNSET,
+        bands_direction: Literal["X", "Y", "Z", "DIAGONAL"] | Unset = UNSET,
+        rings_direction: Literal["X", "Y", "Z", "SPHERICAL"] | Unset = UNSET,
+        wave_profile: Literal["SIN", "SAW", "TRI"] | Unset = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -1292,25 +1334,25 @@ class WaveTexture(BaseNode):
             "Detail Roughness": detail_roughness,
             "Phase Offset": phase_offset,
         }
-        self.wave_type = wave_type
-        self.bands_direction = bands_direction
-        self.rings_direction = rings_direction
-        self.wave_profile = wave_profile
+        self._init_setting("wave_type", "wave_type", wave_type)
+        self._init_setting("bands_direction", "bands_direction", bands_direction)
+        self._init_setting("rings_direction", "rings_direction", rings_direction)
+        self._init_setting("wave_profile", "wave_profile", wave_profile)
         self._establish_links(**key_args)
 
     @classmethod
     def bands(
         cls,
         vector: InputVector = UNSET,
-        scale: InputFloat = 5.0,
-        distortion: InputFloat = 0.0,
-        detail: InputFloat = 2.0,
-        detail_scale: InputFloat = 1.0,
-        detail_roughness: InputFloat = 0.5,
-        phase_offset: InputFloat = 0.0,
+        scale: InputFloat = UNSET,
+        distortion: InputFloat = UNSET,
+        detail: InputFloat = UNSET,
+        detail_scale: InputFloat = UNSET,
+        detail_roughness: InputFloat = UNSET,
+        phase_offset: InputFloat = UNSET,
         *,
-        bands_direction: Literal["X", "Y", "Z", "DIAGONAL"] = "X",
-        wave_profile: Literal["SIN", "SAW", "TRI"] = "SIN",
+        bands_direction: Literal["X", "Y", "Z", "DIAGONAL"] | Unset = UNSET,
+        wave_profile: Literal["SIN", "SAW", "TRI"] | Unset = UNSET,
     ) -> WaveTexture:
         """Create Wave Texture with operation 'Bands'. Use standard wave texture in bands"""
         return cls(
@@ -1330,15 +1372,15 @@ class WaveTexture(BaseNode):
     def rings(
         cls,
         vector: InputVector = UNSET,
-        scale: InputFloat = 5.0,
-        distortion: InputFloat = 0.0,
-        detail: InputFloat = 2.0,
-        detail_scale: InputFloat = 1.0,
-        detail_roughness: InputFloat = 0.5,
-        phase_offset: InputFloat = 0.0,
+        scale: InputFloat = UNSET,
+        distortion: InputFloat = UNSET,
+        detail: InputFloat = UNSET,
+        detail_scale: InputFloat = UNSET,
+        detail_roughness: InputFloat = UNSET,
+        phase_offset: InputFloat = UNSET,
         *,
-        rings_direction: Literal["X", "Y", "Z", "SPHERICAL"] = "X",
-        wave_profile: Literal["SIN", "SAW", "TRI"] = "SIN",
+        rings_direction: Literal["X", "Y", "Z", "SPHERICAL"] | Unset = UNSET,
+        wave_profile: Literal["SIN", "SAW", "TRI"] | Unset = UNSET,
     ) -> WaveTexture:
         """Create Wave Texture with operation 'Rings'. Use wave texture in rings"""
         return cls(
@@ -1397,6 +1439,7 @@ class WhiteNoiseTexture(BaseNode):
         Vector
     w : InputFloat
         W
+        Default in Blender 5.3: ``0.0``.
 
     Inputs
     ------
@@ -1438,7 +1481,7 @@ class WhiteNoiseTexture(BaseNode):
     def __init__(
         self,
         vector: InputVector = UNSET,
-        w: InputFloat = 0.0,
+        w: InputFloat = UNSET,
         *,
         noise_dimensions: Literal["1D", "2D", "3D", "4D"] | None = None,
     ):

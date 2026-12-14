@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import math
 from typing import TYPE_CHECKING, ClassVar, Literal
 
 import bpy
@@ -47,6 +46,7 @@ from ...types import (
     InputStringList,
     InputVector,
     InputVectorList,
+    Unset,
 )
 from .._mixins import _BakeMixin, _HandleModeMixin
 
@@ -59,24 +59,34 @@ class Arc(BaseNode):
     ----------
     resolution : InputInteger
         Resolution
+        Default in Blender 5.3: ``16``.
     start : InputVector
         Start
+        Default in Blender 5.3: ``(-1.0, 0.0, 0.0)``.
     middle : InputVector
         Middle
+        Default in Blender 5.3: ``(0.0, 2.0, 0.0)``.
     end : InputVector
         End
+        Default in Blender 5.3: ``(1.0, 0.0, 0.0)``.
     radius : InputFloat
         Radius
+        Default in Blender 5.3: ``1.0``.
     start_angle : InputFloat
         Start Angle
+        Default in Blender 5.3: ``0.0``.
     sweep_angle : InputFloat
         Sweep Angle
+        Default in Blender 5.3: ``7 * math.pi / 4``.
     offset_angle : InputFloat
         Offset Angle
+        Default in Blender 5.3: ``0.0``.
     connect_center : InputBoolean
         Connect Center
+        Default in Blender 5.3: ``False``.
     invert_arc : InputBoolean
         Invert Arc
+        Default in Blender 5.3: ``False``.
 
     Inputs
     ------
@@ -157,18 +167,18 @@ class Arc(BaseNode):
 
     def __init__(
         self,
-        resolution: InputInteger = 16,
-        start: InputVector = (-1.0, 0.0, 0.0),
-        middle: InputVector = (0.0, 2.0, 0.0),
-        end: InputVector = (1.0, 0.0, 0.0),
-        radius: InputFloat = 1.0,
-        start_angle: InputFloat = 0.0,
-        sweep_angle: InputFloat = 7 * math.pi / 4,
-        offset_angle: InputFloat = 0.0,
-        connect_center: InputBoolean = False,
-        invert_arc: InputBoolean = False,
+        resolution: InputInteger = UNSET,
+        start: InputVector = UNSET,
+        middle: InputVector = UNSET,
+        end: InputVector = UNSET,
+        radius: InputFloat = UNSET,
+        start_angle: InputFloat = UNSET,
+        sweep_angle: InputFloat = UNSET,
+        offset_angle: InputFloat = UNSET,
+        connect_center: InputBoolean = UNSET,
+        invert_arc: InputBoolean = UNSET,
         *,
-        mode: Literal["POINTS", "RADIUS"] = "RADIUS",
+        mode: Literal["POINTS", "RADIUS"] | Unset = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -183,19 +193,19 @@ class Arc(BaseNode):
             "Connect Center": connect_center,
             "Invert Arc": invert_arc,
         }
-        self.mode = mode
+        self._init_setting("mode", "mode", mode)
         self._establish_links(**key_args)
 
     @classmethod
     def points(
         cls,
-        resolution: InputInteger = 16,
-        start: InputVector = (-1.0, 0.0, 0.0),
-        middle: InputVector = (0.0, 2.0, 0.0),
-        end: InputVector = (1.0, 0.0, 0.0),
-        offset_angle: InputFloat = 0.0,
-        connect_center: InputBoolean = False,
-        invert_arc: InputBoolean = False,
+        resolution: InputInteger = UNSET,
+        start: InputVector = UNSET,
+        middle: InputVector = UNSET,
+        end: InputVector = UNSET,
+        offset_angle: InputFloat = UNSET,
+        connect_center: InputBoolean = UNSET,
+        invert_arc: InputBoolean = UNSET,
     ) -> Arc:
         """Create Arc with operation 'Points'. Define arc by 3 points on circle. Arc is calculated between start and end points"""
         return cls(
@@ -212,12 +222,12 @@ class Arc(BaseNode):
     @classmethod
     def radius(
         cls,
-        resolution: InputInteger = 16,
-        radius: InputFloat = 1.0,
-        start_angle: InputFloat = 0.0,
-        sweep_angle: InputFloat = 7 * math.pi / 4,
-        connect_center: InputBoolean = False,
-        invert_arc: InputBoolean = False,
+        resolution: InputInteger = UNSET,
+        radius: InputFloat = UNSET,
+        start_angle: InputFloat = UNSET,
+        sweep_angle: InputFloat = UNSET,
+        connect_center: InputBoolean = UNSET,
+        invert_arc: InputBoolean = UNSET,
     ) -> Arc:
         """Create Arc with operation 'Radius'. Define radius with a float"""
         return cls(
@@ -281,6 +291,7 @@ class BoundingBox(BaseNode):
         Geometry
     use_radius : InputBoolean
         Use Radius
+        Default in Blender 5.3: ``True``.
 
     Inputs
     ------
@@ -326,7 +337,7 @@ class BoundingBox(BaseNode):
     def __init__(
         self,
         geometry: InputGeometry = UNSET,
-        use_radius: InputBoolean = True,
+        use_radius: InputBoolean = UNSET,
     ):
         super().__init__()
         key_args = {"Geometry": geometry, "Use Radius": use_radius}
@@ -342,14 +353,19 @@ class BezierSegment(BaseNode):
     ----------
     resolution : InputInteger
         Resolution
+        Default in Blender 5.3: ``16``.
     start : InputVector
         Start
+        Default in Blender 5.3: ``(-1.0, 0.0, 0.0)``.
     start_handle : InputVector
         Start Handle
+        Default in Blender 5.3: ``(-0.5, 0.5, 0.0)``.
     end_handle : InputVector
         End Handle
+        Default in Blender 5.3: ``(0.0, 0.0, 0.0)``.
     end : InputVector
         End
+        Default in Blender 5.3: ``(1.0, 0.0, 0.0)``.
 
     Inputs
     ------
@@ -398,13 +414,13 @@ class BezierSegment(BaseNode):
 
     def __init__(
         self,
-        resolution: InputInteger = 16,
-        start: InputVector = (-1.0, 0.0, 0.0),
-        start_handle: InputVector = (-0.5, 0.5, 0.0),
-        end_handle: InputVector = (0.0, 0.0, 0.0),
-        end: InputVector = (1.0, 0.0, 0.0),
+        resolution: InputInteger = UNSET,
+        start: InputVector = UNSET,
+        start_handle: InputVector = UNSET,
+        end_handle: InputVector = UNSET,
+        end: InputVector = UNSET,
         *,
-        mode: Literal["POSITION", "OFFSET"] = "POSITION",
+        mode: Literal["POSITION", "OFFSET"] | Unset = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -414,17 +430,17 @@ class BezierSegment(BaseNode):
             "End Handle": end_handle,
             "End": end,
         }
-        self.mode = mode
+        self._init_setting("mode", "mode", mode)
         self._establish_links(**key_args)
 
     @classmethod
     def position(
         cls,
-        resolution: InputInteger = 16,
-        start: InputVector = (-1.0, 0.0, 0.0),
-        start_handle: InputVector = (-0.5, 0.5, 0.0),
-        end_handle: InputVector = (0.0, 0.0, 0.0),
-        end: InputVector = (1.0, 0.0, 0.0),
+        resolution: InputInteger = UNSET,
+        start: InputVector = UNSET,
+        start_handle: InputVector = UNSET,
+        end_handle: InputVector = UNSET,
+        end: InputVector = UNSET,
     ) -> BezierSegment:
         """Create Bézier Segment with operation 'Position'. The start and end handles are fixed positions"""
         return cls(
@@ -439,11 +455,11 @@ class BezierSegment(BaseNode):
     @classmethod
     def offset(
         cls,
-        resolution: InputInteger = 16,
-        start: InputVector = (-1.0, 0.0, 0.0),
-        start_handle: InputVector = (-0.5, 0.5, 0.0),
-        end_handle: InputVector = (0.0, 0.0, 0.0),
-        end: InputVector = (1.0, 0.0, 0.0),
+        resolution: InputInteger = UNSET,
+        start: InputVector = UNSET,
+        start_handle: InputVector = UNSET,
+        end_handle: InputVector = UNSET,
+        end: InputVector = UNSET,
     ) -> BezierSegment:
         """Create Bézier Segment with operation 'Offset'. The start and end handles are offsets from the spline's control points"""
         return cls(
@@ -472,16 +488,22 @@ class Cone(BaseNode):
     ----------
     vertices : InputInteger
         Vertices
+        Default in Blender 5.3: ``32``.
     side_segments : InputInteger
         Side Segments
+        Default in Blender 5.3: ``1``.
     fill_segments : InputInteger
         Fill Segments
+        Default in Blender 5.3: ``1``.
     radius_top : InputFloat
         Radius Top
+        Default in Blender 5.3: ``0.0``.
     radius_bottom : InputFloat
         Radius Bottom
+        Default in Blender 5.3: ``1.0``.
     depth : InputFloat
         Depth
+        Default in Blender 5.3: ``2.0``.
 
     Inputs
     ------
@@ -550,14 +572,14 @@ class Cone(BaseNode):
 
     def __init__(
         self,
-        vertices: InputInteger = 32,
-        side_segments: InputInteger = 1,
-        fill_segments: InputInteger = 1,
-        radius_top: InputFloat = 0.0,
-        radius_bottom: InputFloat = 1.0,
-        depth: InputFloat = 2.0,
+        vertices: InputInteger = UNSET,
+        side_segments: InputInteger = UNSET,
+        fill_segments: InputInteger = UNSET,
+        radius_top: InputFloat = UNSET,
+        radius_bottom: InputFloat = UNSET,
+        depth: InputFloat = UNSET,
         *,
-        fill_type: Literal["NONE", "NGON", "TRIANGLE_FAN"] = "NGON",
+        fill_type: Literal["NONE", "NGON", "TRIANGLE_FAN"] | Unset = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -568,17 +590,17 @@ class Cone(BaseNode):
             "Radius Bottom": radius_bottom,
             "Depth": depth,
         }
-        self.fill_type = fill_type
+        self._init_setting("fill_type", "fill_type", fill_type)
         self._establish_links(**key_args)
 
     @classmethod
     def none(
         cls,
-        vertices: InputInteger = 32,
-        side_segments: InputInteger = 1,
-        radius_top: InputFloat = 0.0,
-        radius_bottom: InputFloat = 1.0,
-        depth: InputFloat = 2.0,
+        vertices: InputInteger = UNSET,
+        side_segments: InputInteger = UNSET,
+        radius_top: InputFloat = UNSET,
+        radius_bottom: InputFloat = UNSET,
+        depth: InputFloat = UNSET,
     ) -> Cone:
         """Create Cone with operation 'None'."""
         return cls(
@@ -593,12 +615,12 @@ class Cone(BaseNode):
     @classmethod
     def n_gon(
         cls,
-        vertices: InputInteger = 32,
-        side_segments: InputInteger = 1,
-        fill_segments: InputInteger = 1,
-        radius_top: InputFloat = 0.0,
-        radius_bottom: InputFloat = 1.0,
-        depth: InputFloat = 2.0,
+        vertices: InputInteger = UNSET,
+        side_segments: InputInteger = UNSET,
+        fill_segments: InputInteger = UNSET,
+        radius_top: InputFloat = UNSET,
+        radius_bottom: InputFloat = UNSET,
+        depth: InputFloat = UNSET,
     ) -> Cone:
         """Create Cone with operation 'N-Gon'."""
         return cls(
@@ -614,12 +636,12 @@ class Cone(BaseNode):
     @classmethod
     def triangles(
         cls,
-        vertices: InputInteger = 32,
-        side_segments: InputInteger = 1,
-        fill_segments: InputInteger = 1,
-        radius_top: InputFloat = 0.0,
-        radius_bottom: InputFloat = 1.0,
-        depth: InputFloat = 2.0,
+        vertices: InputInteger = UNSET,
+        side_segments: InputInteger = UNSET,
+        fill_segments: InputInteger = UNSET,
+        radius_top: InputFloat = UNSET,
+        radius_bottom: InputFloat = UNSET,
+        depth: InputFloat = UNSET,
     ) -> Cone:
         """Create Cone with operation 'Triangles'."""
         return cls(
@@ -749,12 +771,16 @@ class Cube(BaseNode):
     ----------
     size : InputVector
         Size
+        Default in Blender 5.3: ``(1.0, 1.0, 1.0)``.
     vertices_x : InputInteger
         Vertices X
+        Default in Blender 5.3: ``2``.
     vertices_y : InputInteger
         Vertices Y
+        Default in Blender 5.3: ``2``.
     vertices_z : InputInteger
         Vertices Z
+        Default in Blender 5.3: ``2``.
 
     Inputs
     ------
@@ -803,10 +829,10 @@ class Cube(BaseNode):
 
     def __init__(
         self,
-        size: InputVector = (1.0, 1.0, 1.0),
-        vertices_x: InputInteger = 2,
-        vertices_y: InputInteger = 2,
-        vertices_z: InputInteger = 2,
+        size: InputVector = UNSET,
+        vertices_x: InputInteger = UNSET,
+        vertices_y: InputInteger = UNSET,
+        vertices_z: InputInteger = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -827,14 +853,19 @@ class CurveCircle(BaseNode):
     ----------
     resolution : InputInteger
         Resolution
+        Default in Blender 5.3: ``32``.
     point_1 : InputVector
         Point 1
+        Default in Blender 5.3: ``(-1.0, 0.0, 0.0)``.
     point_2 : InputVector
         Point 2
+        Default in Blender 5.3: ``(0.0, 1.0, 0.0)``.
     point_3 : InputVector
         Point 3
+        Default in Blender 5.3: ``(1.0, 0.0, 0.0)``.
     radius : InputFloat
         Radius
+        Default in Blender 5.3: ``1.0``.
 
     Inputs
     ------
@@ -887,13 +918,13 @@ class CurveCircle(BaseNode):
 
     def __init__(
         self,
-        resolution: InputInteger = 32,
-        point_1: InputVector = (-1.0, 0.0, 0.0),
-        point_2: InputVector = (0.0, 1.0, 0.0),
-        point_3: InputVector = (1.0, 0.0, 0.0),
-        radius: InputFloat = 1.0,
+        resolution: InputInteger = UNSET,
+        point_1: InputVector = UNSET,
+        point_2: InputVector = UNSET,
+        point_3: InputVector = UNSET,
+        radius: InputFloat = UNSET,
         *,
-        mode: Literal["POINTS", "RADIUS"] = "RADIUS",
+        mode: Literal["POINTS", "RADIUS"] | Unset = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -903,16 +934,16 @@ class CurveCircle(BaseNode):
             "Point 3": point_3,
             "Radius": radius,
         }
-        self.mode = mode
+        self._init_setting("mode", "mode", mode)
         self._establish_links(**key_args)
 
     @classmethod
     def points(
         cls,
-        resolution: InputInteger = 32,
-        point_1: InputVector = (-1.0, 0.0, 0.0),
-        point_2: InputVector = (0.0, 1.0, 0.0),
-        point_3: InputVector = (1.0, 0.0, 0.0),
+        resolution: InputInteger = UNSET,
+        point_1: InputVector = UNSET,
+        point_2: InputVector = UNSET,
+        point_3: InputVector = UNSET,
     ) -> CurveCircle:
         """Create Curve Circle with operation 'Points'. Define the radius and location with three points"""
         return cls(
@@ -925,7 +956,7 @@ class CurveCircle(BaseNode):
 
     @classmethod
     def radius(
-        cls, resolution: InputInteger = 32, radius: InputFloat = 1.0
+        cls, resolution: InputInteger = UNSET, radius: InputFloat = UNSET
     ) -> CurveCircle:
         """Create Curve Circle with operation 'Radius'. Define the radius with a float"""
         return cls(mode="RADIUS", resolution=resolution, radius=radius)
@@ -992,12 +1023,16 @@ class CurveLine(BaseNode):
     ----------
     start : InputVector
         Start
+        Default in Blender 5.3: ``(0.0, 0.0, 0.0)``.
     end : InputVector
         End
+        Default in Blender 5.3: ``(0.0, 0.0, 1.0)``.
     direction : InputVector
         Direction
+        Default in Blender 5.3: ``(0.0, 0.0, 1.0)``.
     length : InputFloat
         Length
+        Default in Blender 5.3: ``1.0``.
 
     Inputs
     ------
@@ -1042,12 +1077,12 @@ class CurveLine(BaseNode):
 
     def __init__(
         self,
-        start: InputVector = (0.0, 0.0, 0.0),
-        end: InputVector = (0.0, 0.0, 1.0),
-        direction: InputVector = (0.0, 0.0, 1.0),
-        length: InputFloat = 1.0,
+        start: InputVector = UNSET,
+        end: InputVector = UNSET,
+        direction: InputVector = UNSET,
+        length: InputFloat = UNSET,
         *,
-        mode: Literal["POINTS", "DIRECTION"] = "POINTS",
+        mode: Literal["POINTS", "DIRECTION"] | Unset = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -1056,22 +1091,20 @@ class CurveLine(BaseNode):
             "Direction": direction,
             "Length": length,
         }
-        self.mode = mode
+        self._init_setting("mode", "mode", mode)
         self._establish_links(**key_args)
 
     @classmethod
-    def points(
-        cls, start: InputVector = (0.0, 0.0, 0.0), end: InputVector = (0.0, 0.0, 1.0)
-    ) -> CurveLine:
+    def points(cls, start: InputVector = UNSET, end: InputVector = UNSET) -> CurveLine:
         """Create Curve Line with operation 'Points'. Define the start and end points of the line"""
         return cls(mode="POINTS", start=start, end=end)
 
     @classmethod
     def direction(
         cls,
-        start: InputVector = (0.0, 0.0, 0.0),
-        direction: InputVector = (0.0, 0.0, 1.0),
-        length: InputFloat = 1.0,
+        start: InputVector = UNSET,
+        direction: InputVector = UNSET,
+        length: InputFloat = UNSET,
     ) -> CurveLine:
         """Create Curve Line with operation 'Direction'. Define a line with a start point, direction and length"""
         return cls(mode="DIRECTION", start=start, direction=direction, length=length)
@@ -1097,12 +1130,16 @@ class CurveToMesh(BaseNode):
         Profile Curve
     scale : InputFloat
         Scale
+        Default in Blender 5.3: ``1.0``.
     fill_caps : InputBoolean
         Fill Caps
+        Default in Blender 5.3: ``False``.
     miter_scale : InputBoolean
         Miter Scale
+        Default in Blender 5.3: ``False``.
     miter_scale_limit : InputFloat
         Miter Scale Limit
+        Default in Blender 5.3: ``3 * math.pi / 4``.
 
     Inputs
     ------
@@ -1157,10 +1194,10 @@ class CurveToMesh(BaseNode):
         self,
         curve: InputGeometry = UNSET,
         profile_curve: InputGeometry = UNSET,
-        scale: InputFloat = 1.0,
-        fill_caps: InputBoolean = False,
-        miter_scale: InputBoolean = False,
-        miter_scale_limit: InputFloat = 3 * math.pi / 4,
+        scale: InputFloat = UNSET,
+        fill_caps: InputBoolean = UNSET,
+        miter_scale: InputBoolean = UNSET,
+        miter_scale_limit: InputFloat = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -1185,8 +1222,10 @@ class CurveToPoints(BaseNode):
         Curve
     count : InputInteger
         Count
+        Default in Blender 5.3: ``10``.
     length : InputFloat
         Length
+        Default in Blender 5.3: ``0.1``.
 
     Inputs
     ------
@@ -1240,14 +1279,14 @@ class CurveToPoints(BaseNode):
     def __init__(
         self,
         curve: InputGeometry = UNSET,
-        count: InputInteger = 10,
-        length: InputFloat = 0.1,
+        count: InputInteger = UNSET,
+        length: InputFloat = UNSET,
         *,
-        mode: Literal["EVALUATED", "COUNT", "LENGTH"] = "COUNT",
+        mode: Literal["EVALUATED", "COUNT", "LENGTH"] | Unset = UNSET,
     ):
         super().__init__()
         key_args = {"Curve": curve, "Count": count, "Length": length}
-        self.mode = mode
+        self._init_setting("mode", "mode", mode)
         self._establish_links(**key_args)
 
     @classmethod
@@ -1257,14 +1296,14 @@ class CurveToPoints(BaseNode):
 
     @classmethod
     def count(
-        cls, curve: InputGeometry = UNSET, count: InputInteger = 10
+        cls, curve: InputGeometry = UNSET, count: InputInteger = UNSET
     ) -> CurveToPoints:
         """Create Curve to Points with operation 'Count'. Sample each spline by evenly distributing the specified number of points"""
         return cls(mode="COUNT", curve=curve, count=count)
 
     @classmethod
     def length(
-        cls, curve: InputGeometry = UNSET, length: InputFloat = 0.1
+        cls, curve: InputGeometry = UNSET, length: InputFloat = UNSET
     ) -> CurveToPoints:
         """Create Curve to Points with operation 'Length'. Sample each spline by splitting it into segments with the specified length"""
         return cls(mode="LENGTH", curve=curve, length=length)
@@ -1290,6 +1329,7 @@ class CurvesToGreasePencil(BaseNode):
         Selection
     instances_as_layers : InputBoolean
         Instances as Layers
+        Default in Blender 5.3: ``True``.
 
     Inputs
     ------
@@ -1332,7 +1372,7 @@ class CurvesToGreasePencil(BaseNode):
         self,
         curves: InputGeometry = UNSET,
         selection: InputBoolean = UNSET,
-        instances_as_layers: InputBoolean = True,
+        instances_as_layers: InputBoolean = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -1352,14 +1392,19 @@ class Cylinder(BaseNode):
     ----------
     vertices : InputInteger
         Vertices
+        Default in Blender 5.3: ``32``.
     side_segments : InputInteger
         Side Segments
+        Default in Blender 5.3: ``1``.
     fill_segments : InputInteger
         Fill Segments
+        Default in Blender 5.3: ``1``.
     radius : InputFloat
         Radius
+        Default in Blender 5.3: ``1.0``.
     depth : InputFloat
         Depth
+        Default in Blender 5.3: ``2.0``.
 
     Inputs
     ------
@@ -1424,13 +1469,13 @@ class Cylinder(BaseNode):
 
     def __init__(
         self,
-        vertices: InputInteger = 32,
-        side_segments: InputInteger = 1,
-        fill_segments: InputInteger = 1,
-        radius: InputFloat = 1.0,
-        depth: InputFloat = 2.0,
+        vertices: InputInteger = UNSET,
+        side_segments: InputInteger = UNSET,
+        fill_segments: InputInteger = UNSET,
+        radius: InputFloat = UNSET,
+        depth: InputFloat = UNSET,
         *,
-        fill_type: Literal["NONE", "NGON", "TRIANGLE_FAN"] = "NGON",
+        fill_type: Literal["NONE", "NGON", "TRIANGLE_FAN"] | Unset = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -1440,16 +1485,16 @@ class Cylinder(BaseNode):
             "Radius": radius,
             "Depth": depth,
         }
-        self.fill_type = fill_type
+        self._init_setting("fill_type", "fill_type", fill_type)
         self._establish_links(**key_args)
 
     @classmethod
     def none(
         cls,
-        vertices: InputInteger = 32,
-        side_segments: InputInteger = 1,
-        radius: InputFloat = 1.0,
-        depth: InputFloat = 2.0,
+        vertices: InputInteger = UNSET,
+        side_segments: InputInteger = UNSET,
+        radius: InputFloat = UNSET,
+        depth: InputFloat = UNSET,
     ) -> Cylinder:
         """Create Cylinder with operation 'None'."""
         return cls(
@@ -1463,11 +1508,11 @@ class Cylinder(BaseNode):
     @classmethod
     def n_gon(
         cls,
-        vertices: InputInteger = 32,
-        side_segments: InputInteger = 1,
-        fill_segments: InputInteger = 1,
-        radius: InputFloat = 1.0,
-        depth: InputFloat = 2.0,
+        vertices: InputInteger = UNSET,
+        side_segments: InputInteger = UNSET,
+        fill_segments: InputInteger = UNSET,
+        radius: InputFloat = UNSET,
+        depth: InputFloat = UNSET,
     ) -> Cylinder:
         """Create Cylinder with operation 'N-Gon'."""
         return cls(
@@ -1482,11 +1527,11 @@ class Cylinder(BaseNode):
     @classmethod
     def triangles(
         cls,
-        vertices: InputInteger = 32,
-        side_segments: InputInteger = 1,
-        fill_segments: InputInteger = 1,
-        radius: InputFloat = 1.0,
-        depth: InputFloat = 2.0,
+        vertices: InputInteger = UNSET,
+        side_segments: InputInteger = UNSET,
+        fill_segments: InputInteger = UNSET,
+        radius: InputFloat = UNSET,
+        depth: InputFloat = UNSET,
     ) -> Cylinder:
         """Create Cylinder with operation 'Triangles'."""
         return cls(
@@ -1601,15 +1646,14 @@ class DeleteGeometry(BaseNode):
         geometry: InputGeometry = UNSET,
         selection: InputBoolean = UNSET,
         *,
-        mode: Literal["ALL", "EDGE_FACE", "ONLY_FACE"] = "ALL",
-        domain: Literal[
-            "POINT", "EDGE", "FACE", "CURVE", "INSTANCE", "LAYER"
-        ] = "POINT",
+        mode: Literal["ALL", "EDGE_FACE", "ONLY_FACE"] | Unset = UNSET,
+        domain: Literal["POINT", "EDGE", "FACE", "CURVE", "INSTANCE", "LAYER"]
+        | Unset = UNSET,
     ):
         super().__init__()
         key_args = {"Geometry": geometry, "Selection": selection}
-        self.mode = mode
-        self.domain = domain
+        self._init_setting("mode", "mode", mode)
+        self._init_setting("domain", "domain", domain)
         self._establish_links(**key_args)
 
     @classmethod
@@ -1618,9 +1662,8 @@ class DeleteGeometry(BaseNode):
         geometry: InputGeometry = UNSET,
         selection: InputBoolean = UNSET,
         *,
-        domain: Literal[
-            "POINT", "EDGE", "FACE", "CURVE", "INSTANCE", "LAYER"
-        ] = "POINT",
+        domain: Literal["POINT", "EDGE", "FACE", "CURVE", "INSTANCE", "LAYER"]
+        | Unset = UNSET,
     ) -> DeleteGeometry:
         """Create Delete Geometry with operation 'All'."""
         return cls(mode="ALL", geometry=geometry, selection=selection, domain=domain)
@@ -1631,9 +1674,8 @@ class DeleteGeometry(BaseNode):
         geometry: InputGeometry = UNSET,
         selection: InputBoolean = UNSET,
         *,
-        domain: Literal[
-            "POINT", "EDGE", "FACE", "CURVE", "INSTANCE", "LAYER"
-        ] = "POINT",
+        domain: Literal["POINT", "EDGE", "FACE", "CURVE", "INSTANCE", "LAYER"]
+        | Unset = UNSET,
     ) -> DeleteGeometry:
         """Create Delete Geometry with operation 'Only Edges & Faces'."""
         return cls(
@@ -1646,9 +1688,8 @@ class DeleteGeometry(BaseNode):
         geometry: InputGeometry = UNSET,
         selection: InputBoolean = UNSET,
         *,
-        domain: Literal[
-            "POINT", "EDGE", "FACE", "CURVE", "INSTANCE", "LAYER"
-        ] = "POINT",
+        domain: Literal["POINT", "EDGE", "FACE", "CURVE", "INSTANCE", "LAYER"]
+        | Unset = UNSET,
     ) -> DeleteGeometry:
         """Create Delete Geometry with operation 'Only Faces'."""
         return cls(
@@ -1661,7 +1702,7 @@ class DeleteGeometry(BaseNode):
         geometry: InputGeometry = UNSET,
         selection: InputBoolean = UNSET,
         *,
-        mode: Literal["ALL", "EDGE_FACE", "ONLY_FACE"] = "ALL",
+        mode: Literal["ALL", "EDGE_FACE", "ONLY_FACE"] | Unset = UNSET,
     ) -> DeleteGeometry:
         """Create Delete Geometry with operation 'Point'. Vertex or point"""
         return cls(domain="POINT", geometry=geometry, selection=selection, mode=mode)
@@ -1672,7 +1713,7 @@ class DeleteGeometry(BaseNode):
         geometry: InputGeometry = UNSET,
         selection: InputBoolean = UNSET,
         *,
-        mode: Literal["ALL", "EDGE_FACE", "ONLY_FACE"] = "ALL",
+        mode: Literal["ALL", "EDGE_FACE", "ONLY_FACE"] | Unset = UNSET,
     ) -> DeleteGeometry:
         """Create Delete Geometry with operation 'Edge'. Mesh edge"""
         return cls(domain="EDGE", geometry=geometry, selection=selection, mode=mode)
@@ -1683,7 +1724,7 @@ class DeleteGeometry(BaseNode):
         geometry: InputGeometry = UNSET,
         selection: InputBoolean = UNSET,
         *,
-        mode: Literal["ALL", "EDGE_FACE", "ONLY_FACE"] = "ALL",
+        mode: Literal["ALL", "EDGE_FACE", "ONLY_FACE"] | Unset = UNSET,
     ) -> DeleteGeometry:
         """Create Delete Geometry with operation 'Face'. Mesh face"""
         return cls(domain="FACE", geometry=geometry, selection=selection, mode=mode)
@@ -1740,14 +1781,19 @@ class DistributePointsOnFaces(BaseNode):
         Selection
     distance_min : InputFloat
         Distance Min
+        Default in Blender 5.3: ``0.0``.
     density_max : InputFloat
         Density Max
+        Default in Blender 5.3: ``10.0``.
     density : InputFloat
         Density
+        Default in Blender 5.3: ``10.0``.
     density_factor : InputFloat
         Density Factor
+        Default in Blender 5.3: ``1.0``.
     seed : InputInteger
         Seed
+        Default in Blender 5.3: ``0``.
 
     Inputs
     ------
@@ -1814,14 +1860,14 @@ class DistributePointsOnFaces(BaseNode):
         self,
         mesh: InputGeometry = UNSET,
         selection: InputBoolean = UNSET,
-        distance_min: InputFloat = 0.0,
-        density_max: InputFloat = 10.0,
-        density: InputFloat = 10.0,
-        density_factor: InputFloat = 1.0,
-        seed: InputInteger = 0,
+        distance_min: InputFloat = UNSET,
+        density_max: InputFloat = UNSET,
+        density: InputFloat = UNSET,
+        density_factor: InputFloat = UNSET,
+        seed: InputInteger = UNSET,
         *,
-        distribute_method: Literal["RANDOM", "POISSON"] = "RANDOM",
-        use_legacy_normal: bool = False,
+        distribute_method: Literal["RANDOM", "POISSON"] | Unset = UNSET,
+        use_legacy_normal: bool | Unset = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -1833,8 +1879,8 @@ class DistributePointsOnFaces(BaseNode):
             "Density Factor": density_factor,
             "Seed": seed,
         }
-        self.distribute_method = distribute_method
-        self.use_legacy_normal = use_legacy_normal
+        self._init_setting("distribute_method", "distribute_method", distribute_method)
+        self._init_setting("use_legacy_normal", "use_legacy_normal", use_legacy_normal)
         self._establish_links(**key_args)
 
     @property
@@ -1864,6 +1910,7 @@ class DualMesh(BaseNode):
         Mesh
     keep_boundaries : InputBoolean
         Keep Boundaries
+        Default in Blender 5.3: ``False``.
 
     Inputs
     ------
@@ -1901,7 +1948,7 @@ class DualMesh(BaseNode):
     def __init__(
         self,
         mesh: InputGeometry = UNSET,
-        keep_boundaries: InputBoolean = False,
+        keep_boundaries: InputBoolean = UNSET,
     ):
         super().__init__()
         key_args = {"Mesh": mesh, "Keep Boundaries": keep_boundaries}
@@ -1921,6 +1968,7 @@ class DuplicateElements(BaseNode):
         Selection
     amount : InputInteger
         Amount
+        Default in Blender 5.3: ``1``.
 
     Inputs
     ------
@@ -1967,15 +2015,14 @@ class DuplicateElements(BaseNode):
         self,
         geometry: InputGeometry = UNSET,
         selection: InputBoolean = UNSET,
-        amount: InputInteger = 1,
+        amount: InputInteger = UNSET,
         *,
-        domain: Literal[
-            "POINT", "EDGE", "FACE", "SPLINE", "LAYER", "INSTANCE"
-        ] = "POINT",
+        domain: Literal["POINT", "EDGE", "FACE", "SPLINE", "LAYER", "INSTANCE"]
+        | Unset = UNSET,
     ):
         super().__init__()
         key_args = {"Geometry": geometry, "Selection": selection, "Amount": amount}
-        self.domain = domain
+        self._init_setting("domain", "domain", domain)
         self._establish_links(**key_args)
 
     @classmethod
@@ -1983,7 +2030,7 @@ class DuplicateElements(BaseNode):
         cls,
         geometry: InputGeometry = UNSET,
         selection: InputBoolean = UNSET,
-        amount: InputInteger = 1,
+        amount: InputInteger = UNSET,
     ) -> DuplicateElements:
         """Create Duplicate Elements with operation 'Point'."""
         return cls(
@@ -1995,7 +2042,7 @@ class DuplicateElements(BaseNode):
         cls,
         geometry: InputGeometry = UNSET,
         selection: InputBoolean = UNSET,
-        amount: InputInteger = 1,
+        amount: InputInteger = UNSET,
     ) -> DuplicateElements:
         """Create Duplicate Elements with operation 'Edge'."""
         return cls(domain="EDGE", geometry=geometry, selection=selection, amount=amount)
@@ -2005,7 +2052,7 @@ class DuplicateElements(BaseNode):
         cls,
         geometry: InputGeometry = UNSET,
         selection: InputBoolean = UNSET,
-        amount: InputInteger = 1,
+        amount: InputInteger = UNSET,
     ) -> DuplicateElements:
         """Create Duplicate Elements with operation 'Face'."""
         return cls(domain="FACE", geometry=geometry, selection=selection, amount=amount)
@@ -2015,7 +2062,7 @@ class DuplicateElements(BaseNode):
         cls,
         geometry: InputGeometry = UNSET,
         selection: InputBoolean = UNSET,
-        amount: InputInteger = 1,
+        amount: InputInteger = UNSET,
     ) -> DuplicateElements:
         """Create Duplicate Elements with operation 'Spline'."""
         return cls(
@@ -2027,7 +2074,7 @@ class DuplicateElements(BaseNode):
         cls,
         geometry: InputGeometry = UNSET,
         selection: InputBoolean = UNSET,
-        amount: InputInteger = 1,
+        amount: InputInteger = UNSET,
     ) -> DuplicateElements:
         """Create Duplicate Elements with operation 'Layer'."""
         return cls(
@@ -2039,7 +2086,7 @@ class DuplicateElements(BaseNode):
         cls,
         geometry: InputGeometry = UNSET,
         selection: InputBoolean = UNSET,
-        amount: InputInteger = 1,
+        amount: InputInteger = UNSET,
     ) -> DuplicateElements:
         """Create Duplicate Elements with operation 'Instance'."""
         return cls(
@@ -2137,8 +2184,10 @@ class ExtrudeMesh(BaseNode):
         Offset
     offset_scale : InputFloat
         Offset Scale
+        Default in Blender 5.3: ``1.0``.
     individual : InputBoolean
         Individual
+        Default in Blender 5.3: ``True``.
 
     Inputs
     ------
@@ -2198,10 +2247,10 @@ class ExtrudeMesh(BaseNode):
         mesh: InputGeometry = UNSET,
         selection: InputBoolean = UNSET,
         offset: InputVector = UNSET,
-        offset_scale: InputFloat = 1.0,
-        individual: InputBoolean = True,
+        offset_scale: InputFloat = UNSET,
+        individual: InputBoolean = UNSET,
         *,
-        mode: Literal["VERTICES", "EDGES", "FACES"] = "FACES",
+        mode: Literal["VERTICES", "EDGES", "FACES"] | Unset = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -2211,7 +2260,7 @@ class ExtrudeMesh(BaseNode):
             "Offset Scale": offset_scale,
             "Individual": individual,
         }
-        self.mode = mode
+        self._init_setting("mode", "mode", mode)
         self._establish_links(**key_args)
 
     @classmethod
@@ -2220,7 +2269,7 @@ class ExtrudeMesh(BaseNode):
         mesh: InputGeometry = UNSET,
         selection: InputBoolean = UNSET,
         offset: InputVector = UNSET,
-        offset_scale: InputFloat = 1.0,
+        offset_scale: InputFloat = UNSET,
     ) -> ExtrudeMesh:
         """Create Extrude Mesh with operation 'Vertices'."""
         return cls(
@@ -2237,7 +2286,7 @@ class ExtrudeMesh(BaseNode):
         mesh: InputGeometry = UNSET,
         selection: InputBoolean = UNSET,
         offset: InputVector = UNSET,
-        offset_scale: InputFloat = 1.0,
+        offset_scale: InputFloat = UNSET,
     ) -> ExtrudeMesh:
         """Create Extrude Mesh with operation 'Edges'."""
         return cls(
@@ -2254,8 +2303,8 @@ class ExtrudeMesh(BaseNode):
         mesh: InputGeometry = UNSET,
         selection: InputBoolean = UNSET,
         offset: InputVector = UNSET,
-        offset_scale: InputFloat = 1.0,
-        individual: InputBoolean = True,
+        offset_scale: InputFloat = UNSET,
+        individual: InputBoolean = UNSET,
     ) -> ExtrudeMesh:
         """Create Extrude Mesh with operation 'Faces'."""
         return cls(
@@ -2288,8 +2337,10 @@ class FillCurve(BaseNode):
         Group ID
     mode : InputMenu | Literal['Triangles', 'N-gons']
         Mode
+        Default in Blender 5.3: ``"Triangles"``.
     fill_rule : InputMenu | Literal['Even-Odd', 'Non-Zero']
         Fill Rule
+        Default in Blender 5.3: ``"Even-Odd"``.
 
     Inputs
     ------
@@ -2336,8 +2387,8 @@ class FillCurve(BaseNode):
         self,
         curve: InputGeometry = UNSET,
         group_id: InputInteger = UNSET,
-        mode: InputMenu | Literal["Triangles", "N-gons"] = "Triangles",
-        fill_rule: InputMenu | Literal["Even-Odd", "Non-Zero"] = "Even-Odd",
+        mode: InputMenu | Literal["Triangles", "N-gons"] = UNSET,
+        fill_rule: InputMenu | Literal["Even-Odd", "Non-Zero"] = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -2360,12 +2411,16 @@ class FilletCurve(BaseNode):
         Curve
     radius : InputFloat
         Radius
+        Default in Blender 5.3: ``0.25``.
     limit_radius : InputBoolean
         Limit Radius
+        Default in Blender 5.3: ``False``.
     mode : InputMenu | Literal['Bézier', 'Poly']
         Mode
+        Default in Blender 5.3: ``"Bézier"``.
     count : InputInteger
         Count
+        Default in Blender 5.3: ``1``.
 
     Inputs
     ------
@@ -2415,10 +2470,10 @@ class FilletCurve(BaseNode):
     def __init__(
         self,
         curve: InputGeometry = UNSET,
-        radius: InputFloat = 0.25,
-        limit_radius: InputBoolean = False,
-        mode: InputMenu | Literal["Bézier", "Poly"] = "Bézier",
-        count: InputInteger = 1,
+        radius: InputFloat = UNSET,
+        limit_radius: InputBoolean = UNSET,
+        mode: InputMenu | Literal["Bézier", "Poly"] = UNSET,
+        count: InputInteger = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -2497,6 +2552,7 @@ class GeometryMaterials(BaseNode):
         Geometry
     component_type : InputMenu | Literal['Mesh', 'Point Cloud', 'Curve', 'Grease Pencil']
         Component Type
+        Default in Blender 5.3: ``"Mesh"``.
 
     Inputs
     ------
@@ -2535,7 +2591,7 @@ class GeometryMaterials(BaseNode):
         self,
         geometry: InputGeometry = UNSET,
         component_type: InputMenu
-        | Literal["Mesh", "Point Cloud", "Curve", "Grease Pencil"] = "Mesh",
+        | Literal["Mesh", "Point Cloud", "Curve", "Grease Pencil"] = UNSET,
     ):
         super().__init__()
         key_args = {"Geometry": geometry, "Component Type": component_type}
@@ -2618,7 +2674,7 @@ class GeometryProximity(BaseNode):
         sample_position: InputVector = UNSET,
         sample_group_id: InputInteger = UNSET,
         *,
-        target_element: Literal["POINTS", "EDGES", "FACES"] = "FACES",
+        target_element: Literal["POINTS", "EDGES", "FACES"] | Unset = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -2627,7 +2683,7 @@ class GeometryProximity(BaseNode):
             "Source Position": sample_position,
             "Sample Group ID": sample_group_id,
         }
-        self.target_element = target_element
+        self._init_setting("target_element", "target_element", target_element)
         self._establish_links(**key_args)
 
     @property
@@ -2649,6 +2705,7 @@ class GetGeometryBundle(BaseNode):
         Geometry
     remove : InputBoolean
         Remove
+        Default in Blender 5.3: ``False``.
 
     Inputs
     ------
@@ -2690,7 +2747,7 @@ class GetGeometryBundle(BaseNode):
     def __init__(
         self,
         geometry: InputGeometry = UNSET,
-        remove: InputBoolean = False,
+        remove: InputBoolean = UNSET,
     ):
         super().__init__()
         key_args = {"Geometry": geometry, "Remove": remove}
@@ -2708,8 +2765,10 @@ class GetGeometryComponent(BaseNode):
         Geometry
     type : InputMenu | Literal['Mesh', 'Point Cloud', 'Curve', 'Instances', 'Grease Pencil', 'Volume']
         Type
+        Default in Blender 5.3: ``"Mesh"``.
     remove : InputBoolean
         Remove
+        Default in Blender 5.3: ``True``.
 
     Inputs
     ------
@@ -2762,8 +2821,8 @@ class GetGeometryComponent(BaseNode):
         type: InputMenu
         | Literal[
             "Mesh", "Point Cloud", "Curve", "Instances", "Grease Pencil", "Volume"
-        ] = "Mesh",
-        remove: InputBoolean = True,
+        ] = UNSET,
+        remove: InputBoolean = UNSET,
     ):
         super().__init__()
         key_args = {"Geometry": geometry, "Type": type, "Remove": remove}
@@ -2772,42 +2831,42 @@ class GetGeometryComponent(BaseNode):
 
     @classmethod
     def mesh(
-        cls, geometry: InputGeometry = UNSET, remove: InputBoolean = True
+        cls, geometry: InputGeometry = UNSET, remove: InputBoolean = UNSET
     ) -> GetGeometryComponent:
         """Create Get Geometry Component node with type 'Mesh'."""
         return cls(geometry=geometry, remove=remove, type="Mesh")
 
     @classmethod
     def point_cloud(
-        cls, geometry: InputGeometry = UNSET, remove: InputBoolean = True
+        cls, geometry: InputGeometry = UNSET, remove: InputBoolean = UNSET
     ) -> GetGeometryComponent:
         """Create Get Geometry Component node with type 'Point Cloud'."""
         return cls(geometry=geometry, remove=remove, type="Point Cloud")
 
     @classmethod
     def curve(
-        cls, geometry: InputGeometry = UNSET, remove: InputBoolean = True
+        cls, geometry: InputGeometry = UNSET, remove: InputBoolean = UNSET
     ) -> GetGeometryComponent:
         """Create Get Geometry Component node with type 'Curve'."""
         return cls(geometry=geometry, remove=remove, type="Curve")
 
     @classmethod
     def instances(
-        cls, geometry: InputGeometry = UNSET, remove: InputBoolean = True
+        cls, geometry: InputGeometry = UNSET, remove: InputBoolean = UNSET
     ) -> GetGeometryComponent:
         """Create Get Geometry Component node with type 'Instances'."""
         return cls(geometry=geometry, remove=remove, type="Instances")
 
     @classmethod
     def grease_pencil(
-        cls, geometry: InputGeometry = UNSET, remove: InputBoolean = True
+        cls, geometry: InputGeometry = UNSET, remove: InputBoolean = UNSET
     ) -> GetGeometryComponent:
         """Create Get Geometry Component node with type 'Grease Pencil'."""
         return cls(geometry=geometry, remove=remove, type="Grease Pencil")
 
     @classmethod
     def volume(
-        cls, geometry: InputGeometry = UNSET, remove: InputBoolean = True
+        cls, geometry: InputGeometry = UNSET, remove: InputBoolean = UNSET
     ) -> GetGeometryComponent:
         """Create Get Geometry Component node with type 'Volume'."""
         return cls(geometry=geometry, remove=remove, type="Volume")
@@ -2825,6 +2884,7 @@ class GreasePencilToCurves(BaseNode):
         Selection
     layers_as_instances : InputBoolean
         Layers as Instances
+        Default in Blender 5.3: ``True``.
 
     Inputs
     ------
@@ -2867,7 +2927,7 @@ class GreasePencilToCurves(BaseNode):
         self,
         grease_pencil: InputGeometry = UNSET,
         selection: InputBoolean = UNSET,
-        layers_as_instances: InputBoolean = True,
+        layers_as_instances: InputBoolean = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -2887,12 +2947,16 @@ class Grid(BaseNode):
     ----------
     size_x : InputFloat
         Size X
+        Default in Blender 5.3: ``1.0``.
     size_y : InputFloat
         Size Y
+        Default in Blender 5.3: ``1.0``.
     vertices_x : InputInteger
         Vertices X
+        Default in Blender 5.3: ``3``.
     vertices_y : InputInteger
         Vertices Y
+        Default in Blender 5.3: ``3``.
 
     Inputs
     ------
@@ -2941,10 +3005,10 @@ class Grid(BaseNode):
 
     def __init__(
         self,
-        size_x: InputFloat = 1.0,
-        size_y: InputFloat = 1.0,
-        vertices_x: InputInteger = 3,
-        vertices_y: InputInteger = 3,
+        size_x: InputFloat = UNSET,
+        size_y: InputFloat = UNSET,
+        vertices_x: InputInteger = UNSET,
+        vertices_y: InputInteger = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -2965,8 +3029,10 @@ class IcoSphere(BaseNode):
     ----------
     radius : InputFloat
         Radius
+        Default in Blender 5.3: ``1.0``.
     subdivisions : InputInteger
         Subdivisions
+        Default in Blender 5.3: ``1``.
 
     Inputs
     ------
@@ -3007,8 +3073,8 @@ class IcoSphere(BaseNode):
 
     def __init__(
         self,
-        radius: InputFloat = 1.0,
-        subdivisions: InputInteger = 1,
+        radius: InputFloat = UNSET,
+        subdivisions: InputInteger = UNSET,
     ):
         super().__init__()
         key_args = {"Radius": radius, "Subdivisions": subdivisions}
@@ -3030,12 +3096,15 @@ class InstanceOnPoints(BaseNode):
         Instance
     pick_instance : InputBoolean
         Pick Instance
+        Default in Blender 5.3: ``False``.
     instance_index : InputInteger
         Instance Index
     rotation : InputRotation
         Rotation
+        Default in Blender 5.3: ``(0.0, 0.0, 0.0)``.
     scale : InputVector
         Scale
+        Default in Blender 5.3: ``(1.0, 1.0, 1.0)``.
 
     Inputs
     ------
@@ -3095,10 +3164,10 @@ class InstanceOnPoints(BaseNode):
         points: InputGeometry = UNSET,
         selection: InputBoolean = UNSET,
         instance: InputGeometry = UNSET,
-        pick_instance: InputBoolean = False,
+        pick_instance: InputBoolean = UNSET,
         instance_index: InputInteger = UNSET,
-        rotation: InputRotation = (0.0, 0.0, 0.0),
-        scale: InputVector = (1.0, 1.0, 1.0),
+        rotation: InputRotation = UNSET,
+        scale: InputVector = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -3129,6 +3198,7 @@ class InstancesToPoints(BaseNode):
             Position
         radius : InputFloat
             Radius
+            Default in Blender 5.3: ``0.05``.
 
         Inputs
         ------
@@ -3176,7 +3246,7 @@ class InstancesToPoints(BaseNode):
         instances: InputGeometry = UNSET,
         selection: InputBoolean = UNSET,
         position: InputVector = UNSET,
-        radius: InputFloat = 0.05,
+        radius: InputFloat = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -3209,6 +3279,7 @@ class InterpolateCurves(BaseNode):
         Point Group ID
     max_neighbors : InputInteger
         Max Neighbors
+        Default in Blender 5.3: ``4``.
 
     Inputs
     ------
@@ -3279,7 +3350,7 @@ class InterpolateCurves(BaseNode):
         points: InputGeometry = UNSET,
         point_up: InputVector = UNSET,
         point_group_id: InputInteger = UNSET,
-        max_neighbors: InputInteger = 4,
+        max_neighbors: InputInteger = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -3352,6 +3423,7 @@ class MergeLayers(BaseNode):
         Selection
     mode : InputMenu | Literal['By Name', 'By Group ID']
         Mode
+        Default in Blender 5.3: ``"By Name"``.
     group_id : InputInteger
         Group ID
 
@@ -3400,7 +3472,7 @@ class MergeLayers(BaseNode):
         self,
         grease_pencil: InputGeometry = UNSET,
         selection: InputBoolean = UNSET,
-        mode: InputMenu | Literal["By Name", "By Group ID"] = "By Name",
+        mode: InputMenu | Literal["By Name", "By Group ID"] = UNSET,
         group_id: InputInteger = UNSET,
     ):
         super().__init__()
@@ -3543,8 +3615,10 @@ class MergeByDistance(BaseNode):
         Selection
     mode : InputMenu | Literal['All', 'Connected']
         Mode
+        Default in Blender 5.3: ``"All"``.
     distance : InputFloat
         Distance
+        Default in Blender 5.3: ``0.001``.
 
     Inputs
     ------
@@ -3591,8 +3665,8 @@ class MergeByDistance(BaseNode):
         self,
         geometry: InputGeometry = UNSET,
         selection: InputBoolean = UNSET,
-        mode: InputMenu | Literal["All", "Connected"] = "All",
-        distance: InputFloat = 0.001,
+        mode: InputMenu | Literal["All", "Connected"] = UNSET,
+        distance: InputFloat = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -3617,24 +3691,34 @@ class MeshBevel(BaseNode):
         Selection
     affect_kind : InputMenu | Literal['Vertices', 'Edges']
         Affect Kind
+        Default in Blender 5.3: ``"Edges"``.
     start_left_offset : InputFloat
         Start Left Offset
+        Default in Blender 5.3: ``0.1``.
     start_right_offset : InputFloat
         Start Right Offset
+        Default in Blender 5.3: ``0.1``.
     end_left_offset : InputFloat
         End Left Offset
+        Default in Blender 5.3: ``0.1``.
     end_right_offset : InputFloat
         End Right Offset
+        Default in Blender 5.3: ``0.1``.
     offset : InputFloat
         Offset
+        Default in Blender 5.3: ``0.1``.
     miter : InputBoolean
         Miter
+        Default in Blender 5.3: ``False``.
     spread : InputFloat
         Spread
+        Default in Blender 5.3: ``0.1``.
     segments : InputInteger
         Segments
+        Default in Blender 5.3: ``1``.
     shape : InputFloat
         Shape
+        Default in Blender 5.3: ``0.5``.
     profile : InputGeometry
         Profile
 
@@ -3735,16 +3819,16 @@ class MeshBevel(BaseNode):
         self,
         mesh: InputGeometry = UNSET,
         selection: InputBoolean = UNSET,
-        affect_kind: InputMenu | Literal["Vertices", "Edges"] = "Edges",
-        start_left_offset: InputFloat = 0.1,
-        start_right_offset: InputFloat = 0.1,
-        end_left_offset: InputFloat = 0.1,
-        end_right_offset: InputFloat = 0.1,
-        offset: InputFloat = 0.1,
-        miter: InputBoolean = False,
-        spread: InputFloat = 0.1,
-        segments: InputInteger = 1,
-        shape: InputFloat = 0.5,
+        affect_kind: InputMenu | Literal["Vertices", "Edges"] = UNSET,
+        start_left_offset: InputFloat = UNSET,
+        start_right_offset: InputFloat = UNSET,
+        end_left_offset: InputFloat = UNSET,
+        end_right_offset: InputFloat = UNSET,
+        offset: InputFloat = UNSET,
+        miter: InputBoolean = UNSET,
+        spread: InputFloat = UNSET,
+        segments: InputInteger = UNSET,
+        shape: InputFloat = UNSET,
         profile: InputGeometry = UNSET,
     ):
         super().__init__()
@@ -3775,8 +3859,10 @@ class MeshCircle(BaseNode):
     ----------
     vertices : InputInteger
         Vertices
+        Default in Blender 5.3: ``32``.
     radius : InputFloat
         Radius
+        Default in Blender 5.3: ``1.0``.
 
     Inputs
     ------
@@ -3813,29 +3899,33 @@ class MeshCircle(BaseNode):
 
     def __init__(
         self,
-        vertices: InputInteger = 32,
-        radius: InputFloat = 1.0,
+        vertices: InputInteger = UNSET,
+        radius: InputFloat = UNSET,
         *,
-        fill_type: Literal["NONE", "NGON", "TRIANGLE_FAN"] = "NONE",
+        fill_type: Literal["NONE", "NGON", "TRIANGLE_FAN"] | Unset = UNSET,
     ):
         super().__init__()
         key_args = {"Vertices": vertices, "Radius": radius}
-        self.fill_type = fill_type
+        self._init_setting("fill_type", "fill_type", fill_type)
         self._establish_links(**key_args)
 
     @classmethod
-    def none(cls, vertices: InputInteger = 32, radius: InputFloat = 1.0) -> MeshCircle:
+    def none(
+        cls, vertices: InputInteger = UNSET, radius: InputFloat = UNSET
+    ) -> MeshCircle:
         """Create Mesh Circle with operation 'None'."""
         return cls(fill_type="NONE", vertices=vertices, radius=radius)
 
     @classmethod
-    def n_gon(cls, vertices: InputInteger = 32, radius: InputFloat = 1.0) -> MeshCircle:
+    def n_gon(
+        cls, vertices: InputInteger = UNSET, radius: InputFloat = UNSET
+    ) -> MeshCircle:
         """Create Mesh Circle with operation 'N-Gon'."""
         return cls(fill_type="NGON", vertices=vertices, radius=radius)
 
     @classmethod
     def triangles(
-        cls, vertices: InputInteger = 32, radius: InputFloat = 1.0
+        cls, vertices: InputInteger = UNSET, radius: InputFloat = UNSET
     ) -> MeshCircle:
         """Create Mesh Circle with operation 'Triangles'."""
         return cls(fill_type="TRIANGLE_FAN", vertices=vertices, radius=radius)
@@ -3857,12 +3947,16 @@ class MeshLine(BaseNode):
     ----------
     count : InputInteger
         Count
+        Default in Blender 5.3: ``10``.
     resolution : InputFloat
         Resolution
+        Default in Blender 5.3: ``1.0``.
     start_location : InputVector
         Start Location
+        Default in Blender 5.3: ``(0.0, 0.0, 0.0)``.
     offset : InputVector
         Offset
+        Default in Blender 5.3: ``(0.0, 0.0, 1.0)``.
 
     Inputs
     ------
@@ -3907,13 +4001,13 @@ class MeshLine(BaseNode):
 
     def __init__(
         self,
-        count: InputInteger = 10,
-        resolution: InputFloat = 1.0,
-        start_location: InputVector = (0.0, 0.0, 0.0),
-        offset: InputVector = (0.0, 0.0, 1.0),
+        count: InputInteger = UNSET,
+        resolution: InputFloat = UNSET,
+        start_location: InputVector = UNSET,
+        offset: InputVector = UNSET,
         *,
-        mode: Literal["OFFSET", "END_POINTS"] = "OFFSET",
-        count_mode: Literal["TOTAL", "RESOLUTION"] = "TOTAL",
+        mode: Literal["OFFSET", "END_POINTS"] | Unset = UNSET,
+        count_mode: Literal["TOTAL", "RESOLUTION"] | Unset = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -3922,16 +4016,16 @@ class MeshLine(BaseNode):
             "Start Location": start_location,
             "Offset": offset,
         }
-        self.mode = mode
-        self.count_mode = count_mode
+        self._init_setting("mode", "mode", mode)
+        self._init_setting("count_mode", "count_mode", count_mode)
         self._establish_links(**key_args)
 
     @classmethod
     def offset(
         cls,
-        count: InputInteger = 10,
-        start_location: InputVector = (0.0, 0.0, 0.0),
-        offset: InputVector = (0.0, 0.0, 1.0),
+        count: InputInteger = UNSET,
+        start_location: InputVector = UNSET,
+        offset: InputVector = UNSET,
     ) -> MeshLine:
         """Create Mesh Line with operation 'Offset'. Specify the offset from one vertex to the next"""
         return cls(
@@ -3941,11 +4035,11 @@ class MeshLine(BaseNode):
     @classmethod
     def end_points(
         cls,
-        count: InputInteger = 10,
-        start_location: InputVector = (0.0, 0.0, 0.0),
-        offset: InputVector = (0.0, 0.0, 1.0),
+        count: InputInteger = UNSET,
+        start_location: InputVector = UNSET,
+        offset: InputVector = UNSET,
         *,
-        count_mode: Literal["TOTAL", "RESOLUTION"] = "TOTAL",
+        count_mode: Literal["TOTAL", "RESOLUTION"] | Unset = UNSET,
     ) -> MeshLine:
         """Create Mesh Line with operation 'End Points'. Specify the line's start and end points"""
         return cls(
@@ -4022,11 +4116,11 @@ class MeshToCurve(BaseNode):
         mesh: InputGeometry = UNSET,
         selection: InputBoolean = UNSET,
         *,
-        mode: Literal["EDGES", "FACES"] = "EDGES",
+        mode: Literal["EDGES", "FACES"] | Unset = UNSET,
     ):
         super().__init__()
         key_args = {"Mesh": mesh, "Selection": selection}
-        self.mode = mode
+        self._init_setting("mode", "mode", mode)
         self._establish_links(**key_args)
 
     @classmethod
@@ -4066,6 +4160,7 @@ class MeshToPoints(BaseNode):
         Position
     radius : InputFloat
         Radius
+        Default in Blender 5.3: ``0.05``.
 
     Inputs
     ------
@@ -4113,9 +4208,9 @@ class MeshToPoints(BaseNode):
         mesh: InputGeometry = UNSET,
         selection: InputBoolean = UNSET,
         position: InputVector = UNSET,
-        radius: InputFloat = 0.05,
+        radius: InputFloat = UNSET,
         *,
-        mode: Literal["VERTICES", "EDGES", "FACES", "CORNERS"] = "VERTICES",
+        mode: Literal["VERTICES", "EDGES", "FACES", "CORNERS"] | Unset = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -4124,7 +4219,7 @@ class MeshToPoints(BaseNode):
             "Position": position,
             "Radius": radius,
         }
-        self.mode = mode
+        self._init_setting("mode", "mode", mode)
         self._establish_links(**key_args)
 
     @classmethod
@@ -4133,7 +4228,7 @@ class MeshToPoints(BaseNode):
         mesh: InputGeometry = UNSET,
         selection: InputBoolean = UNSET,
         position: InputVector = UNSET,
-        radius: InputFloat = 0.05,
+        radius: InputFloat = UNSET,
     ) -> MeshToPoints:
         """Create Mesh to Points with operation 'Vertices'. Create a point in the point cloud for each selected vertex"""
         return cls(
@@ -4150,7 +4245,7 @@ class MeshToPoints(BaseNode):
         mesh: InputGeometry = UNSET,
         selection: InputBoolean = UNSET,
         position: InputVector = UNSET,
-        radius: InputFloat = 0.05,
+        radius: InputFloat = UNSET,
     ) -> MeshToPoints:
         """Create Mesh to Points with operation 'Edges'. Create a point in the point cloud for each selected edge"""
         return cls(
@@ -4167,7 +4262,7 @@ class MeshToPoints(BaseNode):
         mesh: InputGeometry = UNSET,
         selection: InputBoolean = UNSET,
         position: InputVector = UNSET,
-        radius: InputFloat = 0.05,
+        radius: InputFloat = UNSET,
     ) -> MeshToPoints:
         """Create Mesh to Points with operation 'Faces'. Create a point in the point cloud for each selected face"""
         return cls(
@@ -4184,7 +4279,7 @@ class MeshToPoints(BaseNode):
         mesh: InputGeometry = UNSET,
         selection: InputBoolean = UNSET,
         position: InputVector = UNSET,
-        radius: InputFloat = 0.05,
+        radius: InputFloat = UNSET,
     ) -> MeshToPoints:
         """Create Mesh to Points with operation 'Corners'. Create a point in the point cloud for each selected face corner"""
         return cls(
@@ -4212,10 +4307,13 @@ class Points(BaseNode):
     ----------
     count : InputInteger
         Count
+        Default in Blender 5.3: ``1``.
     position : InputVector
         Position
+        Default in Blender 5.3: ``(0.0, 0.0, 0.0)``.
     radius : InputFloat
         Radius
+        Default in Blender 5.3: ``0.1``.
 
     Inputs
     ------
@@ -4256,9 +4354,9 @@ class Points(BaseNode):
 
     def __init__(
         self,
-        count: InputInteger = 1,
-        position: InputVector = (0.0, 0.0, 0.0),
-        radius: InputFloat = 0.1,
+        count: InputInteger = UNSET,
+        position: InputVector = UNSET,
+        radius: InputFloat = UNSET,
     ):
         super().__init__()
         key_args = {"Count": count, "Position": position, "Radius": radius}
@@ -4395,12 +4493,16 @@ class QuadraticBezier(BaseNode):
     ----------
     resolution : InputInteger
         Resolution
+        Default in Blender 5.3: ``16``.
     start : InputVector
         Start
+        Default in Blender 5.3: ``(-1.0, 0.0, 0.0)``.
     middle : InputVector
         Middle
+        Default in Blender 5.3: ``(0.0, 2.0, 0.0)``.
     end : InputVector
         End
+        Default in Blender 5.3: ``(1.0, 0.0, 0.0)``.
 
     Inputs
     ------
@@ -4445,10 +4547,10 @@ class QuadraticBezier(BaseNode):
 
     def __init__(
         self,
-        resolution: InputInteger = 16,
-        start: InputVector = (-1.0, 0.0, 0.0),
-        middle: InputVector = (0.0, 2.0, 0.0),
-        end: InputVector = (1.0, 0.0, 0.0),
+        resolution: InputInteger = UNSET,
+        start: InputVector = UNSET,
+        middle: InputVector = UNSET,
+        end: InputVector = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -4469,26 +4571,37 @@ class Quadrilateral(BaseNode):
     ----------
     width : InputFloat
         Width
+        Default in Blender 5.3: ``2.0``.
     height : InputFloat
         Height
+        Default in Blender 5.3: ``2.0``.
     bottom_width : InputFloat
         Bottom Width
+        Default in Blender 5.3: ``4.0``.
     top_width : InputFloat
         Top Width
+        Default in Blender 5.3: ``2.0``.
     offset : InputFloat
         Offset
+        Default in Blender 5.3: ``1.0``.
     bottom_height : InputFloat
         Bottom Height
+        Default in Blender 5.3: ``3.0``.
     top_height : InputFloat
         Top Height
+        Default in Blender 5.3: ``1.0``.
     point_1 : InputVector
         Point 1
+        Default in Blender 5.3: ``(-1.0, -1.0, 0.0)``.
     point_2 : InputVector
         Point 2
+        Default in Blender 5.3: ``(1.0, -1.0, 0.0)``.
     point_3 : InputVector
         Point 3
+        Default in Blender 5.3: ``(1.0, 1.0, 0.0)``.
     point_4 : InputVector
         Point 4
+        Default in Blender 5.3: ``(-1.0, 1.0, 0.0)``.
 
     Inputs
     ------
@@ -4561,21 +4674,20 @@ class Quadrilateral(BaseNode):
 
     def __init__(
         self,
-        width: InputFloat = 2.0,
-        height: InputFloat = 2.0,
-        bottom_width: InputFloat = 4.0,
-        top_width: InputFloat = 2.0,
-        offset: InputFloat = 1.0,
-        bottom_height: InputFloat = 3.0,
-        top_height: InputFloat = 1.0,
-        point_1: InputVector = (-1.0, -1.0, 0.0),
-        point_2: InputVector = (1.0, -1.0, 0.0),
-        point_3: InputVector = (1.0, 1.0, 0.0),
-        point_4: InputVector = (-1.0, 1.0, 0.0),
+        width: InputFloat = UNSET,
+        height: InputFloat = UNSET,
+        bottom_width: InputFloat = UNSET,
+        top_width: InputFloat = UNSET,
+        offset: InputFloat = UNSET,
+        bottom_height: InputFloat = UNSET,
+        top_height: InputFloat = UNSET,
+        point_1: InputVector = UNSET,
+        point_2: InputVector = UNSET,
+        point_3: InputVector = UNSET,
+        point_4: InputVector = UNSET,
         *,
-        mode: Literal[
-            "RECTANGLE", "PARALLELOGRAM", "TRAPEZOID", "KITE", "POINTS"
-        ] = "RECTANGLE",
+        mode: Literal["RECTANGLE", "PARALLELOGRAM", "TRAPEZOID", "KITE", "POINTS"]
+        | Unset = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -4591,19 +4703,22 @@ class Quadrilateral(BaseNode):
             "Point 3": point_3,
             "Point 4": point_4,
         }
-        self.mode = mode
+        self._init_setting("mode", "mode", mode)
         self._establish_links(**key_args)
 
     @classmethod
     def rectangle(
-        cls, width: InputFloat = 2.0, height: InputFloat = 2.0
+        cls, width: InputFloat = UNSET, height: InputFloat = UNSET
     ) -> Quadrilateral:
         """Create Quadrilateral with operation 'Rectangle'. Create a rectangle"""
         return cls(mode="RECTANGLE", width=width, height=height)
 
     @classmethod
     def parallelogram(
-        cls, width: InputFloat = 2.0, height: InputFloat = 2.0, offset: InputFloat = 1.0
+        cls,
+        width: InputFloat = UNSET,
+        height: InputFloat = UNSET,
+        offset: InputFloat = UNSET,
     ) -> Quadrilateral:
         """Create Quadrilateral with operation 'Parallelogram'. Create a parallelogram"""
         return cls(mode="PARALLELOGRAM", width=width, height=height, offset=offset)
@@ -4611,10 +4726,10 @@ class Quadrilateral(BaseNode):
     @classmethod
     def trapezoid(
         cls,
-        height: InputFloat = 2.0,
-        bottom_width: InputFloat = 4.0,
-        top_width: InputFloat = 2.0,
-        offset: InputFloat = 1.0,
+        height: InputFloat = UNSET,
+        bottom_width: InputFloat = UNSET,
+        top_width: InputFloat = UNSET,
+        offset: InputFloat = UNSET,
     ) -> Quadrilateral:
         """Create Quadrilateral with operation 'Trapezoid'. Create a trapezoid"""
         return cls(
@@ -4628,9 +4743,9 @@ class Quadrilateral(BaseNode):
     @classmethod
     def kite(
         cls,
-        width: InputFloat = 2.0,
-        bottom_height: InputFloat = 3.0,
-        top_height: InputFloat = 1.0,
+        width: InputFloat = UNSET,
+        bottom_height: InputFloat = UNSET,
+        top_height: InputFloat = UNSET,
     ) -> Quadrilateral:
         """Create Quadrilateral with operation 'Kite'. Create a Kite / Dart"""
         return cls(
@@ -4640,10 +4755,10 @@ class Quadrilateral(BaseNode):
     @classmethod
     def points(
         cls,
-        point_1: InputVector = (-1.0, -1.0, 0.0),
-        point_2: InputVector = (1.0, -1.0, 0.0),
-        point_3: InputVector = (1.0, 1.0, 0.0),
-        point_4: InputVector = (-1.0, 1.0, 0.0),
+        point_1: InputVector = UNSET,
+        point_2: InputVector = UNSET,
+        point_3: InputVector = UNSET,
+        point_4: InputVector = UNSET,
     ) -> Quadrilateral:
         """Create Quadrilateral with operation 'Points'. Create a quadrilateral from four points"""
         return cls(
@@ -4678,12 +4793,15 @@ class RasterizePoints(BaseNode):
         Points
     grid_transform_mode : InputMenu | Literal['Voxel Size', 'Matrix']
         Grid Transform Mode
+        Default in Blender 5.3: ``"Voxel Size"``.
     voxel_size : InputFloat
         Voxel Size
+        Default in Blender 5.3: ``0.3``.
     matrix : InputMatrix
         Matrix
     kernel_type : InputMenu | Literal['Constant', 'Linear', 'Quadratic B-Spline', 'Cubic B-Spline']
         Kernel Type
+        Default in Blender 5.3: ``"Linear"``.
     position : InputVector
         Position
 
@@ -4733,13 +4851,11 @@ class RasterizePoints(BaseNode):
     def __init__(
         self,
         points: InputGeometry = UNSET,
-        grid_transform_mode: InputMenu | Literal["Voxel Size", "Matrix"] = "Voxel Size",
-        voxel_size: InputFloat = 0.3,
+        grid_transform_mode: InputMenu | Literal["Voxel Size", "Matrix"] = UNSET,
+        voxel_size: InputFloat = UNSET,
         matrix: InputMatrix = UNSET,
         kernel_type: InputMenu
-        | Literal[
-            "Constant", "Linear", "Quadratic B-Spline", "Cubic B-Spline"
-        ] = "Linear",
+        | Literal["Constant", "Linear", "Quadratic B-Spline", "Cubic B-Spline"] = UNSET,
         position: InputVector = UNSET,
     ):
         super().__init__()
@@ -4767,12 +4883,15 @@ class Raycast[T](BaseNode):
         Attribute
     interpolation : InputMenu | Literal['Interpolated', 'Nearest']
         Interpolation
+        Default in Blender 5.3: ``"Interpolated"``.
     source_position : InputVector
         Source Position
     ray_direction : InputVector
         Ray Direction
+        Default in Blender 5.3: ``(0.0, 0.0, -1.0)``.
     ray_length : InputFloat
         Ray Length
+        Default in Blender 5.3: ``100.0``.
 
     Inputs
     ------
@@ -4843,10 +4962,10 @@ class Raycast[T](BaseNode):
         self,
         target_geometry: InputGeometry = UNSET,
         attribute: InputAny = UNSET,
-        interpolation: InputMenu | Literal["Interpolated", "Nearest"] = "Interpolated",
+        interpolation: InputMenu | Literal["Interpolated", "Nearest"] = UNSET,
         source_position: InputVector = UNSET,
-        ray_direction: InputVector = (0.0, 0.0, -1.0),
-        ray_length: InputFloat = 100.0,
+        ray_direction: InputVector = UNSET,
+        ray_length: InputFloat = UNSET,
         *,
         data_type: Literal[
             "FLOAT",
@@ -4856,7 +4975,8 @@ class Raycast[T](BaseNode):
             "FLOAT_COLOR",
             "QUATERNION",
             "FLOAT4X4",
-        ] = "FLOAT",
+        ]
+        | Unset = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -4867,7 +4987,7 @@ class Raycast[T](BaseNode):
             "Ray Direction": ray_direction,
             "Ray Length": ray_length,
         }
-        self.data_type = data_type
+        self._init_setting("data_type", "data_type", data_type)
         self._establish_links(**key_args)
 
     @classmethod
@@ -4875,10 +4995,10 @@ class Raycast[T](BaseNode):
         cls,
         target_geometry: InputGeometry = UNSET,
         attribute: InputFloat = UNSET,
-        interpolation: InputMenu | Literal["Interpolated", "Nearest"] = "Interpolated",
+        interpolation: InputMenu | Literal["Interpolated", "Nearest"] = UNSET,
         source_position: InputVector = UNSET,
-        ray_direction: InputVector = (0.0, 0.0, -1.0),
-        ray_length: InputFloat = 100.0,
+        ray_direction: InputVector = UNSET,
+        ray_length: InputFloat = UNSET,
     ) -> Raycast[FloatSocket]:
         """Create Raycast with operation 'Float'. Floating-point value"""
         return Raycast(
@@ -4896,10 +5016,10 @@ class Raycast[T](BaseNode):
         cls,
         target_geometry: InputGeometry = UNSET,
         attribute: InputInteger = UNSET,
-        interpolation: InputMenu | Literal["Interpolated", "Nearest"] = "Interpolated",
+        interpolation: InputMenu | Literal["Interpolated", "Nearest"] = UNSET,
         source_position: InputVector = UNSET,
-        ray_direction: InputVector = (0.0, 0.0, -1.0),
-        ray_length: InputFloat = 100.0,
+        ray_direction: InputVector = UNSET,
+        ray_length: InputFloat = UNSET,
     ) -> Raycast[IntegerSocket]:
         """Create Raycast with operation 'Integer'. 32-bit integer"""
         return Raycast(
@@ -4917,10 +5037,10 @@ class Raycast[T](BaseNode):
         cls,
         target_geometry: InputGeometry = UNSET,
         attribute: InputBoolean = UNSET,
-        interpolation: InputMenu | Literal["Interpolated", "Nearest"] = "Interpolated",
+        interpolation: InputMenu | Literal["Interpolated", "Nearest"] = UNSET,
         source_position: InputVector = UNSET,
-        ray_direction: InputVector = (0.0, 0.0, -1.0),
-        ray_length: InputFloat = 100.0,
+        ray_direction: InputVector = UNSET,
+        ray_length: InputFloat = UNSET,
     ) -> Raycast[BooleanSocket]:
         """Create Raycast with operation 'Boolean'. True or false"""
         return Raycast(
@@ -4938,10 +5058,10 @@ class Raycast[T](BaseNode):
         cls,
         target_geometry: InputGeometry = UNSET,
         attribute: InputVector = UNSET,
-        interpolation: InputMenu | Literal["Interpolated", "Nearest"] = "Interpolated",
+        interpolation: InputMenu | Literal["Interpolated", "Nearest"] = UNSET,
         source_position: InputVector = UNSET,
-        ray_direction: InputVector = (0.0, 0.0, -1.0),
-        ray_length: InputFloat = 100.0,
+        ray_direction: InputVector = UNSET,
+        ray_length: InputFloat = UNSET,
     ) -> Raycast[VectorSocket]:
         """Create Raycast with operation 'Vector'. 3D vector with floating-point values"""
         return Raycast(
@@ -4959,10 +5079,10 @@ class Raycast[T](BaseNode):
         cls,
         target_geometry: InputGeometry = UNSET,
         attribute: InputColor = UNSET,
-        interpolation: InputMenu | Literal["Interpolated", "Nearest"] = "Interpolated",
+        interpolation: InputMenu | Literal["Interpolated", "Nearest"] = UNSET,
         source_position: InputVector = UNSET,
-        ray_direction: InputVector = (0.0, 0.0, -1.0),
-        ray_length: InputFloat = 100.0,
+        ray_direction: InputVector = UNSET,
+        ray_length: InputFloat = UNSET,
     ) -> Raycast[ColorSocket]:
         """Create Raycast with operation 'Color'. RGBA color with 32-bit floating-point values"""
         return Raycast(
@@ -4980,10 +5100,10 @@ class Raycast[T](BaseNode):
         cls,
         target_geometry: InputGeometry = UNSET,
         attribute: InputRotation = UNSET,
-        interpolation: InputMenu | Literal["Interpolated", "Nearest"] = "Interpolated",
+        interpolation: InputMenu | Literal["Interpolated", "Nearest"] = UNSET,
         source_position: InputVector = UNSET,
-        ray_direction: InputVector = (0.0, 0.0, -1.0),
-        ray_length: InputFloat = 100.0,
+        ray_direction: InputVector = UNSET,
+        ray_length: InputFloat = UNSET,
     ) -> Raycast[RotationSocket]:
         """Create Raycast with operation 'Quaternion'. Floating point quaternion rotation"""
         return Raycast(
@@ -5001,10 +5121,10 @@ class Raycast[T](BaseNode):
         cls,
         target_geometry: InputGeometry = UNSET,
         attribute: InputMatrix = UNSET,
-        interpolation: InputMenu | Literal["Interpolated", "Nearest"] = "Interpolated",
+        interpolation: InputMenu | Literal["Interpolated", "Nearest"] = UNSET,
         source_position: InputVector = UNSET,
-        ray_direction: InputVector = (0.0, 0.0, -1.0),
-        ray_length: InputFloat = 100.0,
+        ray_direction: InputVector = UNSET,
+        ray_length: InputFloat = UNSET,
     ) -> Raycast[MatrixSocket]:
         """Create Raycast with operation '4x4 Matrix'. Floating point matrix"""
         return Raycast(
@@ -5059,10 +5179,13 @@ class RealizeInstances(BaseNode):
         Selection
     realize_all : InputBoolean
         Realize All
+        Default in Blender 5.3: ``True``.
     depth : InputInteger
         Depth
+        Default in Blender 5.3: ``0``.
     preserve_normals : InputBoolean
         Preserve Normals
+        Default in Blender 5.3: ``False``.
 
     Inputs
     ------
@@ -5113,11 +5236,11 @@ class RealizeInstances(BaseNode):
         self,
         geometry: InputGeometry = UNSET,
         selection: InputBoolean = UNSET,
-        realize_all: InputBoolean = True,
-        depth: InputInteger = 0,
-        preserve_normals: InputBoolean = False,
+        realize_all: InputBoolean = UNSET,
+        depth: InputInteger = UNSET,
+        preserve_normals: InputBoolean = UNSET,
         *,
-        realize_to_point_domain: bool = False,
+        realize_to_point_domain: bool | Unset = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -5127,7 +5250,11 @@ class RealizeInstances(BaseNode):
             "Depth": depth,
             "Preserve Normals": preserve_normals,
         }
-        self.realize_to_point_domain = realize_to_point_domain
+        self._init_setting(
+            "realize_to_point_domain",
+            "realize_to_point_domain",
+            realize_to_point_domain,
+        )
         self._establish_links(**key_args)
 
     @property
@@ -5149,12 +5276,16 @@ class RenameAttribute(BaseNode):
         Geometry
     mode : InputMenu | Literal['Single', 'Prefix']
         Mode
+        Default in Blender 5.3: ``"Single"``.
     old : InputString
         Old
+        Default in Blender 5.3: ``""``.
     new : InputString
         New
+        Default in Blender 5.3: ``""``.
     overwrite : InputBoolean
         Overwrite
+        Default in Blender 5.3: ``False``.
 
     Inputs
     ------
@@ -5204,10 +5335,10 @@ class RenameAttribute(BaseNode):
     def __init__(
         self,
         geometry: InputGeometry = UNSET,
-        mode: InputMenu | Literal["Single", "Prefix"] = "Single",
-        old: InputString = "",
-        new: InputString = "",
-        overwrite: InputBoolean = False,
+        mode: InputMenu | Literal["Single", "Prefix"] = UNSET,
+        old: InputString = UNSET,
+        new: InputString = UNSET,
+        overwrite: InputBoolean = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -5295,10 +5426,13 @@ class ResampleCurve(BaseNode):
         Selection
     mode : InputMenu | Literal['Evaluated', 'Count', 'Length']
         Mode
+        Default in Blender 5.3: ``"Count"``.
     count : InputInteger
         Count
+        Default in Blender 5.3: ``10``.
     length : InputFloat
         Length
+        Default in Blender 5.3: ``0.1``.
 
     Inputs
     ------
@@ -5349,11 +5483,11 @@ class ResampleCurve(BaseNode):
         self,
         curve: InputGeometry = UNSET,
         selection: InputBoolean = UNSET,
-        mode: InputMenu | Literal["Evaluated", "Count", "Length"] = "Count",
-        count: InputInteger = 10,
-        length: InputFloat = 0.1,
+        mode: InputMenu | Literal["Evaluated", "Count", "Length"] = UNSET,
+        count: InputInteger = UNSET,
+        length: InputFloat = UNSET,
         *,
-        keep_last_segment: bool = True,
+        keep_last_segment: bool | Unset = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -5363,7 +5497,7 @@ class ResampleCurve(BaseNode):
             "Count": count,
             "Length": length,
         }
-        self.keep_last_segment = keep_last_segment
+        self._init_setting("keep_last_segment", "keep_last_segment", keep_last_segment)
         self._establish_links(**key_args)
 
     @property
@@ -5442,10 +5576,13 @@ class RotateInstances(BaseNode):
         Selection
     rotation : InputRotation
         Rotation
+        Default in Blender 5.3: ``(0.0, 0.0, 0.0)``.
     pivot_point : InputVector
         Pivot Point
+        Default in Blender 5.3: ``(0.0, 0.0, 0.0)``.
     local_space : InputBoolean
         Local Space
+        Default in Blender 5.3: ``True``.
 
     Inputs
     ------
@@ -5496,9 +5633,9 @@ class RotateInstances(BaseNode):
         self,
         instances: InputGeometry = UNSET,
         selection: InputBoolean = UNSET,
-        rotation: InputRotation = (0.0, 0.0, 0.0),
-        pivot_point: InputVector = (0.0, 0.0, 0.0),
-        local_space: InputBoolean = True,
+        rotation: InputRotation = UNSET,
+        pivot_point: InputVector = UNSET,
+        local_space: InputBoolean = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -5561,11 +5698,11 @@ class SampleNearest(BaseNode):
         geometry: InputGeometry = UNSET,
         sample_position: InputVector = UNSET,
         *,
-        domain: Literal["POINT", "EDGE", "FACE", "CORNER"] = "POINT",
+        domain: Literal["POINT", "EDGE", "FACE", "CORNER"] | Unset = UNSET,
     ):
         super().__init__()
         key_args = {"Geometry": geometry, "Sample Position": sample_position}
-        self.domain = domain
+        self._init_setting("domain", "domain", domain)
         self._establish_links(**key_args)
 
     @classmethod
@@ -5687,7 +5824,8 @@ class SampleNearestSurface[T](BaseNode):
             "FLOAT_COLOR",
             "QUATERNION",
             "FLOAT4X4",
-        ] = "FLOAT",
+        ]
+        | Unset = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -5697,7 +5835,7 @@ class SampleNearestSurface[T](BaseNode):
             "Sample Position": sample_position,
             "Sample Group ID": sample_group_id,
         }
-        self.data_type = data_type
+        self._init_setting("data_type", "data_type", data_type)
         self._establish_links(**key_args)
 
     @classmethod
@@ -5877,6 +6015,7 @@ class SampleUVSurface[T](BaseNode):
         UV Map. Renamed from ``Source UV Map``; ``i.source_uv_map`` still resolves to it.
     sample_uv : InputVector
         Sample UV
+        Default in Blender 5.3: ``(0.0, 0.0, 0.0)``.
 
     Inputs
     ------
@@ -5929,7 +6068,7 @@ class SampleUVSurface[T](BaseNode):
         mesh: InputGeometry = UNSET,
         value: InputAny = UNSET,
         uv_map: InputVector = UNSET,
-        sample_uv: InputVector = (0.0, 0.0, 0.0),
+        sample_uv: InputVector = UNSET,
         *,
         data_type: Literal[
             "FLOAT",
@@ -5939,7 +6078,8 @@ class SampleUVSurface[T](BaseNode):
             "FLOAT_COLOR",
             "QUATERNION",
             "FLOAT4X4",
-        ] = "FLOAT",
+        ]
+        | Unset = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -5948,7 +6088,7 @@ class SampleUVSurface[T](BaseNode):
             "Source UV Map": uv_map,
             "Sample UV": sample_uv,
         }
-        self.data_type = data_type
+        self._init_setting("data_type", "data_type", data_type)
         self._establish_links(**key_args)
 
     @classmethod
@@ -5957,7 +6097,7 @@ class SampleUVSurface[T](BaseNode):
         mesh: InputGeometry = UNSET,
         value: InputFloat = UNSET,
         uv_map: InputVector = UNSET,
-        sample_uv: InputVector = (0.0, 0.0, 0.0),
+        sample_uv: InputVector = UNSET,
     ) -> SampleUVSurface[FloatSocket]:
         """Create Sample UV Surface with operation 'Float'. Floating-point value"""
         return SampleUVSurface(
@@ -5974,7 +6114,7 @@ class SampleUVSurface[T](BaseNode):
         mesh: InputGeometry = UNSET,
         value: InputInteger = UNSET,
         uv_map: InputVector = UNSET,
-        sample_uv: InputVector = (0.0, 0.0, 0.0),
+        sample_uv: InputVector = UNSET,
     ) -> SampleUVSurface[IntegerSocket]:
         """Create Sample UV Surface with operation 'Integer'. 32-bit integer"""
         return SampleUVSurface(
@@ -5987,7 +6127,7 @@ class SampleUVSurface[T](BaseNode):
         mesh: InputGeometry = UNSET,
         value: InputBoolean = UNSET,
         uv_map: InputVector = UNSET,
-        sample_uv: InputVector = (0.0, 0.0, 0.0),
+        sample_uv: InputVector = UNSET,
     ) -> SampleUVSurface[BooleanSocket]:
         """Create Sample UV Surface with operation 'Boolean'. True or false"""
         return SampleUVSurface(
@@ -6004,7 +6144,7 @@ class SampleUVSurface[T](BaseNode):
         mesh: InputGeometry = UNSET,
         value: InputVector = UNSET,
         uv_map: InputVector = UNSET,
-        sample_uv: InputVector = (0.0, 0.0, 0.0),
+        sample_uv: InputVector = UNSET,
     ) -> SampleUVSurface[VectorSocket]:
         """Create Sample UV Surface with operation 'Vector'. 3D vector with floating-point values"""
         return SampleUVSurface(
@@ -6021,7 +6161,7 @@ class SampleUVSurface[T](BaseNode):
         mesh: InputGeometry = UNSET,
         value: InputColor = UNSET,
         uv_map: InputVector = UNSET,
-        sample_uv: InputVector = (0.0, 0.0, 0.0),
+        sample_uv: InputVector = UNSET,
     ) -> SampleUVSurface[ColorSocket]:
         """Create Sample UV Surface with operation 'Color'. RGBA color with 32-bit floating-point values"""
         return SampleUVSurface(
@@ -6038,7 +6178,7 @@ class SampleUVSurface[T](BaseNode):
         mesh: InputGeometry = UNSET,
         value: InputRotation = UNSET,
         uv_map: InputVector = UNSET,
-        sample_uv: InputVector = (0.0, 0.0, 0.0),
+        sample_uv: InputVector = UNSET,
     ) -> SampleUVSurface[RotationSocket]:
         """Create Sample UV Surface with operation 'Quaternion'. Floating point quaternion rotation"""
         return SampleUVSurface(
@@ -6055,7 +6195,7 @@ class SampleUVSurface[T](BaseNode):
         mesh: InputGeometry = UNSET,
         value: InputMatrix = UNSET,
         uv_map: InputVector = UNSET,
-        sample_uv: InputVector = (0.0, 0.0, 0.0),
+        sample_uv: InputVector = UNSET,
     ) -> SampleUVSurface[MatrixSocket]:
         """Create Sample UV Surface with operation '4x4 Matrix'. Floating point matrix"""
         return SampleUVSurface(
@@ -6108,12 +6248,15 @@ class ScaleElements(BaseNode):
         Selection
     scale : InputFloat
         Scale
+        Default in Blender 5.3: ``1.0``.
     center : InputVector
         Center
     scale_mode : InputMenu | Literal['Uniform', 'Single Axis']
         Scale Mode
+        Default in Blender 5.3: ``"Uniform"``.
     axis : InputVector
         Axis
+        Default in Blender 5.3: ``(1.0, 0.0, 0.0)``.
 
     Inputs
     ------
@@ -6168,12 +6311,12 @@ class ScaleElements(BaseNode):
         self,
         geometry: InputGeometry = UNSET,
         selection: InputBoolean = UNSET,
-        scale: InputFloat = 1.0,
+        scale: InputFloat = UNSET,
         center: InputVector = UNSET,
-        scale_mode: InputMenu | Literal["Uniform", "Single Axis"] = "Uniform",
-        axis: InputVector = (1.0, 0.0, 0.0),
+        scale_mode: InputMenu | Literal["Uniform", "Single Axis"] = UNSET,
+        axis: InputVector = UNSET,
         *,
-        domain: Literal["FACE", "EDGE"] = "FACE",
+        domain: Literal["FACE", "EDGE"] | Unset = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -6184,7 +6327,7 @@ class ScaleElements(BaseNode):
             "Scale Mode": scale_mode,
             "Axis": axis,
         }
-        self.domain = domain
+        self._init_setting("domain", "domain", domain)
         self._establish_links(**key_args)
 
     @classmethod
@@ -6192,9 +6335,9 @@ class ScaleElements(BaseNode):
         cls,
         geometry: InputGeometry = UNSET,
         selection: InputBoolean = UNSET,
-        scale: InputFloat = 1.0,
+        scale: InputFloat = UNSET,
         center: InputVector = UNSET,
-        scale_mode: InputMenu | Literal["Uniform", "Single Axis"] = "Uniform",
+        scale_mode: InputMenu | Literal["Uniform", "Single Axis"] = UNSET,
     ) -> ScaleElements:
         """Create Scale Elements with operation 'Face'. Scale individual faces or neighboring face islands"""
         return cls(
@@ -6211,9 +6354,9 @@ class ScaleElements(BaseNode):
         cls,
         geometry: InputGeometry = UNSET,
         selection: InputBoolean = UNSET,
-        scale: InputFloat = 1.0,
+        scale: InputFloat = UNSET,
         center: InputVector = UNSET,
-        scale_mode: InputMenu | Literal["Uniform", "Single Axis"] = "Uniform",
+        scale_mode: InputMenu | Literal["Uniform", "Single Axis"] = UNSET,
     ) -> ScaleElements:
         """Create Scale Elements with operation 'Edge'. Scale individual edges or neighboring edge islands"""
         return cls(
@@ -6246,10 +6389,13 @@ class ScaleInstances(BaseNode):
         Selection
     scale : InputVector
         Scale
+        Default in Blender 5.3: ``(1.0, 1.0, 1.0)``.
     center : InputVector
         Center
+        Default in Blender 5.3: ``(0.0, 0.0, 0.0)``.
     local_space : InputBoolean
         Local Space
+        Default in Blender 5.3: ``True``.
 
     Inputs
     ------
@@ -6300,9 +6446,9 @@ class ScaleInstances(BaseNode):
         self,
         instances: InputGeometry = UNSET,
         selection: InputBoolean = UNSET,
-        scale: InputVector = (1.0, 1.0, 1.0),
-        center: InputVector = (0.0, 0.0, 0.0),
-        local_space: InputBoolean = True,
+        scale: InputVector = UNSET,
+        center: InputVector = UNSET,
+        local_space: InputBoolean = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -6434,13 +6580,12 @@ class SeparateGeometry(BaseNode):
         geometry: InputGeometry = UNSET,
         selection: InputBoolean = UNSET,
         *,
-        domain: Literal[
-            "POINT", "EDGE", "FACE", "CURVE", "INSTANCE", "LAYER"
-        ] = "POINT",
+        domain: Literal["POINT", "EDGE", "FACE", "CURVE", "INSTANCE", "LAYER"]
+        | Unset = UNSET,
     ):
         super().__init__()
         key_args = {"Geometry": geometry, "Selection": selection}
-        self.domain = domain
+        self._init_setting("domain", "domain", domain)
         self._establish_links(**key_args)
 
     @classmethod
@@ -6508,8 +6653,10 @@ class SetCurveNormal(BaseNode):
         Selection
     mode : InputMenu | Literal['Minimum Twist', 'Z Up', 'Free']
         Mode
+        Default in Blender 5.3: ``"Minimum Twist"``.
     normal : InputVector
         Normal
+        Default in Blender 5.3: ``(0.0, 0.0, 1.0)``.
 
     Inputs
     ------
@@ -6556,8 +6703,8 @@ class SetCurveNormal(BaseNode):
         self,
         curve: InputGeometry = UNSET,
         selection: InputBoolean = UNSET,
-        mode: InputMenu | Literal["Minimum Twist", "Z Up", "Free"] = "Minimum Twist",
-        normal: InputVector = (0.0, 0.0, 1.0),
+        mode: InputMenu | Literal["Minimum Twist", "Z Up", "Free"] = UNSET,
+        normal: InputVector = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -6582,6 +6729,7 @@ class SetCurveRadius(BaseNode):
         Selection
     radius : InputFloat
         Radius
+        Default in Blender 5.3: ``0.005``.
 
     Inputs
     ------
@@ -6624,7 +6772,7 @@ class SetCurveRadius(BaseNode):
         self,
         curve: InputGeometry = UNSET,
         selection: InputBoolean = UNSET,
-        radius: InputFloat = 0.005,
+        radius: InputFloat = UNSET,
     ):
         super().__init__()
         key_args = {"Curve": curve, "Selection": selection, "Radius": radius}
@@ -6644,6 +6792,7 @@ class SetCurveTilt(BaseNode):
         Selection
     tilt : InputFloat
         Tilt
+        Default in Blender 5.3: ``0.0``.
 
     Inputs
     ------
@@ -6686,7 +6835,7 @@ class SetCurveTilt(BaseNode):
         self,
         curve: InputGeometry = UNSET,
         selection: InputBoolean = UNSET,
-        tilt: InputFloat = 0.0,
+        tilt: InputFloat = UNSET,
     ):
         super().__init__()
         key_args = {"Curve": curve, "Selection": selection, "Tilt": tilt}
@@ -6821,6 +6970,7 @@ class SetGeometryName(BaseNode):
         Geometry
     name : InputString
         Name
+        Default in Blender 5.3: ``""``.
 
     Inputs
     ------
@@ -6858,7 +7008,7 @@ class SetGeometryName(BaseNode):
     def __init__(
         self,
         geometry: InputGeometry = UNSET,
-        name: InputString = "",
+        name: InputString = UNSET,
     ):
         super().__init__()
         key_args = {"Geometry": geometry, "Name": name}
@@ -6878,10 +7028,13 @@ class SetGreasePencilColor(BaseNode):
         Selection
     mode : InputMenu | Literal['Stroke', 'Fill', 'Both']
         Mode
+        Default in Blender 5.3: ``"Stroke"``.
     color : InputColor
         Color
+        Default in Blender 5.3: ``(1.0, 1.0, 1.0, 1.0)``.
     opacity : InputFloat
         Opacity
+        Default in Blender 5.3: ``1.0``.
 
     Inputs
     ------
@@ -6932,9 +7085,9 @@ class SetGreasePencilColor(BaseNode):
         self,
         grease_pencil: InputGeometry = UNSET,
         selection: InputBoolean = UNSET,
-        mode: InputMenu | Literal["Stroke", "Fill", "Both"] = "Stroke",
-        color: InputColor = (1.0, 1.0, 1.0, 1.0),
-        opacity: InputFloat = 1.0,
+        mode: InputMenu | Literal["Stroke", "Fill", "Both"] = UNSET,
+        color: InputColor = UNSET,
+        opacity: InputFloat = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -7028,6 +7181,7 @@ class SetGreasePencilDepth(BaseNode):
         Grease Pencil
     depth_order : InputMenu | Literal['2D Layers', '3D Location']
         Depth Order
+        Default in Blender 5.3: ``"2D Layers"``.
 
     Inputs
     ------
@@ -7065,7 +7219,7 @@ class SetGreasePencilDepth(BaseNode):
     def __init__(
         self,
         grease_pencil: InputGeometry = UNSET,
-        depth_order: InputMenu | Literal["2D Layers", "3D Location"] = "2D Layers",
+        depth_order: InputMenu | Literal["2D Layers", "3D Location"] = UNSET,
     ):
         super().__init__()
         key_args = {"Grease Pencil": grease_pencil, "Depth Order": depth_order}
@@ -7109,6 +7263,7 @@ class SetGreasePencilSoftness(BaseNode):
         Selection
     softness : InputFloat
         Softness
+        Default in Blender 5.3: ``0.0``.
 
     Inputs
     ------
@@ -7151,7 +7306,7 @@ class SetGreasePencilSoftness(BaseNode):
         self,
         grease_pencil: InputGeometry = UNSET,
         selection: InputBoolean = UNSET,
-        softness: InputFloat = 0.0,
+        softness: InputFloat = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -7177,6 +7332,7 @@ class SetHandlePositions(BaseNode):
         Position
     offset : InputVector
         Offset
+        Default in Blender 5.3: ``(0.0, 0.0, 0.0)``.
 
     Inputs
     ------
@@ -7224,9 +7380,9 @@ class SetHandlePositions(BaseNode):
         curve: InputGeometry = UNSET,
         selection: InputBoolean = UNSET,
         position: InputVector = UNSET,
-        offset: InputVector = (0.0, 0.0, 0.0),
+        offset: InputVector = UNSET,
         *,
-        mode: Literal["LEFT", "RIGHT"] = "LEFT",
+        mode: Literal["LEFT", "RIGHT"] | Unset = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -7235,7 +7391,7 @@ class SetHandlePositions(BaseNode):
             "Position": position,
             "Offset": offset,
         }
-        self.mode = mode
+        self._init_setting("mode", "mode", mode)
         self._establish_links(**key_args)
 
     @classmethod
@@ -7244,7 +7400,7 @@ class SetHandlePositions(BaseNode):
         curve: InputGeometry = UNSET,
         selection: InputBoolean = UNSET,
         position: InputVector = UNSET,
-        offset: InputVector = (0.0, 0.0, 0.0),
+        offset: InputVector = UNSET,
     ) -> SetHandlePositions:
         """Create Set Handle Positions with operation 'Left'. Use the left handles"""
         return cls(
@@ -7261,7 +7417,7 @@ class SetHandlePositions(BaseNode):
         curve: InputGeometry = UNSET,
         selection: InputBoolean = UNSET,
         position: InputVector = UNSET,
-        offset: InputVector = (0.0, 0.0, 0.0),
+        offset: InputVector = UNSET,
     ) -> SetHandlePositions:
         """Create Set Handle Positions with operation 'Right'. Use the right handles"""
         return cls(
@@ -7579,6 +7735,7 @@ class SetMaterialIndex(BaseNode):
         Selection
     material_index : InputInteger
         Material Index
+        Default in Blender 5.3: ``0``.
 
     Inputs
     ------
@@ -7621,7 +7778,7 @@ class SetMaterialIndex(BaseNode):
         self,
         geometry: InputGeometry = UNSET,
         selection: InputBoolean = UNSET,
-        material_index: InputInteger = 0,
+        material_index: InputInteger = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -7643,10 +7800,13 @@ class SetMeshNormal(BaseNode):
         Mesh
     remove_custom : InputBoolean
         Remove Custom
+        Default in Blender 5.3: ``True``.
     edge_sharpness : InputBoolean
         Edge Sharpness
+        Default in Blender 5.3: ``False``.
     face_sharpness : InputBoolean
         Face Sharpness
+        Default in Blender 5.3: ``False``.
     custom_normal : InputVector
         Custom Normal
 
@@ -7698,17 +7858,17 @@ class SetMeshNormal(BaseNode):
     def __init__(
         self,
         mesh: InputGeometry = UNSET,
-        remove_custom: InputBoolean = True,
-        edge_sharpness: InputBoolean = False,
-        face_sharpness: InputBoolean = False,
-        custom_normal: InputVector = None,
+        remove_custom: InputBoolean = UNSET,
+        edge_sharpness: InputBoolean = UNSET,
+        face_sharpness: InputBoolean = UNSET,
+        custom_normal: InputVector = UNSET,
         *,
-        mode: Literal["SHARPNESS", "FREE", "TANGENT_SPACE"] = "SHARPNESS",
-        domain: Literal["POINT", "FACE", "CORNER"] = "POINT",
+        mode: Literal["SHARPNESS", "FREE", "TANGENT_SPACE"] | Unset = UNSET,
+        domain: Literal["POINT", "FACE", "CORNER"] | Unset = UNSET,
     ):
         super().__init__()
-        self.mode = mode
-        self.domain = domain
+        self._init_setting("mode", "mode", mode)
+        self._init_setting("domain", "domain", domain)
         _all_args = {
             "Mesh": mesh,
             "Remove Custom": remove_custom,
@@ -7725,9 +7885,9 @@ class SetMeshNormal(BaseNode):
     def sharpness(
         cls,
         mesh: InputGeometry = UNSET,
-        remove_custom: InputBoolean = True,
-        edge_sharpness: InputBoolean = False,
-        face_sharpness: InputBoolean = False,
+        remove_custom: InputBoolean = UNSET,
+        edge_sharpness: InputBoolean = UNSET,
+        face_sharpness: InputBoolean = UNSET,
     ) -> SetMeshNormal:
         """Create Set Mesh Normal with operation 'Sharpness'. Store the sharpness of each face or edge. Similar to the "Shade Smooth" and "Shade Flat" operators."""
         return cls(
@@ -7744,7 +7904,7 @@ class SetMeshNormal(BaseNode):
         mesh: InputGeometry = UNSET,
         custom_normal: InputVector = UNSET,
         *,
-        domain: Literal["POINT", "FACE", "CORNER"] = "POINT",
+        domain: Literal["POINT", "FACE", "CORNER"] | Unset = UNSET,
     ) -> SetMeshNormal:
         """Create Set Mesh Normal with operation 'Free'. Store custom normals as simple vectors in the local space of the mesh. Values are not necessarily updated automatically later on as the mesh is deformed."""
         return cls(mode="FREE", mesh=mesh, custom_normal=custom_normal, domain=domain)
@@ -7760,11 +7920,11 @@ class SetMeshNormal(BaseNode):
     def point(
         cls,
         mesh: InputGeometry = UNSET,
-        remove_custom: InputBoolean = True,
-        edge_sharpness: InputBoolean = False,
-        face_sharpness: InputBoolean = False,
+        remove_custom: InputBoolean = UNSET,
+        edge_sharpness: InputBoolean = UNSET,
+        face_sharpness: InputBoolean = UNSET,
         *,
-        mode: Literal["SHARPNESS", "FREE", "TANGENT_SPACE"] = "SHARPNESS",
+        mode: Literal["SHARPNESS", "FREE", "TANGENT_SPACE"] | Unset = UNSET,
     ) -> SetMeshNormal:
         """Create Set Mesh Normal with operation 'Point'. Vertex or point"""
         return cls(
@@ -7780,11 +7940,11 @@ class SetMeshNormal(BaseNode):
     def face(
         cls,
         mesh: InputGeometry = UNSET,
-        remove_custom: InputBoolean = True,
-        edge_sharpness: InputBoolean = False,
-        face_sharpness: InputBoolean = False,
+        remove_custom: InputBoolean = UNSET,
+        edge_sharpness: InputBoolean = UNSET,
+        face_sharpness: InputBoolean = UNSET,
         *,
-        mode: Literal["SHARPNESS", "FREE", "TANGENT_SPACE"] = "SHARPNESS",
+        mode: Literal["SHARPNESS", "FREE", "TANGENT_SPACE"] | Unset = UNSET,
     ) -> SetMeshNormal:
         """Create Set Mesh Normal with operation 'Face'. Mesh face"""
         return cls(
@@ -7800,11 +7960,11 @@ class SetMeshNormal(BaseNode):
     def face_corner(
         cls,
         mesh: InputGeometry = UNSET,
-        remove_custom: InputBoolean = True,
-        edge_sharpness: InputBoolean = False,
-        face_sharpness: InputBoolean = False,
+        remove_custom: InputBoolean = UNSET,
+        edge_sharpness: InputBoolean = UNSET,
+        face_sharpness: InputBoolean = UNSET,
         *,
-        mode: Literal["SHARPNESS", "FREE", "TANGENT_SPACE"] = "SHARPNESS",
+        mode: Literal["SHARPNESS", "FREE", "TANGENT_SPACE"] | Unset = UNSET,
     ) -> SetMeshNormal:
         """Create Set Mesh Normal with operation 'Face Corner'. Mesh face corner"""
         return cls(
@@ -7845,6 +8005,7 @@ class SetNURBSOrder(BaseNode):
         Selection
     order : InputInteger
         Order
+        Default in Blender 5.3: ``4``.
 
     Inputs
     ------
@@ -7887,7 +8048,7 @@ class SetNURBSOrder(BaseNode):
         self,
         curves: InputGeometry = UNSET,
         selection: InputBoolean = UNSET,
-        order: InputInteger = 4,
+        order: InputInteger = UNSET,
     ):
         super().__init__()
         key_args = {"Curves": curves, "Selection": selection, "Order": order}
@@ -7907,6 +8068,7 @@ class SetNURBSWeight(BaseNode):
         Selection
     weight : InputFloat
         Weight
+        Default in Blender 5.3: ``1.0``.
 
     Inputs
     ------
@@ -7949,7 +8111,7 @@ class SetNURBSWeight(BaseNode):
         self,
         curves: InputGeometry = UNSET,
         selection: InputBoolean = UNSET,
-        weight: InputFloat = 1.0,
+        weight: InputFloat = UNSET,
     ):
         super().__init__()
         key_args = {"Curves": curves, "Selection": selection, "Weight": weight}
@@ -7967,6 +8129,7 @@ class SetPointCloudType(BaseNode):
         Points
     type : InputMenu | Literal['Points', '3D Gaussian Splat']
         Type
+        Default in Blender 5.3: ``"Points"``.
 
     Inputs
     ------
@@ -8004,7 +8167,7 @@ class SetPointCloudType(BaseNode):
     def __init__(
         self,
         points: InputGeometry = UNSET,
-        type: InputMenu | Literal["Points", "3D Gaussian Splat"] = "Points",
+        type: InputMenu | Literal["Points", "3D Gaussian Splat"] = UNSET,
     ):
         super().__init__()
         key_args = {"Points": points, "Type": type}
@@ -8034,6 +8197,7 @@ class SetPointRadius(BaseNode):
         Selection
     radius : InputFloat
         Radius
+        Default in Blender 5.3: ``0.05``.
 
     Inputs
     ------
@@ -8076,7 +8240,7 @@ class SetPointRadius(BaseNode):
         self,
         points: InputGeometry = UNSET,
         selection: InputBoolean = UNSET,
-        radius: InputFloat = 0.05,
+        radius: InputFloat = UNSET,
     ):
         super().__init__()
         key_args = {"Points": points, "Selection": selection, "Radius": radius}
@@ -8098,6 +8262,7 @@ class SetPosition(BaseNode):
         Position
     offset : InputVector
         Offset
+        Default in Blender 5.3: ``(0.0, 0.0, 0.0)``.
 
     Inputs
     ------
@@ -8145,7 +8310,7 @@ class SetPosition(BaseNode):
         geometry: InputGeometry = UNSET,
         selection: InputBoolean = UNSET,
         position: InputVector = UNSET,
-        offset: InputVector = (0.0, 0.0, 0.0),
+        offset: InputVector = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -8207,22 +8372,22 @@ class SetSelection[T](BaseNode):
         geometry: InputGeometry = UNSET,
         selection: InputAny = UNSET,
         *,
-        domain: Literal["POINT", "EDGE", "FACE", "CURVE"] = "POINT",
-        selection_type: Literal["BOOLEAN", "FLOAT"] = "BOOLEAN",
+        domain: Literal["POINT", "EDGE", "FACE", "CURVE"] | Unset = UNSET,
+        selection_type: Literal["BOOLEAN", "FLOAT"] | Unset = UNSET,
     ):
         super().__init__()
         key_args = {"Geometry": geometry, "Selection": selection}
-        self.domain = domain
-        self.selection_type = selection_type
+        self._init_setting("domain", "domain", domain)
+        self._init_setting("selection_type", "selection_type", selection_type)
         self._establish_links(**key_args)
 
     @classmethod
     def point(
         cls,
         geometry: InputGeometry = UNSET,
-        selection: InputBoolean = True,
+        selection: InputBoolean = UNSET,
         *,
-        selection_type: Literal["BOOLEAN", "FLOAT"] = "BOOLEAN",
+        selection_type: Literal["BOOLEAN", "FLOAT"] | Unset = UNSET,
     ) -> SetSelection[BooleanSocket]:
         """Create Set Selection with operation 'Point'. Vertex or point"""
         return SetSelection(
@@ -8236,9 +8401,9 @@ class SetSelection[T](BaseNode):
     def edge(
         cls,
         geometry: InputGeometry = UNSET,
-        selection: InputBoolean = True,
+        selection: InputBoolean = UNSET,
         *,
-        selection_type: Literal["BOOLEAN", "FLOAT"] = "BOOLEAN",
+        selection_type: Literal["BOOLEAN", "FLOAT"] | Unset = UNSET,
     ) -> SetSelection[BooleanSocket]:
         """Create Set Selection with operation 'Edge'. Mesh edge"""
         return SetSelection(
@@ -8252,9 +8417,9 @@ class SetSelection[T](BaseNode):
     def face(
         cls,
         geometry: InputGeometry = UNSET,
-        selection: InputBoolean = True,
+        selection: InputBoolean = UNSET,
         *,
-        selection_type: Literal["BOOLEAN", "FLOAT"] = "BOOLEAN",
+        selection_type: Literal["BOOLEAN", "FLOAT"] | Unset = UNSET,
     ) -> SetSelection[BooleanSocket]:
         """Create Set Selection with operation 'Face'. Mesh face"""
         return SetSelection(
@@ -8268,9 +8433,9 @@ class SetSelection[T](BaseNode):
     def spline(
         cls,
         geometry: InputGeometry = UNSET,
-        selection: InputBoolean = True,
+        selection: InputBoolean = UNSET,
         *,
-        selection_type: Literal["BOOLEAN", "FLOAT"] = "BOOLEAN",
+        selection_type: Literal["BOOLEAN", "FLOAT"] | Unset = UNSET,
     ) -> SetSelection[BooleanSocket]:
         """Create Set Selection with operation 'Spline'."""
         return SetSelection(
@@ -8284,9 +8449,9 @@ class SetSelection[T](BaseNode):
     def boolean(
         cls,
         geometry: InputGeometry = UNSET,
-        selection: InputBoolean = True,
+        selection: InputBoolean = UNSET,
         *,
-        domain: Literal["POINT", "EDGE", "FACE", "CURVE"] = "POINT",
+        domain: Literal["POINT", "EDGE", "FACE", "CURVE"] | Unset = UNSET,
     ) -> SetSelection[BooleanSocket]:
         """Create Set Selection with operation 'Boolean'. Store true or false selection values in edit mode"""
         return SetSelection(
@@ -8300,9 +8465,9 @@ class SetSelection[T](BaseNode):
     def float(
         cls,
         geometry: InputGeometry = UNSET,
-        selection: InputFloat = 1.0,
+        selection: InputFloat = UNSET,
         *,
-        domain: Literal["POINT", "EDGE", "FACE", "CURVE"] = "POINT",
+        domain: Literal["POINT", "EDGE", "FACE", "CURVE"] | Unset = UNSET,
     ) -> SetSelection[FloatSocket]:
         """Create Set Selection with operation 'Float'. Store floating point selection values. For mesh geometry, stored inverted as the sculpt mode mask"""
         return SetSelection(
@@ -8341,6 +8506,7 @@ class SetShadeSmooth(BaseNode):
         Selection
     shade_smooth : InputBoolean
         Shade Smooth
+        Default in Blender 5.3: ``True``.
 
     Inputs
     ------
@@ -8384,9 +8550,9 @@ class SetShadeSmooth(BaseNode):
         self,
         mesh: InputGeometry = UNSET,
         selection: InputBoolean = UNSET,
-        shade_smooth: InputBoolean = True,
+        shade_smooth: InputBoolean = UNSET,
         *,
-        domain: Literal["EDGE", "FACE"] = "FACE",
+        domain: Literal["EDGE", "FACE"] | Unset = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -8394,7 +8560,7 @@ class SetShadeSmooth(BaseNode):
             "Selection": selection,
             "Shade Smooth": shade_smooth,
         }
-        self.domain = domain
+        self._init_setting("domain", "domain", domain)
         self._establish_links(**key_args)
 
     @classmethod
@@ -8402,7 +8568,7 @@ class SetShadeSmooth(BaseNode):
         cls,
         mesh: InputGeometry = UNSET,
         selection: InputBoolean = UNSET,
-        shade_smooth: InputBoolean = True,
+        shade_smooth: InputBoolean = UNSET,
     ) -> SetShadeSmooth:
         """Create Set Shade Smooth with operation 'Edge'. Mesh edge"""
         return cls(
@@ -8414,7 +8580,7 @@ class SetShadeSmooth(BaseNode):
         cls,
         mesh: InputGeometry = UNSET,
         selection: InputBoolean = UNSET,
-        shade_smooth: InputBoolean = True,
+        shade_smooth: InputBoolean = UNSET,
     ) -> SetShadeSmooth:
         """Create Set Shade Smooth with operation 'Face'. Mesh face"""
         return cls(
@@ -8442,6 +8608,7 @@ class SetSplineCyclic(BaseNode):
         Selection
     cyclic : InputBoolean
         Cyclic
+        Default in Blender 5.3: ``False``.
 
     Inputs
     ------
@@ -8485,7 +8652,7 @@ class SetSplineCyclic(BaseNode):
         self,
         curve: InputGeometry = UNSET,
         selection: InputBoolean = UNSET,
-        cyclic: InputBoolean = False,
+        cyclic: InputBoolean = UNSET,
     ):
         super().__init__()
         key_args = {"Geometry": curve, "Selection": selection, "Cyclic": cyclic}
@@ -8505,6 +8672,7 @@ class SetSplineResolution(BaseNode):
         Selection
     resolution : InputInteger
         Resolution
+        Default in Blender 5.3: ``12``.
 
     Inputs
     ------
@@ -8548,7 +8716,7 @@ class SetSplineResolution(BaseNode):
         self,
         curve: InputGeometry = UNSET,
         selection: InputBoolean = UNSET,
-        resolution: InputInteger = 12,
+        resolution: InputInteger = UNSET,
     ):
         super().__init__()
         key_args = {"Geometry": curve, "Selection": selection, "Resolution": resolution}
@@ -8605,11 +8773,11 @@ class SetSplineType(BaseNode):
         curve: InputGeometry = UNSET,
         selection: InputBoolean = UNSET,
         *,
-        spline_type: Literal["CATMULL_ROM", "POLY", "BEZIER", "NURBS"] = "POLY",
+        spline_type: Literal["CATMULL_ROM", "POLY", "BEZIER", "NURBS"] | Unset = UNSET,
     ):
         super().__init__()
         key_args = {"Curve": curve, "Selection": selection}
-        self.spline_type = spline_type
+        self._init_setting("spline_type", "spline_type", spline_type)
         self._establish_links(**key_args)
 
     @classmethod
@@ -8714,7 +8882,7 @@ class SortElements(BaseNode):
         group_id: InputInteger = UNSET,
         sort_weight: InputFloat = UNSET,
         *,
-        domain: Literal["POINT", "EDGE", "FACE", "CURVE", "INSTANCE"] = "POINT",
+        domain: Literal["POINT", "EDGE", "FACE", "CURVE", "INSTANCE"] | Unset = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -8723,7 +8891,7 @@ class SortElements(BaseNode):
             "Group ID": group_id,
             "Sort Weight": sort_weight,
         }
-        self.domain = domain
+        self._init_setting("domain", "domain", domain)
         self._establish_links(**key_args)
 
     @classmethod
@@ -8830,16 +8998,22 @@ class Spiral(BaseNode):
     ----------
     resolution : InputInteger
         Resolution
+        Default in Blender 5.3: ``32``.
     rotations : InputFloat
         Rotations
+        Default in Blender 5.3: ``2.0``.
     start_radius : InputFloat
         Start Radius
+        Default in Blender 5.3: ``1.0``.
     end_radius : InputFloat
         End Radius
+        Default in Blender 5.3: ``2.0``.
     height : InputFloat
         Height
+        Default in Blender 5.3: ``2.0``.
     reverse : InputBoolean
         Reverse
+        Default in Blender 5.3: ``False``.
 
     Inputs
     ------
@@ -8892,12 +9066,12 @@ class Spiral(BaseNode):
 
     def __init__(
         self,
-        resolution: InputInteger = 32,
-        rotations: InputFloat = 2.0,
-        start_radius: InputFloat = 1.0,
-        end_radius: InputFloat = 2.0,
-        height: InputFloat = 2.0,
-        reverse: InputBoolean = False,
+        resolution: InputInteger = UNSET,
+        rotations: InputFloat = UNSET,
+        start_radius: InputFloat = UNSET,
+        end_radius: InputFloat = UNSET,
+        height: InputFloat = UNSET,
+        reverse: InputBoolean = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -9027,13 +9201,12 @@ class SplitToInstances(BaseNode):
         selection: InputBoolean = UNSET,
         group_id: InputInteger = UNSET,
         *,
-        domain: Literal[
-            "POINT", "EDGE", "FACE", "CURVE", "INSTANCE", "LAYER"
-        ] = "POINT",
+        domain: Literal["POINT", "EDGE", "FACE", "CURVE", "INSTANCE", "LAYER"]
+        | Unset = UNSET,
     ):
         super().__init__()
         key_args = {"Geometry": geometry, "Selection": selection, "Group ID": group_id}
-        self.domain = domain
+        self._init_setting("domain", "domain", domain)
         self._establish_links(**key_args)
 
     @classmethod
@@ -9127,12 +9300,16 @@ class Star(BaseNode):
     ----------
     points : InputInteger
         Points
+        Default in Blender 5.3: ``8``.
     inner_radius : InputFloat
         Inner Radius
+        Default in Blender 5.3: ``1.0``.
     outer_radius : InputFloat
         Outer Radius
+        Default in Blender 5.3: ``2.0``.
     twist : InputFloat
         Twist
+        Default in Blender 5.3: ``0.0``.
 
     Inputs
     ------
@@ -9181,10 +9358,10 @@ class Star(BaseNode):
 
     def __init__(
         self,
-        points: InputInteger = 8,
-        inner_radius: InputFloat = 1.0,
-        outer_radius: InputFloat = 2.0,
-        twist: InputFloat = 0.0,
+        points: InputInteger = UNSET,
+        inner_radius: InputFloat = UNSET,
+        outer_radius: InputFloat = UNSET,
+        twist: InputFloat = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -9205,28 +9382,39 @@ class StringToCurves(BaseNode):
     ----------
     string : InputString
         String
+        Default in Blender 5.3: ``""``.
     size : InputFloat
         Size
+        Default in Blender 5.3: ``1.0``.
     font : InputFont
         Font
     align_x : InputMenu | Literal['Left', 'Center', 'Right', 'Justify', 'Flush']
         Align X
+        Default in Blender 5.3: ``"Left"``.
     align_y : InputMenu | Literal['Top', 'Top Baseline', 'Middle', 'Bottom Baseline', 'Bottom']
         Align Y
+        Default in Blender 5.3: ``"Top Baseline"``.
     pivot_point : InputMenu | Literal['Midpoint', 'Top Left', 'Top Center', 'Top Right', 'Bottom Left', 'Bottom Center', 'Bottom Right']
         Pivot Point
+        Default in Blender 5.3: ``"Midpoint"``.
     character_spacing : InputFloat
         Character Spacing
+        Default in Blender 5.3: ``1.0``.
     word_spacing : InputFloat
         Word Spacing
+        Default in Blender 5.3: ``1.0``.
     line_spacing : InputFloat
         Line Spacing
+        Default in Blender 5.3: ``1.0``.
     overflow : InputMenu | Literal['Overflow', 'Scale To Fit', 'Truncate']
         Overflow
+        Default in Blender 5.3: ``"Overflow"``.
     text_box_width : InputFloat
         Text Box Width
+        Default in Blender 5.3: ``0.0``.
     text_box_height : InputFloat
         Text Box Height
+        Default in Blender 5.3: ``0.0``.
 
     Inputs
     ------
@@ -9319,15 +9507,13 @@ class StringToCurves(BaseNode):
 
     def __init__(
         self,
-        string: InputString = "",
-        size: InputFloat = 1.0,
+        string: InputString = UNSET,
+        size: InputFloat = UNSET,
         font: InputFont = UNSET,
         align_x: InputMenu
-        | Literal["Left", "Center", "Right", "Justify", "Flush"] = "Left",
+        | Literal["Left", "Center", "Right", "Justify", "Flush"] = UNSET,
         align_y: InputMenu
-        | Literal[
-            "Top", "Top Baseline", "Middle", "Bottom Baseline", "Bottom"
-        ] = "Top Baseline",
+        | Literal["Top", "Top Baseline", "Middle", "Bottom Baseline", "Bottom"] = UNSET,
         pivot_point: InputMenu
         | Literal[
             "Midpoint",
@@ -9337,14 +9523,13 @@ class StringToCurves(BaseNode):
             "Bottom Left",
             "Bottom Center",
             "Bottom Right",
-        ] = "Midpoint",
-        character_spacing: InputFloat = 1.0,
-        word_spacing: InputFloat = 1.0,
-        line_spacing: InputFloat = 1.0,
-        overflow: InputMenu
-        | Literal["Overflow", "Scale To Fit", "Truncate"] = "Overflow",
-        text_box_width: InputFloat = 0.0,
-        text_box_height: InputFloat = 0.0,
+        ] = UNSET,
+        character_spacing: InputFloat = UNSET,
+        word_spacing: InputFloat = UNSET,
+        line_spacing: InputFloat = UNSET,
+        overflow: InputMenu | Literal["Overflow", "Scale To Fit", "Truncate"] = UNSET,
+        text_box_width: InputFloat = UNSET,
+        text_box_height: InputFloat = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -9375,6 +9560,7 @@ class SubdivideCurve(BaseNode):
         Curve
     cuts : InputInteger
         Cuts
+        Default in Blender 5.3: ``1``.
 
     Inputs
     ------
@@ -9412,7 +9598,7 @@ class SubdivideCurve(BaseNode):
     def __init__(
         self,
         curve: InputGeometry = UNSET,
-        cuts: InputInteger = 1,
+        cuts: InputInteger = UNSET,
     ):
         super().__init__()
         key_args = {"Curve": curve, "Cuts": cuts}
@@ -9430,6 +9616,7 @@ class SubdivideMesh(BaseNode):
         Mesh
     level : InputInteger
         Level
+        Default in Blender 5.3: ``1``.
 
     Inputs
     ------
@@ -9467,7 +9654,7 @@ class SubdivideMesh(BaseNode):
     def __init__(
         self,
         mesh: InputGeometry = UNSET,
-        level: InputInteger = 1,
+        level: InputInteger = UNSET,
     ):
         super().__init__()
         key_args = {"Mesh": mesh, "Level": level}
@@ -9485,18 +9672,25 @@ class SubdivisionSurface(BaseNode):
         Mesh
     level : InputInteger
         Level
+        Default in Blender 5.3: ``1``.
     edge_crease : InputFloat
         Edge Crease
+        Default in Blender 5.3: ``0.0``.
     vertex_crease : InputFloat
         Vertex Crease
+        Default in Blender 5.3: ``0.0``.
     limit_surface : InputBoolean
         Limit Surface
+        Default in Blender 5.3: ``True``.
     quality : InputInteger
         Quality
+        Default in Blender 5.3: ``3``.
     uv_smooth : InputMenu | Literal['None', 'Keep Corners', 'Keep Corners, Junctions', 'Keep Corners, Junctions, Concave', 'Keep Boundaries', 'All']
         UV Smooth
+        Default in Blender 5.3: ``"Keep Boundaries"``.
     boundary_smooth : InputMenu | Literal['Keep Corners', 'All']
         Boundary Smooth
+        Default in Blender 5.3: ``"All"``.
 
     Inputs
     ------
@@ -9558,11 +9752,11 @@ class SubdivisionSurface(BaseNode):
     def __init__(
         self,
         mesh: InputGeometry = UNSET,
-        level: InputInteger = 1,
-        edge_crease: InputFloat = 0.0,
-        vertex_crease: InputFloat = 0.0,
-        limit_surface: InputBoolean = True,
-        quality: InputInteger = 3,
+        level: InputInteger = UNSET,
+        edge_crease: InputFloat = UNSET,
+        vertex_crease: InputFloat = UNSET,
+        limit_surface: InputBoolean = UNSET,
+        quality: InputInteger = UNSET,
         uv_smooth: InputMenu
         | Literal[
             "None",
@@ -9571,8 +9765,8 @@ class SubdivisionSurface(BaseNode):
             "Keep Corners, Junctions, Concave",
             "Keep Boundaries",
             "All",
-        ] = "Keep Boundaries",
-        boundary_smooth: InputMenu | Literal["Keep Corners", "All"] = "All",
+        ] = UNSET,
+        boundary_smooth: InputMenu | Literal["Keep Corners", "All"] = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -9625,10 +9819,12 @@ class TransferAttributes(BaseNode):
         Source Instance ID
     pattern_mode : InputMenu | Literal['Exact', 'Wildcard']
         Pattern Mode
+        Default in Blender 5.3: ``"Wildcard"``.
     attribute_names : InputStringList
         Attribute Names
     exclude_names : InputBoolean
         Exclude Names
+        Default in Blender 5.3: ``False``.
 
     Inputs
     ------
@@ -9743,9 +9939,9 @@ class TransferAttributes(BaseNode):
         source_corner_id: InputInteger = UNSET,
         source_curve_id: InputInteger = UNSET,
         source_instance_id: InputInteger = UNSET,
-        pattern_mode: InputMenu | Literal["Exact", "Wildcard"] = "Wildcard",
+        pattern_mode: InputMenu | Literal["Exact", "Wildcard"] = UNSET,
         attribute_names: InputStringList = UNSET,
-        exclude_names: InputBoolean = False,
+        exclude_names: InputBoolean = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -9781,12 +9977,16 @@ class TransformGeometry(BaseNode):
         Geometry
     mode : InputMenu | Literal['Components', 'Matrix']
         Mode
+        Default in Blender 5.3: ``"Components"``.
     translation : InputVector
         Translation
+        Default in Blender 5.3: ``(0.0, 0.0, 0.0)``.
     rotation : InputRotation
         Rotation
+        Default in Blender 5.3: ``(0.0, 0.0, 0.0)``.
     scale : InputVector
         Scale
+        Default in Blender 5.3: ``(1.0, 1.0, 1.0)``.
     transform : InputMatrix
         Transform
 
@@ -9842,10 +10042,10 @@ class TransformGeometry(BaseNode):
     def __init__(
         self,
         geometry: InputGeometry = UNSET,
-        mode: InputMenu | Literal["Components", "Matrix"] = "Components",
-        translation: InputVector = (0.0, 0.0, 0.0),
-        rotation: InputRotation = (0.0, 0.0, 0.0),
-        scale: InputVector = (1.0, 1.0, 1.0),
+        mode: InputMenu | Literal["Components", "Matrix"] = UNSET,
+        translation: InputVector = UNSET,
+        rotation: InputRotation = UNSET,
+        scale: InputVector = UNSET,
         transform: InputMatrix = UNSET,
     ):
         super().__init__()
@@ -9873,8 +10073,10 @@ class TranslateInstances(BaseNode):
         Selection
     translation : InputVector
         Translation
+        Default in Blender 5.3: ``(0.0, 0.0, 0.0)``.
     local_space : InputBoolean
         Local Space
+        Default in Blender 5.3: ``True``.
 
     Inputs
     ------
@@ -9921,8 +10123,8 @@ class TranslateInstances(BaseNode):
         self,
         instances: InputGeometry = UNSET,
         selection: InputBoolean = UNSET,
-        translation: InputVector = (0.0, 0.0, 0.0),
-        local_space: InputBoolean = True,
+        translation: InputVector = UNSET,
+        local_space: InputBoolean = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -9947,8 +10149,10 @@ class Triangulate(BaseNode):
         Selection
     quad_method : InputMenu | Literal['Beauty', 'Fixed', 'Fixed Alternate', 'Shortest Diagonal', 'Longest Diagonal']
         Quad Method
+        Default in Blender 5.3: ``"Shortest Diagonal"``.
     n_gon_method : InputMenu | Literal['Beauty', 'Clip']
         N-gon Method
+        Default in Blender 5.3: ``"Beauty"``.
 
     Inputs
     ------
@@ -10002,8 +10206,8 @@ class Triangulate(BaseNode):
             "Fixed Alternate",
             "Shortest Diagonal",
             "Longest Diagonal",
-        ] = "Shortest Diagonal",
-        n_gon_method: InputMenu | Literal["Beauty", "Clip"] = "Beauty",
+        ] = UNSET,
+        n_gon_method: InputMenu | Literal["Beauty", "Clip"] = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -10028,12 +10232,16 @@ class TrimCurve(BaseNode):
         Selection
     start : InputFloat
         Start
+        Default in Blender 5.3: ``0.0``.
     end : InputFloat
         End
+        Default in Blender 5.3: ``1.0``.
     start_001 : InputFloat
         Start
+        Default in Blender 5.3: ``0.0``.
     end_001 : InputFloat
         End
+        Default in Blender 5.3: ``1.0``.
 
     Inputs
     ------
@@ -10088,12 +10296,12 @@ class TrimCurve(BaseNode):
         self,
         curve: InputGeometry = UNSET,
         selection: InputBoolean = UNSET,
-        start: InputFloat = 0.0,
-        end: InputFloat = 1.0,
-        start_001: InputFloat = 0.0,
-        end_001: InputFloat = 1.0,
+        start: InputFloat = UNSET,
+        end: InputFloat = UNSET,
+        start_001: InputFloat = UNSET,
+        end_001: InputFloat = UNSET,
         *,
-        mode: Literal["FACTOR", "LENGTH"] = "FACTOR",
+        mode: Literal["FACTOR", "LENGTH"] | Unset = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -10104,7 +10312,7 @@ class TrimCurve(BaseNode):
             "Start_001": start_001,
             "End_001": end_001,
         }
-        self.mode = mode
+        self._init_setting("mode", "mode", mode)
         self._establish_links(**key_args)
 
     @classmethod
@@ -10112,8 +10320,8 @@ class TrimCurve(BaseNode):
         cls,
         curve: InputGeometry = UNSET,
         selection: InputBoolean = UNSET,
-        start: InputFloat = 0.0,
-        end: InputFloat = 1.0,
+        start: InputFloat = UNSET,
+        end: InputFloat = UNSET,
     ) -> TrimCurve:
         """Create Trim Curve with operation 'Factor'. Find the endpoint positions using a factor of each spline's length"""
         return cls(
@@ -10125,8 +10333,8 @@ class TrimCurve(BaseNode):
         cls,
         curve: InputGeometry = UNSET,
         selection: InputBoolean = UNSET,
-        start: InputFloat = 0.0,
-        end: InputFloat = 1.0,
+        start: InputFloat = UNSET,
+        end: InputFloat = UNSET,
     ) -> TrimCurve:
         """Create Trim Curve with operation 'Length'. Find the endpoint positions using a length from the start of each spline"""
         return cls(
@@ -10154,10 +10362,13 @@ class UVSphere(BaseNode):
     ----------
     segments : InputInteger
         Segments
+        Default in Blender 5.3: ``32``.
     rings : InputInteger
         Rings
+        Default in Blender 5.3: ``16``.
     radius : InputFloat
         Radius
+        Default in Blender 5.3: ``1.0``.
 
     Inputs
     ------
@@ -10202,9 +10413,9 @@ class UVSphere(BaseNode):
 
     def __init__(
         self,
-        segments: InputInteger = 32,
-        rings: InputInteger = 16,
-        radius: InputFloat = 1.0,
+        segments: InputInteger = UNSET,
+        rings: InputInteger = UNSET,
+        radius: InputFloat = UNSET,
     ):
         super().__init__()
         key_args = {"Segments": segments, "Rings": rings, "Radius": radius}
@@ -10222,20 +10433,27 @@ class XPBDSolver(BaseNode):
         World
     delta_time : InputFloat
         Delta Time
+        Default in Blender 5.3: ``0.04``.
     filter : InputString
         Filter
+        Default in Blender 5.3: ``""``.
     simulation_to_world : InputMatrix
         Simulation to World
     substeps : InputInteger
         Substeps
+        Default in Blender 5.3: ``10``.
     constraint_iterations : InputInteger
         Constraint Iterations
+        Default in Blender 5.3: ``1``.
     solver_path : InputString
         Solver Path
+        Default in Blender 5.3: ``""``.
     begin : InputFloat
         Begin
+        Default in Blender 5.3: ``0.0``.
     end : InputFloat
         End
+        Default in Blender 5.3: ``1.0``.
 
     Inputs
     ------
@@ -10301,14 +10519,14 @@ class XPBDSolver(BaseNode):
     def __init__(
         self,
         world: InputBundle = UNSET,
-        delta_time: InputFloat = 0.04,
-        filter: InputString = "",
+        delta_time: InputFloat = UNSET,
+        filter: InputString = UNSET,
         simulation_to_world: InputMatrix = UNSET,
-        substeps: InputInteger = 10,
-        constraint_iterations: InputInteger = 1,
-        solver_path: InputString = "",
-        begin: InputFloat = 0.0,
-        end: InputFloat = 1.0,
+        substeps: InputInteger = UNSET,
+        constraint_iterations: InputInteger = UNSET,
+        solver_path: InputString = UNSET,
+        begin: InputFloat = UNSET,
+        end: InputFloat = UNSET,
     ):
         super().__init__()
         key_args = {
