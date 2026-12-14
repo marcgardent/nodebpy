@@ -81,8 +81,10 @@ and reports every node, setting value, linked socket, unlinked socket away from 
 interface socket type and zone that a version lacks, all at once. And from the command line:
 
 ```bash
-nodebpy check my_addon/trees.py --target 5.2 --target 4.5
+nodebpy targets my_addon/trees.py --target 5.2 --target 4.5
 ```
+
+(`nodebpy check` is taken: it checks that an asset library's build and dump agree.)
 
 runs the script headless in the Blender at hand, then checks each tree it built. Base Node checks
 its text without running it; nodebpy's input is Python, so it runs it once, in one Blender, and
@@ -110,7 +112,7 @@ Each one is useful on its own and small enough to review.
 1. **Catalogs.** `gen/catalog.py`, the catalogs for 5.2 and 5.3, `targets/blender.json`, a CI step
    that checks they are up to date. No behaviour change. Tests: a catalog round trip, and that the
    5.3 catalog agrees with the generated classes.
-2. **`targets.check()` and `nodebpy check`.** Tests: a tree using a node, an option and an input
+2. **`targets.check()` and `nodebpy targets`.** Tests: a tree using a node, an option and an input
    5.3 added is reported for 5.2 and not for 5.3; a tree that fits both reports nothing.
 3. **Build-time target.** `TreeBuilder(target=...)` and the scope; the hand-written version branches
    read the catalogs instead. Tests: the existing 5.2 suite keeps passing, plus a target test run in
@@ -122,6 +124,6 @@ Each one is useful on its own and small enough to review.
 
 1. The `UNSET` PR first, so the first contact is a fix he asked for (issues 251 and 340).
 2. A comment on issue 46: the data step it already agreed on, this design, and a working branch on
-   the fork with PRs 1 and 2, so he can try `nodebpy check` on his own trees. Base Node is cited as
+   the fork with PRs 1 and 2, so he can try `nodebpy targets` on his own trees. Base Node is cited as
    where the design comes from.
 3. PR 1 upstream only once he agrees on the format.
