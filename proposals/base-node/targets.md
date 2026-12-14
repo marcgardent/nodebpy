@@ -16,7 +16,8 @@ built:
 
 So an add-on author working in 5.3 learns that a tree needs 5.3 from a user on 5.2, or from the CI
 job on 5.2: one error at a time, and only for the line before the one generated from. Nothing says
-which Blender a script needs before it runs there, and nothing covers 4.5 LTS or the next line.
+which Blender a script needs before it runs there. (Blender 4.5 is out of reach: it ships Python
+3.11, and nodebpy needs 3.13.)
 
 Issue 46 ("How to version the package") reached the same point: run the generator once per
 Blender, store each result as data, then combine. Brady: "That is likely the only way to merge data
@@ -57,7 +58,7 @@ already collects, the same `NodeInfo` the classes are generated from:
 and `src/nodebpy/targets/blender.json`:
 
 ```json
-{"generated_from": "5.3", "promised": ["4.5", "5.2", "5.3"], "lts": ["4.5", "5.2"]}
+{"generated_from": "5.3", "promised": ["5.2", "5.3"], "lts": ["5.2"]}
 ```
 
 The CI jobs that already exist per Blender (`tests-5.2.yml`, `tests-5.3.yml`, `tests-5.4.yml`)
@@ -97,7 +98,7 @@ The editor then underlines `g.ConstructCurves()` or `mode="Both"` as the line is
 ```python
 from nodebpy import targets
 
-issues = targets.check(tree, ["5.2", "4.5"])
+issues = targets.check(tree, ["5.2", "5.3"])
 # [Issue(node="Construct Curves", what="node", missing_in="5.2"),
 #  Issue(node="Set Grease Pencil Color", what="option mode='Both'", missing_in="5.2"), ...]
 ```
@@ -107,7 +108,7 @@ and reports every node, setting value, linked socket, unlinked socket away from 
 interface socket type and zone that a version lacks, all at once. And from the command line:
 
 ```bash
-nodebpy targets --run my_addon/trees.py --target 5.2 --target 4.5
+nodebpy targets --run my_addon/trees.py --target 5.2 --target 5.3
 ```
 
 (`nodebpy check` is taken: it checks that an asset library's build and dump agree.)
@@ -155,7 +156,6 @@ Each one is useful on its own and small enough to review.
    read the catalogs instead. Tests: the existing 5.2 suite keeps passing, plus a target test run in
    5.3.
 5. **Docs and `to_python(target=...)`.** "New in" notes in the reference, the warning in codegen.
-6. **4.5 LTS catalog.** Only a catalog: checks against 4.5 work although nodebpy does not run there.
 
 ## Bringing it to Brady
 
