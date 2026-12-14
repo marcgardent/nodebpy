@@ -147,6 +147,16 @@ input with a fresh Blender node set to that option. That test is Base Node's cat
 the suite instead of written to a file. Check with Brady first: the issue is a few hours old and he
 may already be on it.
 
+**The general fix does not need Python 3.15.** The root cause is that a signature default
+(`max: InputAny = 1.0`) cannot tell "not given" from "given 1.0", and `= None` lies to the type
+checker. #251 waits for PEP 661's built-in `sentinel` (Python 3.15), but Blender ships 3.13. A
+one-member `Enum` already is a typed sentinel there: mypy and ty narrow `value is UNSET` on both
+branches. [`unset/`](unset/) has both versions side by side, runnable without Blender:
+[`unset_313.py`](unset/unset_313.py) (Enum, runs and type-checks on 3.13 with mypy and ty) and
+[`unset_315.py`](unset/unset_315.py) (`sentinel`, type-checks with ty for 3.15), against
+[`today.py`](unset/today.py), which writes Max = 1.0 into an INT node. Switching later is one line:
+`UNSET = sentinel("UNSET")` in place of the Enum.
+
 ### 3. The tree description in the `with` form
 
 **Missing.** `to_python(top_level="class")` writes the description through `_tree_properties`
