@@ -140,22 +140,54 @@ version that has it. The reference docs say "New in Blender 5.3", and `to_python
 warns when the tree it writes needs a newer Blender. The node classes and their signatures don't
 change: still one set, generated from one Blender.
 
+### 6. Default value divergence
+
+A node can exist in two versions and start with another value in each. A script that leaves that
+value to Blender, a setting not passed or an input left at `UNSET`, then builds another tree on each
+version, and nothing in steps 2 to 4 notices: every version has the node and the value.
+
+The catalogs record the value each setting and input starts with on a fresh node, so the
+divergences are known from the data, with no run:
+
+```bash
+$ nodebpy targets divergences 5.2 5.3
+warning: default value divergence: CompositorNodeTree GeometryNodeSwitch: input_type: "FLOAT" -> "RGBA"
+1 default value divergences between 5.2, 5.3
+```
+
+Between 5.2 and 5.3 there is exactly that one: `compositor.Switch()` is a Float switch on 5.2 and a
+Color switch on 5.3. The values nodebpy's constructors write themselves (`level: int = 1`) don't
+diverge: they come from one Blender and are set on every version. Only what nodebpy leaves to
+Blender does.
+
+The warning then follows the code at each step:
+
+- **Build time (step 4):** with several targets, `TreeBuilder(target=["5.2", "5.3"])` warns
+  (`DefaultDivergenceWarning`) at the user's line when nodebpy leaves a diverging value to Blender,
+  and names the value to pass to get the same tree everywhere.
+- **`to_python(target=[...])` (step 5):** writes a diverging value explicitly instead of leaving it
+  out because it equals the default of the Blender at hand.
+- **The linter (step 2)** can't warn: ty reports errors, not a left-out argument. A diverging
+  parameter could become required in the stubs of a multi-target project, which turns the warning
+  into an error that asks for the value. That stays a choice for later.
+
 ## Pull requests, in order
 
 Each one is useful on its own and small enough to review.
 
-1. **Catalogs.** `gen/catalog.py`, the catalogs for 5.2 and 5.3, `targets/blender.json`, a CI step
-   that checks they are up to date. No behaviour change. Tests: a catalog round trip, and that the
-   5.3 catalog agrees with the generated classes.
+1. **Catalogs and default value divergences** (fork PR 3). `python -m gen.catalog`, the catalogs
+   for 5.2 and 5.3 with their defaults, `nodebpy.targets`, `nodebpy targets divergences`. The test
+   job of each Blender checks its catalog is up to date; the generated classes agree with theirs.
 2. **Stubs per version, `nodebpy.BLENDER` and `nodebpy targets`.** Tests: a script using a node,
    an option and an input 5.3 added is reported against 5.2 and not against 5.3; a guarded branch
    isn't reported; a 5.3 spelling that nodebpy maps on 5.2 isn't reported.
 3. **`targets.check()` on a built tree**, for what the linter can't see. Tests: a tree using what
    5.3 added is reported for 5.2 and not for 5.3; a tree that fits both reports nothing.
 4. **Build-time target.** `TreeBuilder(target=...)` and the scope; the hand-written version branches
-   read the catalogs instead. Tests: the existing 5.2 suite keeps passing, plus a target test run in
+   read the catalogs instead; the default value divergence warning. Tests: the existing 5.2 suite keeps passing, plus a target test run in
    5.3.
-5. **Docs and `to_python(target=...)`.** "New in" notes in the reference, the warning in codegen.
+5. **Docs and `to_python(target=...)`.** "New in" notes in the reference, the warning in codegen,
+   diverging values written out.
 
 ## Bringing it to Brady
 
