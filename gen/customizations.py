@@ -538,11 +538,21 @@ def legacy_menu_customization(
       parameters it took, as source), each calling the class by keyword.
 
     Everything warns that it is removed in nodebpy ``removed_in``. Raises
-    once Blender drops the old property: the shim has then outlived it.
+    once Blender drops the old property: the shim has then outlived it. On a
+    Blender older than the move, where the property is still current, there
+    is nothing to keep: ``python -m gen.catalog`` imports this there.
     """
     import bpy
 
+    from nodebpy.builder._utils import _older_blender
+
     rna = getattr(bpy.types, bl_idname).bl_rna.properties.get(prop)
+    if (
+        rna is not None
+        and not getattr(rna, "is_deprecated", False)
+        and _older_blender()
+    ):
+        return NodeCustomization(bl_idname=bl_idname)
     if rna is None or not getattr(rna, "is_deprecated", False):
         raise ValueError(f"{bl_idname}.{prop} is no longer a deprecated enum")
     legacy = {item.identifier: item.name for item in rna.enum_items}
