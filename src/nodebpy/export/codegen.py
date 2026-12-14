@@ -45,7 +45,7 @@ from bpy.types import (
     World,
 )
 
-from ..types import Default
+from ..types import UNSET, Default
 from ._floats import (
     fmt_float as _fmt_float,
 )
@@ -1460,11 +1460,11 @@ class EmitContext:
             elif i < len(positional):
                 default = positional[i][1].default
 
-            if default is not inspect.Parameter.empty and default is not None:
+            if default is not inspect.Parameter.empty and not _leaves_socket(default):
                 if _eq(val, default):
                     continue
             else:
-                # Python default is None (optional socket param) — compare
+                # Python default is UNSET (optional socket param) — compare
                 # against Blender's actual default for a fresh node.
                 if blender_defaults is None:
                     blender_defaults = _get_blender_socket_defaults(
@@ -1742,6 +1742,12 @@ def _non_default_props(node, cls: type) -> dict[str, Any]:
         if current != param.default:
             result[name] = current
     return result
+
+
+def _leaves_socket(default: object) -> bool:
+    """Whether a socket parameter's default leaves the socket untouched:
+    ``UNSET``, ``None`` or a ``Default`` member."""
+    return default is UNSET or default is None or isinstance(default, Default)
 
 
 _UNKNOWN = object()
@@ -2078,12 +2084,8 @@ def _factory_call(
                 if param in call_kwargs or key == skip_key:
                     continue
                 default = factory.param_defaults.get(param, inspect.Parameter.empty)
-                if (
-                    default is inspect.Parameter.empty
-                    or default is None
-                    or isinstance(default, Default)
-                ):
-                    continue  # None / Default.* mean "leave the socket untouched"
+                if default is inspect.Parameter.empty or _leaves_socket(default):
+                    continue
                 socket = _input_socket_by_kwarg(node, cls, key)
                 if socket is None:
                     faithful = False

@@ -27,7 +27,7 @@ from bpy.types import (
     ShaderNodeTree,
 )
 
-from ..types import SOCKET_COMPATIBILITY, Default, InputAny
+from ..types import SOCKET_COMPATIBILITY, UNSET, Default, InputAny
 from ._combine import holds_sockets, link_combined
 from ._muted import Muted, muting
 from ._utils import (
@@ -331,10 +331,11 @@ class BaseNode(_NodeLike, OperatorMixin, LinkingMixin):
         lets callers address one of several same-named sockets unambiguously.
         """
         named = isinstance(target, str)
-        # A ``Default`` member stands for the socket's own fallback (an implicit
-        # field or context value Blender reads when nothing is linked): nothing to
-        # set or link, the same as ``None``.
-        if isinstance(value, Default):
+        # ``UNSET`` is a parameter left out, and a ``Default`` member stands for
+        # the socket's own fallback (an implicit field or context value Blender
+        # reads when nothing is linked): nothing to set or link, the same as
+        # ``None``.
+        if value is UNSET or isinstance(value, Default):
             return
         if isinstance(value, Muted):
             with muting(value.value):

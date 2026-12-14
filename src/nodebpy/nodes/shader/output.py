@@ -14,6 +14,7 @@ from ...builder.socket import (
     VectorSocket,
 )
 from ...types import (
+    UNSET,
     InputColor,
     InputFloat,
     InputShader,
@@ -115,7 +116,7 @@ class LightOutput(BaseNode):
 
     def __init__(
         self,
-        surface: InputShader = None,
+        surface: InputShader = UNSET,
         *,
         is_active_output: bool | None = None,
         target: Literal["ALL", "EEVEE", "CYCLES"] = "ALL",
@@ -129,21 +130,21 @@ class LightOutput(BaseNode):
 
     @classmethod
     def all(
-        cls, surface: InputShader = None, *, is_active_output: bool | None = None
+        cls, surface: InputShader = UNSET, *, is_active_output: bool | None = None
     ) -> LightOutput:
         """Create Light Output with operation 'All'. Use shaders for all renderers and viewports, unless there exists a more specific output"""
         return cls(target="ALL", surface=surface, is_active_output=is_active_output)
 
     @classmethod
     def eevee(
-        cls, surface: InputShader = None, *, is_active_output: bool | None = None
+        cls, surface: InputShader = UNSET, *, is_active_output: bool | None = None
     ) -> LightOutput:
         """Create Light Output with operation 'EEVEE'. Use shaders for EEVEE renderer"""
         return cls(target="EEVEE", surface=surface, is_active_output=is_active_output)
 
     @classmethod
     def cycles(
-        cls, surface: InputShader = None, *, is_active_output: bool | None = None
+        cls, surface: InputShader = UNSET, *, is_active_output: bool | None = None
     ) -> LightOutput:
         """Create Light Output with operation 'Cycles'. Use shaders for Cycles renderer"""
         return cls(target="CYCLES", surface=surface, is_active_output=is_active_output)
@@ -539,10 +540,10 @@ class MaterialOutput(BaseNode):
 
     def __init__(
         self,
-        surface: InputShader = None,
-        volume: InputShader = None,
-        displacement: InputVector = None,
-        thickness: InputFloat = None,
+        surface: InputShader = UNSET,
+        volume: InputShader = UNSET,
+        displacement: InputVector = UNSET,
+        thickness: InputFloat = UNSET,
         *,
         is_active_output: bool | None = None,
         target: Literal["ALL", "EEVEE", "CYCLES"] = "ALL",
@@ -562,10 +563,10 @@ class MaterialOutput(BaseNode):
     @classmethod
     def all(
         cls,
-        surface: InputShader = None,
-        volume: InputShader = None,
-        displacement: InputVector = None,
-        thickness: InputFloat = None,
+        surface: InputShader = UNSET,
+        volume: InputShader = UNSET,
+        displacement: InputVector = UNSET,
+        thickness: InputFloat = UNSET,
         *,
         is_active_output: bool | None = None,
     ) -> MaterialOutput:
@@ -582,10 +583,10 @@ class MaterialOutput(BaseNode):
     @classmethod
     def eevee(
         cls,
-        surface: InputShader = None,
-        volume: InputShader = None,
-        displacement: InputVector = None,
-        thickness: InputFloat = None,
+        surface: InputShader = UNSET,
+        volume: InputShader = UNSET,
+        displacement: InputVector = UNSET,
+        thickness: InputFloat = UNSET,
         *,
         is_active_output: bool | None = None,
     ) -> MaterialOutput:
@@ -602,10 +603,10 @@ class MaterialOutput(BaseNode):
     @classmethod
     def cycles(
         cls,
-        surface: InputShader = None,
-        volume: InputShader = None,
-        displacement: InputVector = None,
-        thickness: InputFloat = None,
+        surface: InputShader = UNSET,
+        volume: InputShader = UNSET,
+        displacement: InputVector = UNSET,
+        thickness: InputFloat = UNSET,
         *,
         is_active_output: bool | None = None,
     ) -> MaterialOutput:
@@ -676,8 +677,8 @@ class WorldOutput(BaseNode):
 
     def __init__(
         self,
-        surface: InputShader = None,
-        volume: InputShader = None,
+        surface: InputShader = UNSET,
+        volume: InputShader = UNSET,
         *,
         is_active_output: bool | None = None,
         target: Literal["ALL", "EEVEE", "CYCLES"] = "ALL",
@@ -692,8 +693,8 @@ class WorldOutput(BaseNode):
     @classmethod
     def all(
         cls,
-        surface: InputShader = None,
-        volume: InputShader = None,
+        surface: InputShader = UNSET,
+        volume: InputShader = UNSET,
         *,
         is_active_output: bool | None = None,
     ) -> WorldOutput:
@@ -708,8 +709,8 @@ class WorldOutput(BaseNode):
     @classmethod
     def eevee(
         cls,
-        surface: InputShader = None,
-        volume: InputShader = None,
+        surface: InputShader = UNSET,
+        volume: InputShader = UNSET,
         *,
         is_active_output: bool | None = None,
     ) -> WorldOutput:
@@ -724,8 +725,8 @@ class WorldOutput(BaseNode):
     @classmethod
     def cycles(
         cls,
-        surface: InputShader = None,
-        volume: InputShader = None,
+        surface: InputShader = UNSET,
+        volume: InputShader = UNSET,
         *,
         is_active_output: bool | None = None,
     ) -> WorldOutput:

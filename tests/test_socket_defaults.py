@@ -12,6 +12,7 @@ import bpy
 import numpy as np
 import pytest
 
+from nodebpy import UNSET
 from nodebpy import compositor as c
 from nodebpy import geometry as g
 from nodebpy import shader as s
@@ -60,7 +61,9 @@ def test_generated_defaults_match_fresh_node(module, tree_type):
         for socket in node.inputs:
             default = params.get(_normalize(socket.identifier))
             fresh = getattr(socket, "default_value", None)
-            if default is None or default.default is None or fresh is None:
+            if default is None or fresh is None:
+                continue
+            if default.default is None or default.default is UNSET:
                 continue
             if socket.is_multi_input:
                 continue  # the parameter takes an iterable of sources

@@ -17,9 +17,9 @@ Input sockets are exposed in two different ways, they are positional arguments i
 class SetPosition(BaseNode):
     def __init__(
         self,
-        geometry: InputGeometry = None,
-        selection: InputBoolean = None,
-        position: InputVector = None,
+        geometry: InputGeometry = UNSET,
+        selection: InputBoolean = UNSET,
+        position: InputVector = UNSET,
         offset: InputVector = (0.0, 0.0, 0.0),
     ):
 ```
@@ -54,7 +54,19 @@ connected. Blender hides the value of such sockets in the editor: Set
 Position's *Position* reads the position field, its *Selection* means every
 element, and many group assets declare a *Default Input* (an implicit field or
 context value) for an input. A constructor parameter
-whose value Blender hides defaults to `None`, which leaves the socket alone.
+whose value Blender hides defaults to `UNSET`, which leaves the socket alone.
+
+`UNSET` is the default of every socket parameter that has no value to set: a
+hidden value, a Geometry or an Object. Passing it, or leaving the parameter out,
+sets and links nothing; `None` does the same. On Python 3.15 `UNSET` is the
+`sentinel` builtin (PEP 661), before it a one-member enum, and code reads the
+same on both: `value is UNSET` narrows the type, and `Unset` is its type for
+annotations.
+
+```py
+from nodebpy import UNSET
+from nodebpy.types import Unset
+```
 
 For generated asset classes the fallback is spelled out with `Default`, so it
 shows in the signature and the reference:
@@ -72,7 +84,7 @@ The members mirror Blender's default-input identifiers (`Default.POSITION`,
 `Default.INSTANCE_TRANSFORM`, `Default.HANDLE_LEFT`, `Default.HANDLE_RIGHT`,
 `Default.SCENE_FRAME`, `Default.UNIFORM_IMAGE_COORDINATES`,
 `Default.SELF_OBJECT`). Passing a member to any constructor is the same as passing
-`None`: nothing is set or linked, the socket keeps its own fallback.
+`UNSET`: nothing is set or linked, the socket keeps its own fallback.
 
 ```{python}
 from nodebpy import Default
@@ -243,7 +255,7 @@ class EvaluateAtIndex(BaseNode):
         | InputBoolean
         | InputVector
         | InputRotation
-        | InputMatrix = None,
+        | InputMatrix = UNSET,
         index: InputInteger = 0,
         *,
         domain: _AttributeDomains = "POINT",

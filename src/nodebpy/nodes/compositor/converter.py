@@ -23,6 +23,7 @@ from ...builder.socket import (
     VectorSocket,
 )
 from ...types import (
+    UNSET,
     InputAny,
     InputBoolean,
     InputBundle,
@@ -89,7 +90,7 @@ class AlphaConvert(BaseNode):
 
     def __init__(
         self,
-        image: InputColor = None,
+        image: InputColor = UNSET,
         type: InputMenu
         | Literal["To Premultiplied", "To Straight"] = "To Premultiplied",
     ):
@@ -99,12 +100,12 @@ class AlphaConvert(BaseNode):
         self._establish_links(**key_args)
 
     @classmethod
-    def to_premultiplied(cls, image: InputColor = None) -> AlphaConvert:
+    def to_premultiplied(cls, image: InputColor = UNSET) -> AlphaConvert:
         """Create Alpha Convert node with type 'To Premultiplied'."""
         return cls(image=image, type="To Premultiplied")
 
     @classmethod
-    def to_straight(cls, image: InputColor = None) -> AlphaConvert:
+    def to_straight(cls, image: InputColor = UNSET) -> AlphaConvert:
         """Create Alpha Convert node with type 'To Straight'."""
         return cls(image=image, type="To Straight")
 
@@ -576,8 +577,8 @@ class Compare[T](BaseNode):
     @classmethod
     def object(
         cls,
-        a: InputObject = None,
-        b: InputObject = None,
+        a: InputObject = UNSET,
+        b: InputObject = UNSET,
         *,
         operation: Literal[
             "LESS_THAN",
@@ -597,8 +598,8 @@ class Compare[T](BaseNode):
     @classmethod
     def font(
         cls,
-        a: InputFont = None,
-        b: InputFont = None,
+        a: InputFont = UNSET,
+        b: InputFont = UNSET,
         *,
         operation: Literal[
             "LESS_THAN",
@@ -923,7 +924,7 @@ class GetBundleItem[T](BaseNode):
 
     def __init__(
         self,
-        bundle: InputBundle = None,
+        bundle: InputBundle = UNSET,
         path: InputString = "",
         remove: InputBoolean = False,
         *,
@@ -955,7 +956,7 @@ class GetBundleItem[T](BaseNode):
     @classmethod
     def float(
         cls,
-        bundle: InputBundle = None,
+        bundle: InputBundle = UNSET,
         path: InputString = "",
         remove: InputBoolean = False,
         *,
@@ -975,7 +976,7 @@ class GetBundleItem[T](BaseNode):
     @classmethod
     def integer(
         cls,
-        bundle: InputBundle = None,
+        bundle: InputBundle = UNSET,
         path: InputString = "",
         remove: InputBoolean = False,
         *,
@@ -995,7 +996,7 @@ class GetBundleItem[T](BaseNode):
     @classmethod
     def boolean(
         cls,
-        bundle: InputBundle = None,
+        bundle: InputBundle = UNSET,
         path: InputString = "",
         remove: InputBoolean = False,
         *,
@@ -1015,7 +1016,7 @@ class GetBundleItem[T](BaseNode):
     @classmethod
     def vector(
         cls,
-        bundle: InputBundle = None,
+        bundle: InputBundle = UNSET,
         path: InputString = "",
         remove: InputBoolean = False,
         *,
@@ -1035,7 +1036,7 @@ class GetBundleItem[T](BaseNode):
     @classmethod
     def color(
         cls,
-        bundle: InputBundle = None,
+        bundle: InputBundle = UNSET,
         path: InputString = "",
         remove: InputBoolean = False,
         *,
@@ -1055,7 +1056,7 @@ class GetBundleItem[T](BaseNode):
     @classmethod
     def rotation(
         cls,
-        bundle: InputBundle = None,
+        bundle: InputBundle = UNSET,
         path: InputString = "",
         remove: InputBoolean = False,
         *,
@@ -1075,7 +1076,7 @@ class GetBundleItem[T](BaseNode):
     @classmethod
     def matrix(
         cls,
-        bundle: InputBundle = None,
+        bundle: InputBundle = UNSET,
         path: InputString = "",
         remove: InputBoolean = False,
         *,
@@ -1095,7 +1096,7 @@ class GetBundleItem[T](BaseNode):
     @classmethod
     def string(
         cls,
-        bundle: InputBundle = None,
+        bundle: InputBundle = UNSET,
         path: InputString = "",
         remove: InputBoolean = False,
         *,
@@ -1115,7 +1116,7 @@ class GetBundleItem[T](BaseNode):
     @classmethod
     def menu(
         cls,
-        bundle: InputBundle = None,
+        bundle: InputBundle = UNSET,
         path: InputString = "",
         remove: InputBoolean = False,
         *,
@@ -1135,7 +1136,7 @@ class GetBundleItem[T](BaseNode):
     @classmethod
     def object(
         cls,
-        bundle: InputBundle = None,
+        bundle: InputBundle = UNSET,
         path: InputString = "",
         remove: InputBoolean = False,
         *,
@@ -1155,7 +1156,7 @@ class GetBundleItem[T](BaseNode):
     @classmethod
     def bundle(
         cls,
-        bundle: InputBundle = None,
+        bundle: InputBundle = UNSET,
         path: InputString = "",
         remove: InputBoolean = False,
         *,
@@ -1175,7 +1176,7 @@ class GetBundleItem[T](BaseNode):
     @classmethod
     def font(
         cls,
-        bundle: InputBundle = None,
+        bundle: InputBundle = UNSET,
         path: InputString = "",
         remove: InputBoolean = False,
         *,
@@ -1195,7 +1196,7 @@ class GetBundleItem[T](BaseNode):
     @classmethod
     def integer_vector(
         cls,
-        bundle: InputBundle = None,
+        bundle: InputBundle = UNSET,
         path: InputString = "",
         remove: InputBoolean = False,
         *,
@@ -1215,7 +1216,7 @@ class GetBundleItem[T](BaseNode):
     @classmethod
     def auto(
         cls,
-        bundle: InputBundle = None,
+        bundle: InputBundle = UNSET,
         path: InputString = "",
         remove: InputBoolean = False,
         *,
@@ -1247,7 +1248,7 @@ class GetBundleItem[T](BaseNode):
     @classmethod
     def dynamic(
         cls,
-        bundle: InputBundle = None,
+        bundle: InputBundle = UNSET,
         path: InputString = "",
         remove: InputBoolean = False,
         *,
@@ -1279,7 +1280,7 @@ class GetBundleItem[T](BaseNode):
     @classmethod
     def field(
         cls,
-        bundle: InputBundle = None,
+        bundle: InputBundle = UNSET,
         path: InputString = "",
         remove: InputBoolean = False,
         *,
@@ -1311,7 +1312,7 @@ class GetBundleItem[T](BaseNode):
     @classmethod
     def grid(
         cls,
-        bundle: InputBundle = None,
+        bundle: InputBundle = UNSET,
         path: InputString = "",
         remove: InputBoolean = False,
         *,
@@ -1343,7 +1344,7 @@ class GetBundleItem[T](BaseNode):
     @classmethod
     def list(
         cls,
-        bundle: InputBundle = None,
+        bundle: InputBundle = UNSET,
         path: InputString = "",
         remove: InputBoolean = False,
         *,
@@ -1375,7 +1376,7 @@ class GetBundleItem[T](BaseNode):
     @classmethod
     def single(
         cls,
-        bundle: InputBundle = None,
+        bundle: InputBundle = UNSET,
         path: InputString = "",
         remove: InputBoolean = False,
         *,
@@ -1620,7 +1621,7 @@ class ImplicitConversion[T](BaseNode):
         return ImplicitConversion(data_type="ROTATION", value=value)
 
     @classmethod
-    def matrix(cls, value: InputMatrix = None) -> ImplicitConversion[MatrixSocket]:
+    def matrix(cls, value: InputMatrix = UNSET) -> ImplicitConversion[MatrixSocket]:
         """Create Implicit Conversion with operation 'Matrix'."""
         return ImplicitConversion(data_type="MATRIX", value=value)
 
@@ -1630,22 +1631,22 @@ class ImplicitConversion[T](BaseNode):
         return ImplicitConversion(data_type="STRING", value=value)
 
     @classmethod
-    def menu(cls, value: InputMenu = None) -> ImplicitConversion[MenuSocket]:
+    def menu(cls, value: InputMenu = UNSET) -> ImplicitConversion[MenuSocket]:
         """Create Implicit Conversion with operation 'Menu'."""
         return ImplicitConversion(data_type="MENU", value=value)
 
     @classmethod
-    def object(cls, value: InputObject = None) -> ImplicitConversion[ObjectSocket]:
+    def object(cls, value: InputObject = UNSET) -> ImplicitConversion[ObjectSocket]:
         """Create Implicit Conversion with operation 'Object'."""
         return ImplicitConversion(data_type="OBJECT", value=value)
 
     @classmethod
-    def bundle(cls, value: InputBundle = None) -> ImplicitConversion[BundleSocket]:
+    def bundle(cls, value: InputBundle = UNSET) -> ImplicitConversion[BundleSocket]:
         """Create Implicit Conversion with operation 'Bundle'."""
         return ImplicitConversion(data_type="BUNDLE", value=value)
 
     @classmethod
-    def font(cls, value: InputFont = None) -> ImplicitConversion[FontSocket]:
+    def font(cls, value: InputFont = UNSET) -> ImplicitConversion[FontSocket]:
         """Create Implicit Conversion with operation 'Font'."""
         return ImplicitConversion(data_type="FONT", value=value)
 
@@ -2126,7 +2127,7 @@ class SetAlpha(BaseNode):
 
     def __init__(
         self,
-        image: InputColor = None,
+        image: InputColor = UNSET,
         alpha: InputFloat = 1.0,
         type: InputMenu | Literal["Apply Mask", "Replace Alpha"] = "Apply Mask",
     ):
@@ -2136,13 +2137,13 @@ class SetAlpha(BaseNode):
         self._establish_links(**key_args)
 
     @classmethod
-    def apply_mask(cls, image: InputColor = None, alpha: InputFloat = 1.0) -> SetAlpha:
+    def apply_mask(cls, image: InputColor = UNSET, alpha: InputFloat = 1.0) -> SetAlpha:
         """Create Set Alpha node with type 'Apply Mask'."""
         return cls(image=image, alpha=alpha, type="Apply Mask")
 
     @classmethod
     def replace_alpha(
-        cls, image: InputColor = None, alpha: InputFloat = 1.0
+        cls, image: InputColor = UNSET, alpha: InputFloat = 1.0
     ) -> SetAlpha:
         """Create Set Alpha node with type 'Replace Alpha'."""
         return cls(image=image, alpha=alpha, type="Replace Alpha")
@@ -2274,7 +2275,7 @@ class StoreBundleItem[T](BaseNode):
 
     def __init__(
         self,
-        bundle: InputBundle = None,
+        bundle: InputBundle = UNSET,
         path: InputString = "",
         item: InputAny = 0.0,
         *,
@@ -2306,7 +2307,7 @@ class StoreBundleItem[T](BaseNode):
     @classmethod
     def float(
         cls,
-        bundle: InputBundle = None,
+        bundle: InputBundle = UNSET,
         path: InputString = "",
         item: InputFloat = 0.0,
         *,
@@ -2326,7 +2327,7 @@ class StoreBundleItem[T](BaseNode):
     @classmethod
     def integer(
         cls,
-        bundle: InputBundle = None,
+        bundle: InputBundle = UNSET,
         path: InputString = "",
         item: InputInteger = 0,
         *,
@@ -2346,7 +2347,7 @@ class StoreBundleItem[T](BaseNode):
     @classmethod
     def boolean(
         cls,
-        bundle: InputBundle = None,
+        bundle: InputBundle = UNSET,
         path: InputString = "",
         item: InputBoolean = False,
         *,
@@ -2366,7 +2367,7 @@ class StoreBundleItem[T](BaseNode):
     @classmethod
     def vector(
         cls,
-        bundle: InputBundle = None,
+        bundle: InputBundle = UNSET,
         path: InputString = "",
         item: InputVector = (0.0, 0.0, 0.0),
         *,
@@ -2386,7 +2387,7 @@ class StoreBundleItem[T](BaseNode):
     @classmethod
     def color(
         cls,
-        bundle: InputBundle = None,
+        bundle: InputBundle = UNSET,
         path: InputString = "",
         item: InputColor = (0.8, 0.8, 0.8, 1.0),
         *,
@@ -2406,7 +2407,7 @@ class StoreBundleItem[T](BaseNode):
     @classmethod
     def rotation(
         cls,
-        bundle: InputBundle = None,
+        bundle: InputBundle = UNSET,
         path: InputString = "",
         item: InputRotation = (0.0, 0.0, 0.0),
         *,
@@ -2426,9 +2427,9 @@ class StoreBundleItem[T](BaseNode):
     @classmethod
     def matrix(
         cls,
-        bundle: InputBundle = None,
+        bundle: InputBundle = UNSET,
         path: InputString = "",
-        item: InputMatrix = None,
+        item: InputMatrix = UNSET,
         *,
         structure_type: Literal[
             "AUTO", "DYNAMIC", "FIELD", "GRID", "LIST", "SINGLE"
@@ -2446,7 +2447,7 @@ class StoreBundleItem[T](BaseNode):
     @classmethod
     def string(
         cls,
-        bundle: InputBundle = None,
+        bundle: InputBundle = UNSET,
         path: InputString = "",
         item: InputString = "",
         *,
@@ -2466,9 +2467,9 @@ class StoreBundleItem[T](BaseNode):
     @classmethod
     def menu(
         cls,
-        bundle: InputBundle = None,
+        bundle: InputBundle = UNSET,
         path: InputString = "",
-        item: InputMenu = None,
+        item: InputMenu = UNSET,
         *,
         structure_type: Literal[
             "AUTO", "DYNAMIC", "FIELD", "GRID", "LIST", "SINGLE"
@@ -2486,9 +2487,9 @@ class StoreBundleItem[T](BaseNode):
     @classmethod
     def object(
         cls,
-        bundle: InputBundle = None,
+        bundle: InputBundle = UNSET,
         path: InputString = "",
-        item: InputObject = None,
+        item: InputObject = UNSET,
         *,
         structure_type: Literal[
             "AUTO", "DYNAMIC", "FIELD", "GRID", "LIST", "SINGLE"
@@ -2506,9 +2507,9 @@ class StoreBundleItem[T](BaseNode):
     @classmethod
     def bundle(
         cls,
-        bundle: InputBundle = None,
+        bundle: InputBundle = UNSET,
         path: InputString = "",
-        item: InputBundle = None,
+        item: InputBundle = UNSET,
         *,
         structure_type: Literal[
             "AUTO", "DYNAMIC", "FIELD", "GRID", "LIST", "SINGLE"
@@ -2526,9 +2527,9 @@ class StoreBundleItem[T](BaseNode):
     @classmethod
     def font(
         cls,
-        bundle: InputBundle = None,
+        bundle: InputBundle = UNSET,
         path: InputString = "",
-        item: InputFont = None,
+        item: InputFont = UNSET,
         *,
         structure_type: Literal[
             "AUTO", "DYNAMIC", "FIELD", "GRID", "LIST", "SINGLE"
@@ -2546,7 +2547,7 @@ class StoreBundleItem[T](BaseNode):
     @classmethod
     def integer_vector(
         cls,
-        bundle: InputBundle = None,
+        bundle: InputBundle = UNSET,
         path: InputString = "",
         item: InputIntegerVector = (0, 0, 0),
         *,
@@ -2566,7 +2567,7 @@ class StoreBundleItem[T](BaseNode):
     @classmethod
     def auto(
         cls,
-        bundle: InputBundle = None,
+        bundle: InputBundle = UNSET,
         path: InputString = "",
         item: InputFloat = 0.0,
         *,
@@ -2598,7 +2599,7 @@ class StoreBundleItem[T](BaseNode):
     @classmethod
     def dynamic(
         cls,
-        bundle: InputBundle = None,
+        bundle: InputBundle = UNSET,
         path: InputString = "",
         item: InputFloat = 0.0,
         *,
@@ -2630,7 +2631,7 @@ class StoreBundleItem[T](BaseNode):
     @classmethod
     def field(
         cls,
-        bundle: InputBundle = None,
+        bundle: InputBundle = UNSET,
         path: InputString = "",
         item: InputFloat = 0.0,
         *,
@@ -2662,9 +2663,9 @@ class StoreBundleItem[T](BaseNode):
     @classmethod
     def grid(
         cls,
-        bundle: InputBundle = None,
+        bundle: InputBundle = UNSET,
         path: InputString = "",
-        item: InputFloatGrid = None,
+        item: InputFloatGrid = UNSET,
         *,
         socket_type: Literal[
             "FLOAT",
@@ -2694,9 +2695,9 @@ class StoreBundleItem[T](BaseNode):
     @classmethod
     def list(
         cls,
-        bundle: InputBundle = None,
+        bundle: InputBundle = UNSET,
         path: InputString = "",
-        item: InputFloatList = None,
+        item: InputFloatList = UNSET,
         *,
         socket_type: Literal[
             "FLOAT",
@@ -2726,7 +2727,7 @@ class StoreBundleItem[T](BaseNode):
     @classmethod
     def single(
         cls,
-        bundle: InputBundle = None,
+        bundle: InputBundle = UNSET,
         path: InputString = "",
         item: InputFloat = 0.0,
         *,
@@ -2925,8 +2926,8 @@ class Switch[T](_SwitchMixin, BaseNode):
     def matrix(
         cls,
         switch: InputBoolean = False,
-        false: InputMatrix = None,
-        true: InputMatrix = None,
+        false: InputMatrix = UNSET,
+        true: InputMatrix = UNSET,
     ) -> Switch[MatrixSocket]:
         """Create Switch with operation 'Matrix'."""
         return Switch(input_type="MATRIX", switch=switch, false=false, true=true)
@@ -2945,8 +2946,8 @@ class Switch[T](_SwitchMixin, BaseNode):
     def menu(
         cls,
         switch: InputBoolean = False,
-        false: InputMenu = None,
-        true: InputMenu = None,
+        false: InputMenu = UNSET,
+        true: InputMenu = UNSET,
     ) -> Switch[MenuSocket]:
         """Create Switch with operation 'Menu'."""
         return Switch(input_type="MENU", switch=switch, false=false, true=true)
@@ -2955,8 +2956,8 @@ class Switch[T](_SwitchMixin, BaseNode):
     def object(
         cls,
         switch: InputBoolean = False,
-        false: InputObject = None,
-        true: InputObject = None,
+        false: InputObject = UNSET,
+        true: InputObject = UNSET,
     ) -> Switch[ObjectSocket]:
         """Create Switch with operation 'Object'."""
         return Switch(input_type="OBJECT", switch=switch, false=false, true=true)
@@ -2965,8 +2966,8 @@ class Switch[T](_SwitchMixin, BaseNode):
     def bundle(
         cls,
         switch: InputBoolean = False,
-        false: InputBundle = None,
-        true: InputBundle = None,
+        false: InputBundle = UNSET,
+        true: InputBundle = UNSET,
     ) -> Switch[BundleSocket]:
         """Create Switch with operation 'Bundle'."""
         return Switch(input_type="BUNDLE", switch=switch, false=false, true=true)
@@ -2975,8 +2976,8 @@ class Switch[T](_SwitchMixin, BaseNode):
     def font(
         cls,
         switch: InputBoolean = False,
-        false: InputFont = None,
-        true: InputFont = None,
+        false: InputFont = UNSET,
+        true: InputFont = UNSET,
     ) -> Switch[FontSocket]:
         """Create Switch with operation 'Font'."""
         return Switch(input_type="FONT", switch=switch, false=false, true=true)

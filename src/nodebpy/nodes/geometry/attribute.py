@@ -19,6 +19,7 @@ from ...builder.socket import (
     VectorSocket,
 )
 from ...types import (
+    UNSET,
     InputAny,
     InputBoolean,
     InputColor,
@@ -83,7 +84,7 @@ class BlurAttribute[T](BaseNode):
 
     def __init__(
         self,
-        value: InputAny = None,
+        value: InputAny = UNSET,
         iterations: InputInteger = 1,
         weight: InputFloat = 1.0,
         *,
@@ -97,7 +98,7 @@ class BlurAttribute[T](BaseNode):
     @classmethod
     def float(
         cls,
-        value: InputFloat = None,
+        value: InputFloat = UNSET,
         iterations: InputInteger = 1,
         weight: InputFloat = 1.0,
     ) -> BlurAttribute[FloatSocket]:
@@ -109,7 +110,7 @@ class BlurAttribute[T](BaseNode):
     @classmethod
     def integer(
         cls,
-        value: InputInteger = None,
+        value: InputInteger = UNSET,
         iterations: InputInteger = 1,
         weight: InputFloat = 1.0,
     ) -> BlurAttribute[IntegerSocket]:
@@ -121,7 +122,7 @@ class BlurAttribute[T](BaseNode):
     @classmethod
     def vector(
         cls,
-        value: InputVector = None,
+        value: InputVector = UNSET,
         iterations: InputInteger = 1,
         weight: InputFloat = 1.0,
     ) -> BlurAttribute[VectorSocket]:
@@ -133,7 +134,7 @@ class BlurAttribute[T](BaseNode):
     @classmethod
     def color(
         cls,
-        value: InputColor = None,
+        value: InputColor = UNSET,
         iterations: InputInteger = 1,
         weight: InputFloat = 1.0,
     ) -> BlurAttribute[ColorSocket]:
@@ -217,7 +218,7 @@ class DomainSize(BaseNode):
 
     def __init__(
         self,
-        geometry: InputGeometry = None,
+        geometry: InputGeometry = UNSET,
         *,
         component: Literal[
             "MESH", "POINTCLOUD", "CURVE", "INSTANCES", "GREASEPENCIL"
@@ -305,7 +306,7 @@ class GetAttributeNames(BaseNode):
 
     def __init__(
         self,
-        geometry: InputGeometry = None,
+        geometry: InputGeometry = UNSET,
         filter_data_type: InputBoolean = False,
         data_type: InputMenu
         | Literal[
@@ -394,7 +395,7 @@ class RemoveNamedAttribute(BaseNode):
 
     def __init__(
         self,
-        geometry: InputGeometry = None,
+        geometry: InputGeometry = UNSET,
         pattern_mode: InputMenu | Literal["Exact", "Wildcard"] = "Exact",
         name: InputString = "",
     ):

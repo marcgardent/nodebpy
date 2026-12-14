@@ -65,6 +65,7 @@ from ...builder.socket import BaseSocket
 from ...builder.tree import _MenuDefault
 from ...types import (
     SOCKET_TYPES,
+    UNSET,
     Default,
     InputAny,
     InputBoolean,
@@ -1343,8 +1344,8 @@ class JoinGeometry(BaseNode):
         super().__init__()
         for source in reversed(list(geometry)):
             assert source is not None
-            if isinstance(source, Default):
-                continue  # a fallback marker: nothing to link
+            if source is UNSET or isinstance(source, Default):
+                continue  # nothing to link
             self._link(*self._find_best_socket_pair(source, self))
 
 
@@ -2101,12 +2102,16 @@ class SDFGridBoolean(BaseNode):
     ):
         super().__init__()
         self.operation = operation
-        if grid_1 is not None and not isinstance(grid_1, Default):
+        if (
+            grid_1 is not None
+            and grid_1 is not UNSET
+            and not isinstance(grid_1, Default)
+        ):
             self._link_from(*self._find_best_socket_pair(grid_1, self.i["Grid 1"]))
         # Grid 2 is multi-input: link in reverse so the socket lists the
         # grids in the order given (later links sort first), as JoinGeometry.
         for grid in reversed(list(grid_2)):
-            assert grid is not None
+            assert grid is not None and grid is not UNSET
             self._link_from(*self._find_best_socket_pair(grid, self.i["Grid 2"]))
 
     @classmethod

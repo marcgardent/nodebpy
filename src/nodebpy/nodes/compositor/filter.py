@@ -16,6 +16,7 @@ from ...builder.socket import (
     VectorSocket,
 )
 from ...types import (
+    UNSET,
     InputBoolean,
     InputColor,
     InputFloat,
@@ -83,7 +84,7 @@ class AntiAliasing(BaseNode):
 
     def __init__(
         self,
-        image: InputColor = None,
+        image: InputColor = UNSET,
         threshold: InputFloat = 0.2,
         contrast_limit: InputFloat = 2.0,
         corner_rounding: InputFloat = 0.25,
@@ -157,7 +158,7 @@ class BilateralBlur(BaseNode):
 
     def __init__(
         self,
-        image: InputColor = None,
+        image: InputColor = UNSET,
         determinator: InputColor = (1.0, 1.0, 1.0, 1.0),
         size: InputInteger = 0,
         threshold: InputFloat = 0.1,
@@ -237,7 +238,7 @@ class Blur(BaseNode):
 
     def __init__(
         self,
-        image: InputColor = None,
+        image: InputColor = UNSET,
         size: InputVector = (0.0, 0.0),
         type: InputMenu
         | Literal[
@@ -267,7 +268,7 @@ class Blur(BaseNode):
     @classmethod
     def flat(
         cls,
-        image: InputColor = None,
+        image: InputColor = UNSET,
         size: InputVector = (0.0, 0.0),
         extend_bounds: InputBoolean = False,
         separable: InputBoolean = True,
@@ -284,7 +285,7 @@ class Blur(BaseNode):
     @classmethod
     def tent(
         cls,
-        image: InputColor = None,
+        image: InputColor = UNSET,
         size: InputVector = (0.0, 0.0),
         extend_bounds: InputBoolean = False,
         separable: InputBoolean = True,
@@ -301,7 +302,7 @@ class Blur(BaseNode):
     @classmethod
     def quadratic(
         cls,
-        image: InputColor = None,
+        image: InputColor = UNSET,
         size: InputVector = (0.0, 0.0),
         extend_bounds: InputBoolean = False,
         separable: InputBoolean = True,
@@ -318,7 +319,7 @@ class Blur(BaseNode):
     @classmethod
     def cubic(
         cls,
-        image: InputColor = None,
+        image: InputColor = UNSET,
         size: InputVector = (0.0, 0.0),
         extend_bounds: InputBoolean = False,
         separable: InputBoolean = True,
@@ -335,7 +336,7 @@ class Blur(BaseNode):
     @classmethod
     def gaussian(
         cls,
-        image: InputColor = None,
+        image: InputColor = UNSET,
         size: InputVector = (0.0, 0.0),
         extend_bounds: InputBoolean = False,
         separable: InputBoolean = True,
@@ -352,7 +353,7 @@ class Blur(BaseNode):
     @classmethod
     def fast_gaussian(
         cls,
-        image: InputColor = None,
+        image: InputColor = UNSET,
         size: InputVector = (0.0, 0.0),
         extend_bounds: InputBoolean = False,
         separable: InputBoolean = True,
@@ -369,7 +370,7 @@ class Blur(BaseNode):
     @classmethod
     def catrom(
         cls,
-        image: InputColor = None,
+        image: InputColor = UNSET,
         size: InputVector = (0.0, 0.0),
         extend_bounds: InputBoolean = False,
         separable: InputBoolean = True,
@@ -386,7 +387,7 @@ class Blur(BaseNode):
     @classmethod
     def mitch(
         cls,
-        image: InputColor = None,
+        image: InputColor = UNSET,
         size: InputVector = (0.0, 0.0),
         extend_bounds: InputBoolean = False,
         separable: InputBoolean = True,
@@ -465,7 +466,7 @@ class BokehBlur(BaseNode):
 
     def __init__(
         self,
-        image: InputColor = None,
+        image: InputColor = UNSET,
         bokeh: InputColor = (1.0, 1.0, 1.0, 1.0),
         size: InputFloat = 0.0,
         mask: InputFloat = 1.0,
@@ -547,10 +548,10 @@ class Convolve(BaseNode):
 
     def __init__(
         self,
-        image: InputColor = None,
+        image: InputColor = UNSET,
         kernel_data_type: InputMenu | Literal["Float", "Color"] = "Float",
-        float_kernel: InputFloat = None,
-        color_kernel: InputColor = None,
+        float_kernel: InputFloat = UNSET,
+        color_kernel: InputColor = UNSET,
         normalize_kernel: InputBoolean = True,
     ):
         super().__init__()
@@ -772,9 +773,9 @@ class Denoise(BaseNode):
 
     def __init__(
         self,
-        image: InputColor = None,
-        albedo: InputColor = None,
-        normal: InputVector = None,
+        image: InputColor = UNSET,
+        albedo: InputColor = UNSET,
+        normal: InputVector = UNSET,
         hdr: InputBoolean = True,
         prefilter: InputMenu | Literal["None", "Fast", "Accurate"] = "Accurate",
         quality: InputMenu
@@ -852,7 +853,7 @@ class Despeckle(BaseNode):
 
     def __init__(
         self,
-        image: InputColor = None,
+        image: InputColor = UNSET,
         factor: InputFloat = 1.0,
         color_threshold: InputFloat = 0.5,
         neighbor_threshold: InputFloat = 0.5,
@@ -1067,7 +1068,7 @@ class DirectionalBlur(BaseNode):
 
     def __init__(
         self,
-        image: InputColor = None,
+        image: InputColor = UNSET,
         samples: InputInteger = 1,
         center: InputVector = (0.5, 0.5),
         rotation: InputFloat = 0.0,
@@ -1142,7 +1143,7 @@ class Filter(BaseNode):
 
     def __init__(
         self,
-        image: InputColor = None,
+        image: InputColor = UNSET,
         factor: InputFloat = 1.0,
         type: InputMenu
         | Literal[
@@ -1162,44 +1163,44 @@ class Filter(BaseNode):
         self._establish_links(**key_args)
 
     @classmethod
-    def soften(cls, image: InputColor = None, factor: InputFloat = 1.0) -> Filter:
+    def soften(cls, image: InputColor = UNSET, factor: InputFloat = 1.0) -> Filter:
         """Create Filter node with type 'Soften'."""
         return cls(image=image, factor=factor, type="Soften")
 
     @classmethod
-    def box_sharpen(cls, image: InputColor = None, factor: InputFloat = 1.0) -> Filter:
+    def box_sharpen(cls, image: InputColor = UNSET, factor: InputFloat = 1.0) -> Filter:
         """Create Filter node with type 'Box Sharpen'."""
         return cls(image=image, factor=factor, type="Box Sharpen")
 
     @classmethod
     def diamond_sharpen(
-        cls, image: InputColor = None, factor: InputFloat = 1.0
+        cls, image: InputColor = UNSET, factor: InputFloat = 1.0
     ) -> Filter:
         """Create Filter node with type 'Diamond Sharpen'."""
         return cls(image=image, factor=factor, type="Diamond Sharpen")
 
     @classmethod
-    def laplace(cls, image: InputColor = None, factor: InputFloat = 1.0) -> Filter:
+    def laplace(cls, image: InputColor = UNSET, factor: InputFloat = 1.0) -> Filter:
         """Create Filter node with type 'Laplace'."""
         return cls(image=image, factor=factor, type="Laplace")
 
     @classmethod
-    def sobel(cls, image: InputColor = None, factor: InputFloat = 1.0) -> Filter:
+    def sobel(cls, image: InputColor = UNSET, factor: InputFloat = 1.0) -> Filter:
         """Create Filter node with type 'Sobel'."""
         return cls(image=image, factor=factor, type="Sobel")
 
     @classmethod
-    def prewitt(cls, image: InputColor = None, factor: InputFloat = 1.0) -> Filter:
+    def prewitt(cls, image: InputColor = UNSET, factor: InputFloat = 1.0) -> Filter:
         """Create Filter node with type 'Prewitt'."""
         return cls(image=image, factor=factor, type="Prewitt")
 
     @classmethod
-    def kirsch(cls, image: InputColor = None, factor: InputFloat = 1.0) -> Filter:
+    def kirsch(cls, image: InputColor = UNSET, factor: InputFloat = 1.0) -> Filter:
         """Create Filter node with type 'Kirsch'."""
         return cls(image=image, factor=factor, type="Kirsch")
 
     @classmethod
-    def shadow(cls, image: InputColor = None, factor: InputFloat = 1.0) -> Filter:
+    def shadow(cls, image: InputColor = UNSET, factor: InputFloat = 1.0) -> Filter:
         """Create Filter node with type 'Shadow'."""
         return cls(image=image, factor=factor, type="Shadow")
 
@@ -1385,7 +1386,7 @@ class Glare(BaseNode):
 
     def __init__(
         self,
-        image: InputColor = None,
+        image: InputColor = UNSET,
         type: InputMenu
         | Literal[
             "Bloom",
@@ -1414,8 +1415,8 @@ class Glare(BaseNode):
         sun_position: InputVector = (0.5, 0.5),
         jitter: InputFloat = 0.0,
         kernel_data_type: InputMenu | Literal["Float", "Color"] = "Float",
-        float_kernel: InputFloat = None,
-        color_kernel: InputColor = None,
+        float_kernel: InputFloat = UNSET,
+        color_kernel: InputColor = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -1448,7 +1449,7 @@ class Glare(BaseNode):
     @classmethod
     def bloom(
         cls,
-        image: InputColor = None,
+        image: InputColor = UNSET,
         quality: InputMenu | Literal["High", "Medium", "Low"] = "Medium",
         threshold: InputFloat = 1.0,
         smoothness: InputFloat = 0.1,
@@ -1477,7 +1478,7 @@ class Glare(BaseNode):
     @classmethod
     def ghosts(
         cls,
-        image: InputColor = None,
+        image: InputColor = UNSET,
         quality: InputMenu | Literal["High", "Medium", "Low"] = "Medium",
         threshold: InputFloat = 1.0,
         smoothness: InputFloat = 0.1,
@@ -1508,7 +1509,7 @@ class Glare(BaseNode):
     @classmethod
     def streaks(
         cls,
-        image: InputColor = None,
+        image: InputColor = UNSET,
         quality: InputMenu | Literal["High", "Medium", "Low"] = "Medium",
         threshold: InputFloat = 1.0,
         smoothness: InputFloat = 0.1,
@@ -1545,7 +1546,7 @@ class Glare(BaseNode):
     @classmethod
     def fog_glow(
         cls,
-        image: InputColor = None,
+        image: InputColor = UNSET,
         quality: InputMenu | Literal["High", "Medium", "Low"] = "Medium",
         threshold: InputFloat = 1.0,
         smoothness: InputFloat = 0.1,
@@ -1574,7 +1575,7 @@ class Glare(BaseNode):
     @classmethod
     def simple_star(
         cls,
-        image: InputColor = None,
+        image: InputColor = UNSET,
         quality: InputMenu | Literal["High", "Medium", "Low"] = "Medium",
         threshold: InputFloat = 1.0,
         smoothness: InputFloat = 0.1,
@@ -1607,7 +1608,7 @@ class Glare(BaseNode):
     @classmethod
     def sun_beams(
         cls,
-        image: InputColor = None,
+        image: InputColor = UNSET,
         quality: InputMenu | Literal["High", "Medium", "Low"] = "Medium",
         threshold: InputFloat = 1.0,
         smoothness: InputFloat = 0.1,
@@ -1640,7 +1641,7 @@ class Glare(BaseNode):
     @classmethod
     def kernel(
         cls,
-        image: InputColor = None,
+        image: InputColor = UNSET,
         quality: InputMenu | Literal["High", "Medium", "Low"] = "Medium",
         threshold: InputFloat = 1.0,
         smoothness: InputFloat = 0.1,
@@ -1650,7 +1651,7 @@ class Glare(BaseNode):
         saturation: InputFloat = 1.0,
         tint: InputColor = (1.0, 1.0, 1.0, 1.0),
         kernel_data_type: InputMenu | Literal["Float", "Color"] = "Float",
-        float_kernel: InputFloat = None,
+        float_kernel: InputFloat = UNSET,
     ) -> Glare:
         """Create Glare node with type 'Kernel'."""
         return cls(
@@ -1715,7 +1716,7 @@ class Inpaint(BaseNode):
 
     def __init__(
         self,
-        image: InputColor = None,
+        image: InputColor = UNSET,
         size: InputInteger = 0,
     ):
         super().__init__()
@@ -1800,7 +1801,7 @@ class Kuwahara(BaseNode):
 
     def __init__(
         self,
-        image: InputColor = None,
+        image: InputColor = UNSET,
         size: InputFloat = 6.0,
         type: InputMenu | Literal["Classic", "Anisotropic"] = "Anisotropic",
         uniformity: InputInteger = 4,
@@ -1824,7 +1825,7 @@ class Kuwahara(BaseNode):
     @classmethod
     def classic(
         cls,
-        image: InputColor = None,
+        image: InputColor = UNSET,
         size: InputFloat = 6.0,
         high_precision: InputBoolean = False,
     ) -> Kuwahara:
@@ -1836,7 +1837,7 @@ class Kuwahara(BaseNode):
     @classmethod
     def anisotropic(
         cls,
-        image: InputColor = None,
+        image: InputColor = UNSET,
         size: InputFloat = 6.0,
         uniformity: InputInteger = 4,
         sharpness: InputFloat = 1.0,
@@ -1895,7 +1896,7 @@ class MaskToSDF(BaseNode):
         @property
         def o(self) -> _Outputs: ...
 
-    def __init__(self, mask: InputBoolean = None):
+    def __init__(self, mask: InputBoolean = UNSET):
         super().__init__()
         key_args = {"Mask": mask}
 
@@ -1948,7 +1949,7 @@ class Pixelate(BaseNode):
 
     def __init__(
         self,
-        color: InputColor = None,
+        color: InputColor = UNSET,
         size: InputInteger = 1,
     ):
         super().__init__()
@@ -2022,7 +2023,7 @@ class VectorBlur(BaseNode):
 
     def __init__(
         self,
-        image: InputColor = None,
+        image: InputColor = UNSET,
         speed: InputVector = (0.0, 0.0, 0.0, 0.0),
         depth: InputFloat = 0.0,
         samples: InputInteger = 32,

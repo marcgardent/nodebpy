@@ -13,6 +13,7 @@ from ...builder.socket import (
     VectorSocket,
 )
 from ...types import (
+    UNSET,
     InputColor,
     InputFloat,
     InputVector,
@@ -86,8 +87,8 @@ class Bump(BaseNode):
         strength: InputFloat = 1.0,
         distance: InputFloat = 0.001,
         filter_width: InputFloat = 0.1,
-        height: InputFloat = None,
-        normal: InputVector = None,
+        height: InputFloat = UNSET,
+        normal: InputVector = UNSET,
         *,
         invert: bool = False,
     ):
@@ -172,7 +173,7 @@ class Displacement(BaseNode):
         height: InputFloat = 0.0,
         midlevel: InputFloat = 0.5,
         scale: InputFloat = 0.01,
-        normal: InputVector = None,
+        normal: InputVector = UNSET,
         *,
         space: Literal["OBJECT", "WORLD"] = "OBJECT",
     ):
@@ -538,7 +539,7 @@ class VectorDisplacement(BaseNode):
 
     def __init__(
         self,
-        vector: InputColor = None,
+        vector: InputColor = UNSET,
         midlevel: InputFloat = 0.0,
         scale: InputFloat = 0.01,
         *,
