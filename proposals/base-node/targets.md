@@ -169,6 +169,12 @@ defaults test covers the generated constructors' inputs, not a hand-written node
 fixes to offer upstream: fall back to Float when the values don't decide, or to a type fixed in the
 code rather than read from the node.
 
+The general case has the same hole. On a release for a new Blender (530 → 540), `gen.api_diff`
+lists every public name lost (classes, parameters, `Literal` values, sockets), but not a default
+that changed: the regenerated signature changes silently, and the same call builds another tree
+after the upgrade, with no warning and no changelog entry. `nodebpy targets divergences` belongs in
+the release procedure next to `api_diff`, or `api_diff` reports a changed default too.
+
 The warning then follows the code at each step:
 
 - **Build time (step 4):** with several targets, `TreeBuilder(target=["5.2", "5.3"])` warns
