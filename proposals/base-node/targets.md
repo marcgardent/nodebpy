@@ -160,6 +160,15 @@ Color switch on 5.3. The values nodebpy's constructors write themselves (`level:
 diverge: they come from one Blender and are set on every version. Only what nodebpy leaves to
 Blender does.
 
+Why the Switch slipped through: it is hand-written (`_SwitchMixin`), not generated. Without an
+`input_type` it infers the type from the values switched between (`Switch(cond, 1.0, 2.0)` is
+Float), and when they don't decide (`Switch()`, `Switch(cond)`) it takes the type a new node has, so
+the type of the Blender at hand. Its comment says "Color in shader and compositor trees", true
+of 5.3 only. CI runs the suite on 5.2 and on 5.3 but never compares the trees the two build, and the
+defaults test covers the generated constructors' inputs, not a hand-written node's settings. Two
+fixes to offer upstream: fall back to Float when the values don't decide, or to a type fixed in the
+code rather than read from the node.
+
 The warning then follows the code at each step:
 
 - **Build time (step 4):** with several targets, `TreeBuilder(target=["5.2", "5.3"])` warns
