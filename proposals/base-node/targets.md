@@ -188,21 +188,20 @@ The warning then follows the code at each step:
 
 ## Pull requests, in order
 
-Each one is useful on its own and small enough to review.
+From the least structural to the most: each one stands alone, lands before the ones that change
+more, and none needs a later one.
 
-1. **Catalogs and default value divergences** (fork PR 3). `python -m gen.catalog`, the catalogs
-   for 5.2 and 5.3 with their defaults, `nodebpy.targets`, `nodebpy targets divergences`. The test
-   job of each Blender checks its catalog is up to date; the generated classes agree with theirs.
-2. **Stubs per version, `nodebpy.BLENDER` and `nodebpy targets`.** Tests: a script using a node,
-   an option and an input 5.3 added is reported against 5.2 and not against 5.3; a guarded branch
-   isn't reported; a 5.3 spelling that nodebpy maps on 5.2 isn't reported.
-3. **`targets.check()` on a built tree**, for what the linter can't see. Tests: a tree using what
-   5.3 added is reported for 5.2 and not for 5.3; a tree that fits both reports nothing.
-4. **Build-time target.** `TreeBuilder(target=...)` and the scope; the hand-written version branches
-   read the catalogs instead; the default value divergence warning. Tests: the existing 5.2 suite keeps passing, plus a target test run in
-   5.3.
-5. **Docs and `to_python(target=...)`.** "New in" notes in the reference, the warning in codegen,
-   diverging values written out.
+| # | Pull request | Touches | Fork PR |
+|---|---|---|---|
+| 1 | **Switch: the same type on every Blender.** Without a deciding value, the 5.3 type, not the running Blender's. | One hand-written mixin | [#5](https://github.com/marcgardent/nodebpy/pull/5) |
+| 2 | **`gen.api_diff` reports a changed default.** A release can't change a default silently any more. | Maintainer tool, nothing shipped | [#6](https://github.com/marcgardent/nodebpy/pull/6) |
+| 3 | **Catalogs.** `python -m gen.catalog`, the 5.2 and 5.3 catalogs, `nodebpy.targets` to read them. No behaviour change. | Data and a read-only module | [#3](https://github.com/marcgardent/nodebpy/pull/3) |
+| 4 | **Default value divergences.** Defaults in the catalogs, `nodebpy targets divergences`. | A command over the catalogs | [#4](https://github.com/marcgardent/nodebpy/pull/4), on #3 |
+| 5 | **The linter.** Stubs per version, `nodebpy.BLENDER`, `[tool.nodebpy]` selecting the stubs. | Tooling, one public constant | to do |
+| 6 | **`targets.check()` on a built tree**, for what the linter can't see. | New public API, reads trees only | to do |
+| 7 | **Docs and `to_python(target=...)`.** "New in" notes; codegen warns, and writes diverging values out. | The code `to_python` writes | to do |
+| 8 | **Build-time target.** `TreeBuilder(target=...)` raises at the user's line and warns about divergences; the version branches written by hand read the catalogs. | The builder | to do |
+| 9 | **Defaults from a declared Blender** (Marc's proposal, `[tool.nodebpy] blender = "5.2"`): what a script leaves out gets that version's defaults on every Blender. | How every node gets its defaults | to confirm |
 
 ## Bringing it to Brady
 
