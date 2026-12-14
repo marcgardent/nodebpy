@@ -2,7 +2,8 @@
 
 A catalog lists what one Blender version offers to each tree type: its nodes,
 their settings (with every value an enum takes), and their input and output
-sockets in any mode (with every item a menu socket offers). It is written from
+sockets in any mode (with every item a menu socket offers), and the value
+each setting and input starts with on a freshly added node. It is written from
 the same introspection as the node classes, into
 ``src/nodebpy/targets/blender-<major>.<minor>.json``, and read by
 :mod:`nodebpy.targets`. Run it in each Blender nodebpy supports, as
@@ -25,15 +26,40 @@ from .model import NodeInfo, SocketInfo
 CATALOG_DIR = _REPO_ROOT / "src" / "nodebpy" / "targets"
 
 
-def _sockets(sockets: list[SocketInfo]) -> dict[str, dict[str, Any]]:
+def _value(value: Any) -> Any:
+    """A default as JSON: floats rounded (Blender keeps float32), sets and
+    vectors as lists, sets sorted; a datablock (the built-in font of a Font
+    socket) by its name."""
+    if hasattr(value, "bl_rna"):
+        return getattr(value, "name", None)
+    if isinstance(value, float):
+        return round(value, 6)
+    if isinstance(value, (set, frozenset)):
+        return sorted(value)
+    if (
+        isinstance(value, (list, tuple))
+        or hasattr(value, "__len__")
+        and not isinstance(value, str)
+    ):
+        return [_value(item) for item in value]
+    return value
+
+
+def _sockets(
+    sockets: list[SocketInfo], *, defaults: bool = False
+) -> dict[str, dict[str, Any]]:
     """Socket identifier → the types it takes in any mode (a socket keeps its
-    identifier when the node's type option changes its type), and the items
-    of a menu socket."""
+    identifier when the node's type option changes its type), the items of a
+    menu socket, and with ``defaults`` the value it starts with for each type."""
     out: dict[str, dict[str, Any]] = {}
     for socket in sockets:
         entry = out.setdefault(socket.identifier, {"types": []})
         if socket.socket_type not in entry["types"]:
             entry["types"].append(socket.socket_type)
+        if defaults and socket.default_value is not None:
+            entry.setdefault("defaults", {}).setdefault(
+                socket.socket_type, _value(socket.default_value)
+            )
         if socket.menu_items:
             entry["menu"] = sorted(set(entry.get("menu", [])) | _menu_items(socket))
     for entry in out.values():
@@ -85,11 +111,21 @@ def _settings(info: NodeInfo) -> dict[str, Any]:
     return settings
 
 
+def _defaults(info: NodeInfo) -> dict[str, Any]:
+    """Property identifier → the value it has on a freshly added node."""
+    return {
+        prop.identifier: _value(prop.default)
+        for prop in info.properties
+        if prop.prop_type != "POINTER" and prop.default is not None
+    }
+
+
 def node_entry(info: NodeInfo) -> dict[str, Any]:
     """One node of the catalog."""
     return {
         "settings": _settings(info),
-        "inputs": _sockets(_inputs(info)),
+        "defaults": _defaults(info),
+        "inputs": _sockets(_inputs(info), defaults=True),
         "outputs": _sockets(_outputs(info)),
     }
 
