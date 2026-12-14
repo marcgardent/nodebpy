@@ -31,14 +31,19 @@ class AlphaOver(BaseNode):
     ----------
     background : InputColor
         Background
+        Default in Blender 5.3: ``(1.0, 1.0, 1.0, 1.0)``.
     foreground : InputColor
         Foreground
+        Default in Blender 5.3: ``(1.0, 1.0, 1.0, 1.0)``.
     factor : InputFloat
         Factor. Renamed from ``Fac``; ``i.fac`` still resolves to it.
+        Default in Blender 5.3: ``1.0``.
     type : InputMenu | Literal['Over', 'Disjoint Over', 'Conjoint Over']
         Type
+        Default in Blender 5.3: ``"Over"``.
     straight_alpha : InputBoolean
         Straight Alpha
+        Default in Blender 5.3: ``False``.
 
     Inputs
     ------
@@ -88,11 +93,11 @@ class AlphaOver(BaseNode):
 
     def __init__(
         self,
-        background: InputColor = (1.0, 1.0, 1.0, 1.0),
-        foreground: InputColor = (1.0, 1.0, 1.0, 1.0),
-        factor: InputFloat = 1.0,
-        type: InputMenu | Literal["Over", "Disjoint Over", "Conjoint Over"] = "Over",
-        straight_alpha: InputBoolean = False,
+        background: InputColor = UNSET,
+        foreground: InputColor = UNSET,
+        factor: InputFloat = UNSET,
+        type: InputMenu | Literal["Over", "Disjoint Over", "Conjoint Over"] = UNSET,
+        straight_alpha: InputBoolean = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -108,10 +113,10 @@ class AlphaOver(BaseNode):
     @classmethod
     def over(
         cls,
-        background: InputColor = (1.0, 1.0, 1.0, 1.0),
-        foreground: InputColor = (1.0, 1.0, 1.0, 1.0),
-        factor: InputFloat = 1.0,
-        straight_alpha: InputBoolean = False,
+        background: InputColor = UNSET,
+        foreground: InputColor = UNSET,
+        factor: InputFloat = UNSET,
+        straight_alpha: InputBoolean = UNSET,
     ) -> AlphaOver:
         """Create Alpha Over node with type 'Over'."""
         return cls(
@@ -125,10 +130,10 @@ class AlphaOver(BaseNode):
     @classmethod
     def disjoint_over(
         cls,
-        background: InputColor = (1.0, 1.0, 1.0, 1.0),
-        foreground: InputColor = (1.0, 1.0, 1.0, 1.0),
-        factor: InputFloat = 1.0,
-        straight_alpha: InputBoolean = False,
+        background: InputColor = UNSET,
+        foreground: InputColor = UNSET,
+        factor: InputFloat = UNSET,
+        straight_alpha: InputBoolean = UNSET,
     ) -> AlphaOver:
         """Create Alpha Over node with type 'Disjoint Over'."""
         return cls(
@@ -142,10 +147,10 @@ class AlphaOver(BaseNode):
     @classmethod
     def conjoint_over(
         cls,
-        background: InputColor = (1.0, 1.0, 1.0, 1.0),
-        foreground: InputColor = (1.0, 1.0, 1.0, 1.0),
-        factor: InputFloat = 1.0,
-        straight_alpha: InputBoolean = False,
+        background: InputColor = UNSET,
+        foreground: InputColor = UNSET,
+        factor: InputFloat = UNSET,
+        straight_alpha: InputBoolean = UNSET,
     ) -> AlphaOver:
         """Create Alpha Over node with type 'Conjoint Over'."""
         return cls(
@@ -167,8 +172,10 @@ class BrightnessContrast(BaseNode):
         Image
     brightness : InputFloat
         Brightness. Renamed from ``Bright``; ``i.bright`` still resolves to it.
+        Default in Blender 5.3: ``0.0``.
     contrast : InputFloat
         Contrast
+        Default in Blender 5.3: ``0.0``.
 
     Inputs
     ------
@@ -211,8 +218,8 @@ class BrightnessContrast(BaseNode):
     def __init__(
         self,
         image: InputColor = UNSET,
-        brightness: InputFloat = 0.0,
-        contrast: InputFloat = 0.0,
+        brightness: InputFloat = UNSET,
+        contrast: InputFloat = UNSET,
     ):
         super().__init__()
         key_args = {"Image": image, "Bright": brightness, "Contrast": contrast}
@@ -230,40 +237,58 @@ class ColorBalance(BaseNode):
         Image
     factor : InputFloat
         Factor. Renamed from ``Fac``; ``i.fac`` still resolves to it.
+        Default in Blender 5.3: ``1.0``.
     type : InputMenu | Literal['Lift/Gamma/Gain', 'Offset/Power/Slope (ASC-CDL)', 'White Point']
         Type
+        Default in Blender 5.3: ``"Lift/Gamma/Gain"``.
     base_lift : InputFloat
         Lift
+        Default in Blender 5.3: ``0.0``.
     color_lift : InputColor
         Lift
+        Default in Blender 5.3: ``(1.0, 1.0, 1.0, 1.0)``.
     base_gamma : InputFloat
         Gamma
+        Default in Blender 5.3: ``1.0``.
     color_gamma : InputColor
         Gamma
+        Default in Blender 5.3: ``(1.0, 1.0, 1.0, 1.0)``.
     base_gain : InputFloat
         Gain
+        Default in Blender 5.3: ``1.0``.
     color_gain : InputColor
         Gain
+        Default in Blender 5.3: ``(1.0, 1.0, 1.0, 1.0)``.
     base_offset : InputFloat
         Offset
+        Default in Blender 5.3: ``0.0``.
     color_offset : InputColor
         Offset
+        Default in Blender 5.3: ``(0.0, 0.0, 0.0, 1.0)``.
     base_power : InputFloat
         Power
+        Default in Blender 5.3: ``1.0``.
     color_power : InputColor
         Power
+        Default in Blender 5.3: ``(1.0, 1.0, 1.0, 1.0)``.
     base_slope : InputFloat
         Slope
+        Default in Blender 5.3: ``1.0``.
     color_slope : InputColor
         Slope
+        Default in Blender 5.3: ``(1.0, 1.0, 1.0, 1.0)``.
     input_temperature : InputFloat
         Temperature
+        Default in Blender 5.3: ``6500.0``.
     input_tint : InputFloat
         Tint
+        Default in Blender 5.3: ``10.0``.
     output_temperature : InputFloat
         Temperature
+        Default in Blender 5.3: ``6500.0``.
     output_tint : InputFloat
         Tint
+        Default in Blender 5.3: ``10.0``.
 
     Inputs
     ------
@@ -370,27 +395,27 @@ class ColorBalance(BaseNode):
     def __init__(
         self,
         image: InputColor = UNSET,
-        factor: InputFloat = 1.0,
+        factor: InputFloat = UNSET,
         type: InputMenu
         | Literal[
             "Lift/Gamma/Gain", "Offset/Power/Slope (ASC-CDL)", "White Point"
-        ] = "Lift/Gamma/Gain",
-        base_lift: InputFloat = 0.0,
-        color_lift: InputColor = (1.0, 1.0, 1.0, 1.0),
-        base_gamma: InputFloat = 1.0,
-        color_gamma: InputColor = (1.0, 1.0, 1.0, 1.0),
-        base_gain: InputFloat = 1.0,
-        color_gain: InputColor = (1.0, 1.0, 1.0, 1.0),
-        base_offset: InputFloat = 0.0,
-        color_offset: InputColor = (0.0, 0.0, 0.0, 1.0),
-        base_power: InputFloat = 1.0,
-        color_power: InputColor = (1.0, 1.0, 1.0, 1.0),
-        base_slope: InputFloat = 1.0,
-        color_slope: InputColor = (1.0, 1.0, 1.0, 1.0),
-        input_temperature: InputFloat = 6500.0,
-        input_tint: InputFloat = 10.0,
-        output_temperature: InputFloat = 6500.0,
-        output_tint: InputFloat = 10.0,
+        ] = UNSET,
+        base_lift: InputFloat = UNSET,
+        color_lift: InputColor = UNSET,
+        base_gamma: InputFloat = UNSET,
+        color_gamma: InputColor = UNSET,
+        base_gain: InputFloat = UNSET,
+        color_gain: InputColor = UNSET,
+        base_offset: InputFloat = UNSET,
+        color_offset: InputColor = UNSET,
+        base_power: InputFloat = UNSET,
+        color_power: InputColor = UNSET,
+        base_slope: InputFloat = UNSET,
+        color_slope: InputColor = UNSET,
+        input_temperature: InputFloat = UNSET,
+        input_tint: InputFloat = UNSET,
+        output_temperature: InputFloat = UNSET,
+        output_tint: InputFloat = UNSET,
         *,
         input_whitepoint: tuple[float, float, float] | None = None,
         output_whitepoint: tuple[float, float, float] | None = None,
@@ -428,13 +453,13 @@ class ColorBalance(BaseNode):
     def lift_gamma_gain(
         cls,
         image: InputColor = UNSET,
-        factor: InputFloat = 1.0,
-        base_lift: InputFloat = 0.0,
-        color_lift: InputColor = (1.0, 1.0, 1.0, 1.0),
-        base_gamma: InputFloat = 1.0,
-        color_gamma: InputColor = (1.0, 1.0, 1.0, 1.0),
-        base_gain: InputFloat = 1.0,
-        color_gain: InputColor = (1.0, 1.0, 1.0, 1.0),
+        factor: InputFloat = UNSET,
+        base_lift: InputFloat = UNSET,
+        color_lift: InputColor = UNSET,
+        base_gamma: InputFloat = UNSET,
+        color_gamma: InputColor = UNSET,
+        base_gain: InputFloat = UNSET,
+        color_gain: InputColor = UNSET,
         *,
         input_whitepoint: tuple[float, float, float] | None = None,
         output_whitepoint: tuple[float, float, float] | None = None,
@@ -458,13 +483,13 @@ class ColorBalance(BaseNode):
     def offset_power_slope_asc_cdl(
         cls,
         image: InputColor = UNSET,
-        factor: InputFloat = 1.0,
-        base_offset: InputFloat = 0.0,
-        color_offset: InputColor = (0.0, 0.0, 0.0, 1.0),
-        base_power: InputFloat = 1.0,
-        color_power: InputColor = (1.0, 1.0, 1.0, 1.0),
-        base_slope: InputFloat = 1.0,
-        color_slope: InputColor = (1.0, 1.0, 1.0, 1.0),
+        factor: InputFloat = UNSET,
+        base_offset: InputFloat = UNSET,
+        color_offset: InputColor = UNSET,
+        base_power: InputFloat = UNSET,
+        color_power: InputColor = UNSET,
+        base_slope: InputFloat = UNSET,
+        color_slope: InputColor = UNSET,
         *,
         input_whitepoint: tuple[float, float, float] | None = None,
         output_whitepoint: tuple[float, float, float] | None = None,
@@ -488,11 +513,11 @@ class ColorBalance(BaseNode):
     def white_point(
         cls,
         image: InputColor = UNSET,
-        factor: InputFloat = 1.0,
-        input_temperature: InputFloat = 6500.0,
-        input_tint: InputFloat = 10.0,
-        output_temperature: InputFloat = 6500.0,
-        output_tint: InputFloat = 10.0,
+        factor: InputFloat = UNSET,
+        input_temperature: InputFloat = UNSET,
+        input_tint: InputFloat = UNSET,
+        output_temperature: InputFloat = UNSET,
+        output_tint: InputFloat = UNSET,
         *,
         input_whitepoint: tuple[float, float, float] | None = None,
         output_whitepoint: tuple[float, float, float] | None = None,
@@ -541,56 +566,82 @@ class ColorCorrection(BaseNode):
         Image
     mask : InputFloat
         Mask
+        Default in Blender 5.3: ``1.0``.
     master_saturation : InputFloat
         Saturation
+        Default in Blender 5.3: ``1.0``.
     master_contrast : InputFloat
         Contrast
+        Default in Blender 5.3: ``1.0``.
     master_gamma : InputFloat
         Gamma
+        Default in Blender 5.3: ``1.0``.
     master_gain : InputFloat
         Gain
+        Default in Blender 5.3: ``1.0``.
     master_offset : InputFloat
         Offset
+        Default in Blender 5.3: ``0.0``.
     highlights_saturation : InputFloat
         Saturation
+        Default in Blender 5.3: ``1.0``.
     highlights_contrast : InputFloat
         Contrast
+        Default in Blender 5.3: ``1.0``.
     highlights_gamma : InputFloat
         Gamma
+        Default in Blender 5.3: ``1.0``.
     highlights_gain : InputFloat
         Gain
+        Default in Blender 5.3: ``1.0``.
     highlights_offset : InputFloat
         Offset
+        Default in Blender 5.3: ``0.0``.
     midtones_saturation : InputFloat
         Saturation
+        Default in Blender 5.3: ``1.0``.
     midtones_contrast : InputFloat
         Contrast
+        Default in Blender 5.3: ``1.0``.
     midtones_gamma : InputFloat
         Gamma
+        Default in Blender 5.3: ``1.0``.
     midtones_gain : InputFloat
         Gain
+        Default in Blender 5.3: ``1.0``.
     midtones_offset : InputFloat
         Offset
+        Default in Blender 5.3: ``0.0``.
     shadows_saturation : InputFloat
         Saturation
+        Default in Blender 5.3: ``1.0``.
     shadows_contrast : InputFloat
         Contrast
+        Default in Blender 5.3: ``1.0``.
     shadows_gamma : InputFloat
         Gamma
+        Default in Blender 5.3: ``1.0``.
     shadows_gain : InputFloat
         Gain
+        Default in Blender 5.3: ``1.0``.
     shadows_offset : InputFloat
         Offset
+        Default in Blender 5.3: ``0.0``.
     midtones_start : InputFloat
         Midtones Start
+        Default in Blender 5.3: ``0.2``.
     midtones_end : InputFloat
         Midtones End
+        Default in Blender 5.3: ``0.7``.
     red : InputBoolean
         Red. Renamed from ``Apply On Red``; ``i.apply_on_red`` still resolves to it.
+        Default in Blender 5.3: ``True``.
     green : InputBoolean
         Green. Renamed from ``Apply On Green``; ``i.apply_on_green`` still resolves to it.
+        Default in Blender 5.3: ``True``.
     blue : InputBoolean
         Blue. Renamed from ``Apply On Blue``; ``i.apply_on_blue`` still resolves to it.
+        Default in Blender 5.3: ``True``.
 
     Inputs
     ------
@@ -733,32 +784,32 @@ class ColorCorrection(BaseNode):
     def __init__(
         self,
         image: InputColor = UNSET,
-        mask: InputFloat = 1.0,
-        master_saturation: InputFloat = 1.0,
-        master_contrast: InputFloat = 1.0,
-        master_gamma: InputFloat = 1.0,
-        master_gain: InputFloat = 1.0,
-        master_offset: InputFloat = 0.0,
-        highlights_saturation: InputFloat = 1.0,
-        highlights_contrast: InputFloat = 1.0,
-        highlights_gamma: InputFloat = 1.0,
-        highlights_gain: InputFloat = 1.0,
-        highlights_offset: InputFloat = 0.0,
-        midtones_saturation: InputFloat = 1.0,
-        midtones_contrast: InputFloat = 1.0,
-        midtones_gamma: InputFloat = 1.0,
-        midtones_gain: InputFloat = 1.0,
-        midtones_offset: InputFloat = 0.0,
-        shadows_saturation: InputFloat = 1.0,
-        shadows_contrast: InputFloat = 1.0,
-        shadows_gamma: InputFloat = 1.0,
-        shadows_gain: InputFloat = 1.0,
-        shadows_offset: InputFloat = 0.0,
-        midtones_start: InputFloat = 0.2,
-        midtones_end: InputFloat = 0.7,
-        red: InputBoolean = True,
-        green: InputBoolean = True,
-        blue: InputBoolean = True,
+        mask: InputFloat = UNSET,
+        master_saturation: InputFloat = UNSET,
+        master_contrast: InputFloat = UNSET,
+        master_gamma: InputFloat = UNSET,
+        master_gain: InputFloat = UNSET,
+        master_offset: InputFloat = UNSET,
+        highlights_saturation: InputFloat = UNSET,
+        highlights_contrast: InputFloat = UNSET,
+        highlights_gamma: InputFloat = UNSET,
+        highlights_gain: InputFloat = UNSET,
+        highlights_offset: InputFloat = UNSET,
+        midtones_saturation: InputFloat = UNSET,
+        midtones_contrast: InputFloat = UNSET,
+        midtones_gamma: InputFloat = UNSET,
+        midtones_gain: InputFloat = UNSET,
+        midtones_offset: InputFloat = UNSET,
+        shadows_saturation: InputFloat = UNSET,
+        shadows_contrast: InputFloat = UNSET,
+        shadows_gamma: InputFloat = UNSET,
+        shadows_gain: InputFloat = UNSET,
+        shadows_offset: InputFloat = UNSET,
+        midtones_start: InputFloat = UNSET,
+        midtones_end: InputFloat = UNSET,
+        red: InputBoolean = UNSET,
+        green: InputBoolean = UNSET,
+        blue: InputBoolean = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -802,16 +853,22 @@ class DepthCombine(BaseNode):
     ----------
     a : InputColor
         A
+        Default in Blender 5.3: ``(1.0, 1.0, 1.0, 1.0)``.
     depth_a : InputFloat
         Depth A
+        Default in Blender 5.3: ``1.0``.
     b : InputColor
         B
+        Default in Blender 5.3: ``(1.0, 1.0, 1.0, 1.0)``.
     depth_b : InputFloat
         Depth B
+        Default in Blender 5.3: ``1.0``.
     use_alpha : InputBoolean
         Use Alpha
+        Default in Blender 5.3: ``False``.
     anti_alias : InputBoolean
         Anti-Alias
+        Default in Blender 5.3: ``True``.
 
     Inputs
     ------
@@ -868,12 +925,12 @@ class DepthCombine(BaseNode):
 
     def __init__(
         self,
-        a: InputColor = (1.0, 1.0, 1.0, 1.0),
-        depth_a: InputFloat = 1.0,
-        b: InputColor = (1.0, 1.0, 1.0, 1.0),
-        depth_b: InputFloat = 1.0,
-        use_alpha: InputBoolean = False,
-        anti_alias: InputBoolean = True,
+        a: InputColor = UNSET,
+        depth_a: InputFloat = UNSET,
+        b: InputColor = UNSET,
+        depth_b: InputFloat = UNSET,
+        use_alpha: InputBoolean = UNSET,
+        anti_alias: InputBoolean = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -898,6 +955,7 @@ class Exposure(BaseNode):
         Image
     exposure : InputFloat
         Exposure
+        Default in Blender 5.3: ``0.0``.
 
     Inputs
     ------
@@ -935,7 +993,7 @@ class Exposure(BaseNode):
     def __init__(
         self,
         image: InputColor = UNSET,
-        exposure: InputFloat = 0.0,
+        exposure: InputFloat = UNSET,
     ):
         super().__init__()
         key_args = {"Image": image, "Exposure": exposure}
@@ -951,8 +1009,10 @@ class HueCorrect(BaseNode):
     ----------
     image : InputColor
         Image
+        Default in Blender 5.3: ``(1.0, 1.0, 1.0, 1.0)``.
     factor : InputFloat
         Factor. Renamed from ``Fac``; ``i.fac`` still resolves to it.
+        Default in Blender 5.3: ``1.0``.
 
     Inputs
     ------
@@ -990,8 +1050,8 @@ class HueCorrect(BaseNode):
 
     def __init__(
         self,
-        image: InputColor = (1.0, 1.0, 1.0, 1.0),
-        factor: InputFloat = 1.0,
+        image: InputColor = UNSET,
+        factor: InputFloat = UNSET,
     ):
         super().__init__()
         key_args = {"Image": image, "Fac": factor}
@@ -1009,12 +1069,16 @@ class HueSaturationValue(BaseNode):
         Image
     hue : InputFloat
         Hue
+        Default in Blender 5.3: ``0.5``.
     saturation : InputFloat
         Saturation
+        Default in Blender 5.3: ``1.0``.
     value : InputFloat
         Value
+        Default in Blender 5.3: ``1.0``.
     factor : InputFloat
         Factor. Renamed from ``Fac``; ``i.fac`` still resolves to it.
+        Default in Blender 5.3: ``1.0``.
 
     Inputs
     ------
@@ -1065,10 +1129,10 @@ class HueSaturationValue(BaseNode):
     def __init__(
         self,
         image: InputColor = UNSET,
-        hue: InputFloat = 0.5,
-        saturation: InputFloat = 1.0,
-        value: InputFloat = 1.0,
-        factor: InputFloat = 1.0,
+        hue: InputFloat = UNSET,
+        saturation: InputFloat = UNSET,
+        value: InputFloat = UNSET,
+        factor: InputFloat = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -1092,10 +1156,13 @@ class InvertColor(BaseNode):
         Color
     factor : InputFloat
         Factor. Renamed from ``Fac``; ``i.fac`` still resolves to it.
+        Default in Blender 5.3: ``1.0``.
     invert_color : InputBoolean
         Invert Color
+        Default in Blender 5.3: ``True``.
     invert_alpha : InputBoolean
         Invert Alpha
+        Default in Blender 5.3: ``False``.
 
     Inputs
     ------
@@ -1142,9 +1209,9 @@ class InvertColor(BaseNode):
     def __init__(
         self,
         color: InputColor = UNSET,
-        factor: InputFloat = 1.0,
-        invert_color: InputBoolean = True,
-        invert_alpha: InputBoolean = False,
+        factor: InputFloat = UNSET,
+        invert_color: InputBoolean = UNSET,
+        invert_alpha: InputBoolean = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -1167,6 +1234,7 @@ class Posterize(BaseNode):
         Image
     steps : InputFloat
         Steps
+        Default in Blender 5.3: ``8.0``.
 
     Inputs
     ------
@@ -1204,7 +1272,7 @@ class Posterize(BaseNode):
     def __init__(
         self,
         image: InputColor = UNSET,
-        steps: InputFloat = 8.0,
+        steps: InputFloat = UNSET,
     ):
         super().__init__()
         key_args = {"Image": image, "Steps": steps}
@@ -1220,12 +1288,16 @@ class RGBCurves(BaseNode):
     ----------
     image : InputColor
         Image
+        Default in Blender 5.3: ``(1.0, 1.0, 1.0, 1.0)``.
     factor : InputFloat
         Factor. Renamed from ``Fac``; ``i.fac`` still resolves to it.
+        Default in Blender 5.3: ``1.0``.
     black_level : InputColor
         Black Level
+        Default in Blender 5.3: ``(0.0, 0.0, 0.0, 1.0)``.
     white_level : InputColor
         White Level
+        Default in Blender 5.3: ``(1.0, 1.0, 1.0, 1.0)``.
 
     Inputs
     ------
@@ -1271,10 +1343,10 @@ class RGBCurves(BaseNode):
 
     def __init__(
         self,
-        image: InputColor = (1.0, 1.0, 1.0, 1.0),
-        factor: InputFloat = 1.0,
-        black_level: InputColor = (0.0, 0.0, 0.0, 1.0),
-        white_level: InputColor = (1.0, 1.0, 1.0, 1.0),
+        image: InputColor = UNSET,
+        factor: InputFloat = UNSET,
+        black_level: InputColor = UNSET,
+        white_level: InputColor = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -1297,20 +1369,28 @@ class Tonemap(BaseNode):
         Image
     type : InputMenu | Literal['R/D Photoreceptor', 'Rh Simple']
         Type
+        Default in Blender 5.3: ``"R/D Photoreceptor"``.
     key : InputFloat
         Key
+        Default in Blender 5.3: ``0.18``.
     balance : InputFloat
         Balance
+        Default in Blender 5.3: ``1.0``.
     gamma : InputFloat
         Gamma
+        Default in Blender 5.3: ``1.0``.
     intensity : InputFloat
         Intensity
+        Default in Blender 5.3: ``0.0``.
     contrast : InputFloat
         Contrast
+        Default in Blender 5.3: ``0.0``.
     light_adaptation : InputFloat
         Light Adaptation
+        Default in Blender 5.3: ``0.0``.
     chromatic_adaptation : InputFloat
         Chromatic Adaptation
+        Default in Blender 5.3: ``0.0``.
 
     Inputs
     ------
@@ -1376,15 +1456,14 @@ class Tonemap(BaseNode):
     def __init__(
         self,
         image: InputColor = UNSET,
-        type: InputMenu
-        | Literal["R/D Photoreceptor", "Rh Simple"] = "R/D Photoreceptor",
-        key: InputFloat = 0.18,
-        balance: InputFloat = 1.0,
-        gamma: InputFloat = 1.0,
-        intensity: InputFloat = 0.0,
-        contrast: InputFloat = 0.0,
-        light_adaptation: InputFloat = 0.0,
-        chromatic_adaptation: InputFloat = 0.0,
+        type: InputMenu | Literal["R/D Photoreceptor", "Rh Simple"] = UNSET,
+        key: InputFloat = UNSET,
+        balance: InputFloat = UNSET,
+        gamma: InputFloat = UNSET,
+        intensity: InputFloat = UNSET,
+        contrast: InputFloat = UNSET,
+        light_adaptation: InputFloat = UNSET,
+        chromatic_adaptation: InputFloat = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -1405,10 +1484,10 @@ class Tonemap(BaseNode):
     def r_d_photoreceptor(
         cls,
         image: InputColor = UNSET,
-        intensity: InputFloat = 0.0,
-        contrast: InputFloat = 0.0,
-        light_adaptation: InputFloat = 0.0,
-        chromatic_adaptation: InputFloat = 0.0,
+        intensity: InputFloat = UNSET,
+        contrast: InputFloat = UNSET,
+        light_adaptation: InputFloat = UNSET,
+        chromatic_adaptation: InputFloat = UNSET,
     ) -> Tonemap:
         """Create Tonemap node with type 'R/D Photoreceptor'."""
         return cls(
@@ -1424,9 +1503,9 @@ class Tonemap(BaseNode):
     def rh_simple(
         cls,
         image: InputColor = UNSET,
-        key: InputFloat = 0.18,
-        balance: InputFloat = 1.0,
-        gamma: InputFloat = 1.0,
+        key: InputFloat = UNSET,
+        balance: InputFloat = UNSET,
+        gamma: InputFloat = UNSET,
     ) -> Tonemap:
         """Create Tonemap node with type 'Rh Simple'."""
         return cls(image=image, key=key, balance=balance, gamma=gamma, type="Rh Simple")

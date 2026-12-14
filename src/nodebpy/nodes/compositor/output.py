@@ -11,7 +11,9 @@ from ...builder.socket import (
     ColorSocket,
 )
 from ...types import (
+    UNSET,
     InputColor,
+    Unset,
 )
 from .._mixins import _FileOutputMixin
 
@@ -39,17 +41,19 @@ class FileOutput(_FileOutputMixin, BaseNode):
 
     def __init__(
         self,
-        directory: str = "",
-        file_name: str = "",
-        save_as_render: bool = True,
-        use_file_extension: bool = True,
+        directory: str | Unset = UNSET,
+        file_name: str | Unset = UNSET,
+        save_as_render: bool | Unset = UNSET,
+        use_file_extension: bool | Unset = UNSET,
     ):
         super().__init__()
         key_args = {}
-        self.directory = directory
-        self.file_name = file_name
-        self.save_as_render = save_as_render
-        self.use_file_extension = use_file_extension
+        self._init_setting("directory", "directory", directory)
+        self._init_setting("file_name", "file_name", file_name)
+        self._init_setting("save_as_render", "save_as_render", save_as_render)
+        self._init_setting(
+            "use_file_extension", "use_file_extension", use_file_extension
+        )
         self._establish_links(**key_args)
 
     @property
@@ -93,6 +97,7 @@ class Viewer(BaseNode):
     ----------
     image : InputColor
         Image
+        Default in Blender 5.3: ``(0.0, 0.0, 0.0, 1.0)``.
 
     Inputs
     ------
@@ -119,13 +124,13 @@ class Viewer(BaseNode):
 
     def __init__(
         self,
-        image: InputColor = (0.0, 0.0, 0.0, 1.0),
+        image: InputColor = UNSET,
         *,
-        ui_shortcut: int = 0,
+        ui_shortcut: int | Unset = UNSET,
     ):
         super().__init__()
         key_args = {"Image": image}
-        self.ui_shortcut = ui_shortcut
+        self._init_setting("ui_shortcut", "ui_shortcut", ui_shortcut)
         self._establish_links(**key_args)
 
     @property

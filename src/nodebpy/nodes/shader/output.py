@@ -19,6 +19,7 @@ from ...types import (
     InputFloat,
     InputShader,
     InputVector,
+    Unset,
 )
 
 
@@ -31,8 +32,10 @@ class AOVOutput(BaseNode):
         ----------
         color : InputColor
             Color
+            Default in Blender 5.3: ``(0.0, 0.0, 0.0, 1.0)``.
         value : InputFloat
             Value
+            Default in Blender 5.3: ``0.0``.
 
         Inputs
         ------
@@ -63,14 +66,14 @@ class AOVOutput(BaseNode):
 
     def __init__(
         self,
-        color: InputColor = (0.0, 0.0, 0.0, 1.0),
-        value: InputFloat = 0.0,
+        color: InputColor = UNSET,
+        value: InputFloat = UNSET,
         *,
-        aov_name: str = "",
+        aov_name: str | Unset = UNSET,
     ):
         super().__init__()
         key_args = {"Color": color, "Value": value}
-        self.aov_name = aov_name
+        self._init_setting("aov_name", "aov_name", aov_name)
         self._establish_links(**key_args)
 
     @property
@@ -119,11 +122,11 @@ class LightOutput(BaseNode):
         surface: InputShader = UNSET,
         *,
         is_active_output: bool | None = None,
-        target: Literal["ALL", "EEVEE", "CYCLES"] = "ALL",
+        target: Literal["ALL", "EEVEE", "CYCLES"] | Unset = UNSET,
     ):
         super().__init__()
         key_args = {"Surface": surface}
-        self.target = target
+        self._init_setting("target", "target", target)
         self._establish_links(**key_args)
         if is_active_output is not None:
             self.is_active_output = is_active_output
@@ -174,12 +177,16 @@ class LineStyleOutput(BaseNode):
     ----------
     color : InputColor
         Color
+        Default in Blender 5.3: ``(1.0, 0.0, 1.0, 1.0)``.
     color_fac : InputFloat
         Color Fac
+        Default in Blender 5.3: ``1.0``.
     alpha : InputFloat
         Alpha
+        Default in Blender 5.3: ``1.0``.
     alpha_fac : InputFloat
         Alpha Fac
+        Default in Blender 5.3: ``1.0``.
 
     Inputs
     ------
@@ -218,13 +225,13 @@ class LineStyleOutput(BaseNode):
 
     def __init__(
         self,
-        color: InputColor = (1.0, 0.0, 1.0, 1.0),
-        color_fac: InputFloat = 1.0,
-        alpha: InputFloat = 1.0,
-        alpha_fac: InputFloat = 1.0,
+        color: InputColor = UNSET,
+        color_fac: InputFloat = UNSET,
+        alpha: InputFloat = UNSET,
+        alpha_fac: InputFloat = UNSET,
         *,
         is_active_output: bool | None = None,
-        target: Literal["ALL", "EEVEE", "CYCLES"] = "ALL",
+        target: Literal["ALL", "EEVEE", "CYCLES"] | Unset = UNSET,
         blend_type: Literal[
             "MIX",
             "DARKEN",
@@ -245,9 +252,10 @@ class LineStyleOutput(BaseNode):
             "SATURATION",
             "COLOR",
             "VALUE",
-        ] = "MIX",
-        use_alpha: bool = False,
-        use_clamp: bool = False,
+        ]
+        | Unset = UNSET,
+        use_alpha: bool | Unset = UNSET,
+        use_clamp: bool | Unset = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -256,10 +264,10 @@ class LineStyleOutput(BaseNode):
             "Alpha": alpha,
             "Alpha Fac": alpha_fac,
         }
-        self.target = target
-        self.blend_type = blend_type
-        self.use_alpha = use_alpha
-        self.use_clamp = use_clamp
+        self._init_setting("target", "target", target)
+        self._init_setting("blend_type", "blend_type", blend_type)
+        self._init_setting("use_alpha", "use_alpha", use_alpha)
+        self._init_setting("use_clamp", "use_clamp", use_clamp)
         self._establish_links(**key_args)
         if is_active_output is not None:
             self.is_active_output = is_active_output
@@ -267,10 +275,10 @@ class LineStyleOutput(BaseNode):
     @classmethod
     def all(
         cls,
-        color: InputColor = (1.0, 0.0, 1.0, 1.0),
-        color_fac: InputFloat = 1.0,
-        alpha: InputFloat = 1.0,
-        alpha_fac: InputFloat = 1.0,
+        color: InputColor = UNSET,
+        color_fac: InputFloat = UNSET,
+        alpha: InputFloat = UNSET,
+        alpha_fac: InputFloat = UNSET,
         *,
         is_active_output: bool | None = None,
         blend_type: Literal[
@@ -293,9 +301,10 @@ class LineStyleOutput(BaseNode):
             "SATURATION",
             "COLOR",
             "VALUE",
-        ] = "MIX",
-        use_alpha: bool = False,
-        use_clamp: bool = False,
+        ]
+        | Unset = UNSET,
+        use_alpha: bool | Unset = UNSET,
+        use_clamp: bool | Unset = UNSET,
     ) -> LineStyleOutput:
         """Create Line Style Output with operation 'All'. Use shaders for all renderers and viewports, unless there exists a more specific output"""
         return cls(
@@ -313,10 +322,10 @@ class LineStyleOutput(BaseNode):
     @classmethod
     def eevee(
         cls,
-        color: InputColor = (1.0, 0.0, 1.0, 1.0),
-        color_fac: InputFloat = 1.0,
-        alpha: InputFloat = 1.0,
-        alpha_fac: InputFloat = 1.0,
+        color: InputColor = UNSET,
+        color_fac: InputFloat = UNSET,
+        alpha: InputFloat = UNSET,
+        alpha_fac: InputFloat = UNSET,
         *,
         is_active_output: bool | None = None,
         blend_type: Literal[
@@ -339,9 +348,10 @@ class LineStyleOutput(BaseNode):
             "SATURATION",
             "COLOR",
             "VALUE",
-        ] = "MIX",
-        use_alpha: bool = False,
-        use_clamp: bool = False,
+        ]
+        | Unset = UNSET,
+        use_alpha: bool | Unset = UNSET,
+        use_clamp: bool | Unset = UNSET,
     ) -> LineStyleOutput:
         """Create Line Style Output with operation 'EEVEE'. Use shaders for EEVEE renderer"""
         return cls(
@@ -359,10 +369,10 @@ class LineStyleOutput(BaseNode):
     @classmethod
     def cycles(
         cls,
-        color: InputColor = (1.0, 0.0, 1.0, 1.0),
-        color_fac: InputFloat = 1.0,
-        alpha: InputFloat = 1.0,
-        alpha_fac: InputFloat = 1.0,
+        color: InputColor = UNSET,
+        color_fac: InputFloat = UNSET,
+        alpha: InputFloat = UNSET,
+        alpha_fac: InputFloat = UNSET,
         *,
         is_active_output: bool | None = None,
         blend_type: Literal[
@@ -385,9 +395,10 @@ class LineStyleOutput(BaseNode):
             "SATURATION",
             "COLOR",
             "VALUE",
-        ] = "MIX",
-        use_alpha: bool = False,
-        use_clamp: bool = False,
+        ]
+        | Unset = UNSET,
+        use_alpha: bool | Unset = UNSET,
+        use_clamp: bool | Unset = UNSET,
     ) -> LineStyleOutput:
         """Create Line Style Output with operation 'Cycles'. Use shaders for Cycles renderer"""
         return cls(
@@ -546,7 +557,7 @@ class MaterialOutput(BaseNode):
         thickness: InputFloat = UNSET,
         *,
         is_active_output: bool | None = None,
-        target: Literal["ALL", "EEVEE", "CYCLES"] = "ALL",
+        target: Literal["ALL", "EEVEE", "CYCLES"] | Unset = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -555,7 +566,7 @@ class MaterialOutput(BaseNode):
             "Displacement": displacement,
             "Thickness": thickness,
         }
-        self.target = target
+        self._init_setting("target", "target", target)
         self._establish_links(**key_args)
         if is_active_output is not None:
             self.is_active_output = is_active_output
@@ -681,11 +692,11 @@ class WorldOutput(BaseNode):
         volume: InputShader = UNSET,
         *,
         is_active_output: bool | None = None,
-        target: Literal["ALL", "EEVEE", "CYCLES"] = "ALL",
+        target: Literal["ALL", "EEVEE", "CYCLES"] | Unset = UNSET,
     ):
         super().__init__()
         key_args = {"Surface": surface, "Volume": volume}
-        self.target = target
+        self._init_setting("target", "target", target)
         self._establish_links(**key_args)
         if is_active_output is not None:
             self.is_active_output = is_active_output

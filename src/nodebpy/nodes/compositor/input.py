@@ -27,6 +27,7 @@ from ...types import (
     InputIntegerVector,
     InputMenu,
     InputString,
+    Unset,
 )
 
 
@@ -38,8 +39,10 @@ class BlankImage(BaseNode):
     ----------
     color : InputColor
         Color
+        Default in Blender 5.3: ``(0.0, 0.0, 0.0, 1.0)``.
     size : InputIntegerVector
         Size
+        Default in Blender 5.3: ``(1920, 1080)``.
 
     Inputs
     ------
@@ -76,8 +79,8 @@ class BlankImage(BaseNode):
 
     def __init__(
         self,
-        color: InputColor = (0.0, 0.0, 0.0, 1.0),
-        size: InputIntegerVector = (1920, 1080),
+        color: InputColor = UNSET,
+        size: InputIntegerVector = UNSET,
     ):
         super().__init__()
         key_args = {"Color": color, "Size": size}
@@ -93,14 +96,19 @@ class BokehImage(BaseNode):
     ----------
     flaps : InputInteger
         Flaps
+        Default in Blender 5.3: ``5``.
     angle : InputFloat
         Angle
+        Default in Blender 5.3: ``0.0``.
     roundness : InputFloat
         Roundness
+        Default in Blender 5.3: ``0.0``.
     catadioptric_size : InputFloat
         Catadioptric Size
+        Default in Blender 5.3: ``0.0``.
     color_shift : InputFloat
         Color Shift
+        Default in Blender 5.3: ``0.0``.
 
     Inputs
     ------
@@ -149,11 +157,11 @@ class BokehImage(BaseNode):
 
     def __init__(
         self,
-        flaps: InputInteger = 5,
-        angle: InputFloat = 0.0,
-        roundness: InputFloat = 0.0,
-        catadioptric_size: InputFloat = 0.0,
-        color_shift: InputFloat = 0.0,
+        flaps: InputInteger = UNSET,
+        angle: InputFloat = UNSET,
+        roundness: InputFloat = UNSET,
+        catadioptric_size: InputFloat = UNSET,
+        color_shift: InputFloat = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -323,18 +331,25 @@ class Mask(BaseNode):
     ----------
     size_source : InputMenu | Literal['Scene Size', 'Fixed', 'Fixed/Scene']
         Size Source
+        Default in Blender 5.3: ``"Scene Size"``.
     size_x : InputInteger
         Size X
+        Default in Blender 5.3: ``256``.
     size_y : InputInteger
         Size Y
+        Default in Blender 5.3: ``256``.
     feather : InputBoolean
         Feather
+        Default in Blender 5.3: ``True``.
     motion_blur : InputBoolean
         Motion Blur
+        Default in Blender 5.3: ``False``.
     samples : InputInteger
         Samples. Renamed from ``Motion Blur Samples``; ``i.motion_blur_samples`` still resolves to it.
+        Default in Blender 5.3: ``16``.
     shutter : InputFloat
         Shutter. Renamed from ``Motion Blur Shutter``; ``i.motion_blur_shutter`` still resolves to it.
+        Default in Blender 5.3: ``0.5``.
 
     Inputs
     ------
@@ -395,14 +410,13 @@ class Mask(BaseNode):
 
     def __init__(
         self,
-        size_source: InputMenu
-        | Literal["Scene Size", "Fixed", "Fixed/Scene"] = "Scene Size",
-        size_x: InputInteger = 256,
-        size_y: InputInteger = 256,
-        feather: InputBoolean = True,
-        motion_blur: InputBoolean = False,
-        samples: InputInteger = 16,
-        shutter: InputFloat = 0.5,
+        size_source: InputMenu | Literal["Scene Size", "Fixed", "Fixed/Scene"] = UNSET,
+        size_x: InputInteger = UNSET,
+        size_y: InputInteger = UNSET,
+        feather: InputBoolean = UNSET,
+        motion_blur: InputBoolean = UNSET,
+        samples: InputInteger = UNSET,
+        shutter: InputFloat = UNSET,
         *,
         mask: bpy.types.Mask | None = None,
     ):
@@ -562,11 +576,11 @@ class RenderLayers(BaseNode):
     def __init__(
         self,
         scene: bpy.types.Scene | None = None,
-        layer: str = "ViewLayer",
+        layer: str | Unset = UNSET,
     ):
         super().__init__()
         key_args = {}
-        self.layer = layer
+        self._init_setting("layer", "layer", layer)
         self._establish_links(**key_args)
         if scene is not None:
             self.scene = scene
@@ -684,18 +698,24 @@ class StringToImage(BaseNode):
     ----------
     string : InputString
         String
+        Default in Blender 5.3: ``""``.
     font : InputFont
         Font
     size : InputFloat
         Size
+        Default in Blender 5.3: ``128.0``.
     horizontal_alignment : InputMenu | Literal['Left', 'Center', 'Right']
         Horizontal Alignment
+        Default in Blender 5.3: ``"Center"``.
     vertical_alignment : InputMenu | Literal['Top', 'Top Baseline', 'Middle', 'Bottom Baseline', 'Bottom']
         Vertical Alignment
+        Default in Blender 5.3: ``"Middle"``.
     wrap : InputBoolean
         Wrap
+        Default in Blender 5.3: ``True``.
     width : InputInteger
         Width. Renamed from ``Wrap Width``; ``i.wrap_width`` still resolves to it.
+        Default in Blender 5.3: ``1920``.
 
     Inputs
     ------
@@ -753,16 +773,14 @@ class StringToImage(BaseNode):
 
     def __init__(
         self,
-        string: InputString = "",
+        string: InputString = UNSET,
         font: InputFont = UNSET,
-        size: InputFloat = 128.0,
-        horizontal_alignment: InputMenu | Literal["Left", "Center", "Right"] = "Center",
+        size: InputFloat = UNSET,
+        horizontal_alignment: InputMenu | Literal["Left", "Center", "Right"] = UNSET,
         vertical_alignment: InputMenu
-        | Literal[
-            "Top", "Top Baseline", "Middle", "Bottom Baseline", "Bottom"
-        ] = "Middle",
-        wrap: InputBoolean = True,
-        width: InputInteger = 1920,
+        | Literal["Top", "Top Baseline", "Middle", "Bottom Baseline", "Bottom"] = UNSET,
+        wrap: InputBoolean = UNSET,
+        width: InputInteger = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -786,8 +804,10 @@ class TimeCurve(BaseNode):
     ----------
     start_frame : InputInteger
         Start Frame
+        Default in Blender 5.3: ``1``.
     end_frame : InputInteger
         End Frame
+        Default in Blender 5.3: ``250``.
 
     Inputs
     ------
@@ -824,8 +844,8 @@ class TimeCurve(BaseNode):
 
     def __init__(
         self,
-        start_frame: InputInteger = 1,
-        end_frame: InputInteger = 250,
+        start_frame: InputInteger = UNSET,
+        end_frame: InputInteger = UNSET,
     ):
         super().__init__()
         key_args = {"Start Frame": start_frame, "End Frame": end_frame}
@@ -841,8 +861,10 @@ class TrackPosition(BaseNode):
     ----------
     mode : InputMenu | Literal['Absolute', 'Relative Start', 'Relative Frame', 'Absolute Frame']
         Mode
+        Default in Blender 5.3: ``"Absolute"``.
     frame : InputInteger
         Frame
+        Default in Blender 5.3: ``0``.
 
     Inputs
     ------
@@ -890,17 +912,17 @@ class TrackPosition(BaseNode):
         mode: InputMenu
         | Literal[
             "Absolute", "Relative Start", "Relative Frame", "Absolute Frame"
-        ] = "Absolute",
-        frame: InputInteger = 0,
+        ] = UNSET,
+        frame: InputInteger = UNSET,
         *,
         clip: bpy.types.MovieClip | None = None,
-        tracking_object: str = "",
-        track_name: str = "",
+        tracking_object: str | Unset = UNSET,
+        track_name: str | Unset = UNSET,
     ):
         super().__init__()
         key_args = {"Mode": mode, "Frame": frame}
-        self.tracking_object = tracking_object
-        self.track_name = track_name
+        self._init_setting("tracking_object", "tracking_object", tracking_object)
+        self._init_setting("track_name", "track_name", track_name)
         self._establish_links(**key_args)
         if clip is not None:
             self.clip = clip

@@ -47,13 +47,18 @@ def test_constructor_leaves_the_socket_untouched(position, selection):
     assert node.node.inputs["Selection"].default_value is True
 
 
-def test_hidden_value_inputs_default_to_unset():
-    """A built-in input whose value Blender hides (and, for Position, ignores in
-    favour of the position field) advertises no value in its signature."""
+def test_inputs_default_to_unset_and_document_their_value():
+    """Every input defaults to ``UNSET`` (the reference Blender's value is
+    baked when the node is built); the docstring gives the value of the
+    Blender the classes come from, except for an input whose value Blender
+    hides (and, for Position, ignores in favour of the position field)."""
     params = inspect.signature(g.SetPosition.__init__).parameters
-    assert params["position"].default is UNSET
-    assert params["selection"].default is UNSET
-    assert params["offset"].default == (0.0, 0.0, 0.0)
+    assert all(
+        params[name].default is UNSET for name in ("position", "selection", "offset")
+    )
+    doc = g.SetPosition.__doc__ or ""
+    assert "Default in Blender 5.3: ``(0.0, 0.0, 0.0)``." in doc
+    assert doc.count("Default in Blender") == 1
 
 
 def test_tree_factories_accept_default():

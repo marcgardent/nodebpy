@@ -48,6 +48,16 @@ def _literal_options(cls: type) -> list[tuple[str, tuple]]:
                 annotation = eval(annotation, dict(namespace))
             except NameError:
                 annotation = None  # names only a type checker imports
+        # ``Literal[...] | Unset``: the option's values
+        members = (
+            typing.get_args(annotation)
+            if typing.get_origin(annotation) is not typing.Literal
+            else (annotation,)
+        )
+        literals = [m for m in members if typing.get_origin(m) is typing.Literal]
+        others = {getattr(m, "__name__", None) for m in members if m not in literals}
+        if len(literals) == 1 and others <= {"Unset"}:
+            annotation = literals[0]
         if typing.get_origin(annotation) is typing.Literal:
             options.append((name, typing.get_args(annotation)))
     return options

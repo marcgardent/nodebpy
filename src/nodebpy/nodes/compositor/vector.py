@@ -11,6 +11,7 @@ from ...builder.socket import (
     FloatSocket,
 )
 from ...types import (
+    UNSET,
     InputFloat,
 )
 
@@ -23,6 +24,7 @@ class Normalize(BaseNode):
     ----------
     value : InputFloat
         Value
+        Default in Blender 5.3: ``1.0``.
 
     Inputs
     ------
@@ -53,7 +55,7 @@ class Normalize(BaseNode):
         @property
         def o(self) -> _Outputs: ...
 
-    def __init__(self, value: InputFloat = 1.0):
+    def __init__(self, value: InputFloat = UNSET):
         super().__init__()
         key_args = {"Value": value}
 

@@ -17,6 +17,7 @@ from ...types import (
     InputColor,
     InputFloat,
     InputVector,
+    Unset,
 )
 from .._mixins import _RaycastMixin
 
@@ -30,8 +31,10 @@ class AmbientOcclusion(BaseNode):
         ----------
         color : InputColor
             Color
+            Default in Blender 5.3: ``(1.0, 1.0, 1.0, 1.0)``.
         distance : InputFloat
             Distance
+            Default in Blender 5.3: ``1.0``.
         normal : InputVector
             Normal
 
@@ -78,19 +81,19 @@ class AmbientOcclusion(BaseNode):
 
     def __init__(
         self,
-        color: InputColor = (1.0, 1.0, 1.0, 1.0),
-        distance: InputFloat = 1.0,
+        color: InputColor = UNSET,
+        distance: InputFloat = UNSET,
         normal: InputVector = UNSET,
         *,
-        samples: int = 16,
-        inside: bool = False,
-        only_local: bool = False,
+        samples: int | Unset = UNSET,
+        inside: bool | Unset = UNSET,
+        only_local: bool | Unset = UNSET,
     ):
         super().__init__()
         key_args = {"Color": color, "Distance": distance, "Normal": normal}
-        self.samples = samples
-        self.inside = inside
-        self.only_local = only_local
+        self._init_setting("samples", "samples", samples)
+        self._init_setting("inside", "inside", inside)
+        self._init_setting("only_local", "only_local", only_local)
         self._establish_links(**key_args)
 
     @property
@@ -161,13 +164,14 @@ class Attribute(BaseNode):
         self,
         attribute_type: Literal[
             "GEOMETRY", "OBJECT", "INSTANCER", "VIEW_LAYER", "LIGHT"
-        ] = "GEOMETRY",
-        attribute_name: str = "",
+        ]
+        | Unset = UNSET,
+        attribute_name: str | Unset = UNSET,
     ):
         super().__init__()
         key_args = {}
-        self.attribute_type = attribute_type
-        self.attribute_name = attribute_name
+        self._init_setting("attribute_type", "attribute_type", attribute_type)
+        self._init_setting("attribute_name", "attribute_name", attribute_name)
         self._establish_links(**key_args)
 
     @property
@@ -225,6 +229,7 @@ class Bevel(BaseNode):
         ----------
         radius : InputFloat
             Radius
+            Default in Blender 5.3: ``0.05``.
         normal : InputVector
             Normal
 
@@ -263,14 +268,14 @@ class Bevel(BaseNode):
 
     def __init__(
         self,
-        radius: InputFloat = 0.05,
+        radius: InputFloat = UNSET,
         normal: InputVector = UNSET,
         *,
-        samples: int = 4,
+        samples: int | Unset = UNSET,
     ):
         super().__init__()
         key_args = {"Radius": radius, "Normal": normal}
-        self.samples = samples
+        self._init_setting("samples", "samples", samples)
         self._establish_links(**key_args)
 
     @property
@@ -389,10 +394,10 @@ class ColorAttribute(BaseNode):
         @property
         def o(self) -> _Outputs: ...
 
-    def __init__(self, layer_name: str = ""):
+    def __init__(self, layer_name: str | Unset = UNSET):
         super().__init__()
         key_args = {}
-        self.layer_name = layer_name
+        self._init_setting("layer_name", "layer_name", layer_name)
         self._establish_links(**key_args)
 
     @property
@@ -467,6 +472,7 @@ class Fresnel(BaseNode):
         ----------
         ior : InputFloat
             IOR
+            Default in Blender 5.3: ``1.5``.
         normal : InputVector
             Normal
 
@@ -505,7 +511,7 @@ class Fresnel(BaseNode):
 
     def __init__(
         self,
-        ior: InputFloat = 1.5,
+        ior: InputFloat = UNSET,
         normal: InputVector = UNSET,
     ):
         super().__init__()
@@ -589,6 +595,7 @@ class LayerWeight(BaseNode):
         ----------
         blend : InputFloat
             Blend
+            Default in Blender 5.3: ``0.5``.
         normal : InputVector
             Normal
 
@@ -631,7 +638,7 @@ class LayerWeight(BaseNode):
 
     def __init__(
         self,
-        blend: InputFloat = 0.5,
+        blend: InputFloat = UNSET,
         normal: InputVector = UNSET,
     ):
         super().__init__()
@@ -652,6 +659,7 @@ class LightEvaluation(BaseNode):
         Normal
     roughness : InputFloat
         Roughness
+        Default in Blender 5.3: ``0.5``.
 
     Inputs
     ------
@@ -706,13 +714,13 @@ class LightEvaluation(BaseNode):
         self,
         position: InputVector = UNSET,
         normal: InputVector = UNSET,
-        roughness: InputFloat = 0.5,
+        roughness: InputFloat = UNSET,
         *,
-        mode: Literal["DIFFUSE", "GLOSSY"] = "DIFFUSE",
+        mode: Literal["DIFFUSE", "GLOSSY"] | Unset = UNSET,
     ):
         super().__init__()
         key_args = {"Position": position, "Normal": normal, "Roughness": roughness}
-        self.mode = mode
+        self._init_setting("mode", "mode", mode)
         self._establish_links(**key_args)
 
     @classmethod
@@ -727,7 +735,7 @@ class LightEvaluation(BaseNode):
         cls,
         position: InputVector = UNSET,
         normal: InputVector = UNSET,
-        roughness: InputFloat = 0.5,
+        roughness: InputFloat = UNSET,
     ) -> LightEvaluation:
         """Create Light Evaluation with operation 'Glossy'."""
         return cls(mode="GLOSSY", position=position, normal=normal, roughness=roughness)
@@ -1044,6 +1052,7 @@ class Raycast(_RaycastMixin, BaseNode):
         Direction
     length : InputFloat
         Length
+        Default in Blender 5.3: ``1.0``.
 
     Inputs
     ------
@@ -1102,13 +1111,13 @@ class Raycast(_RaycastMixin, BaseNode):
         self,
         position: InputVector = UNSET,
         direction: InputVector = UNSET,
-        length: InputFloat = 1.0,
+        length: InputFloat = UNSET,
         *,
-        only_local: bool = False,
+        only_local: bool | Unset = UNSET,
     ):
         super().__init__()
         key_args = {"Position": position, "Direction": direction, "Length": length}
-        self.only_local = only_local
+        self._init_setting("only_local", "only_local", only_local)
         self._establish_links(**key_args)
 
     @property
@@ -1130,6 +1139,7 @@ class ShadowRaycast(BaseNode):
         Position
     softness : InputFloat
         Softness
+        Default in Blender 5.3: ``1.0``.
 
     Inputs
     ------
@@ -1167,7 +1177,7 @@ class ShadowRaycast(BaseNode):
     def __init__(
         self,
         position: InputVector = UNSET,
-        softness: InputFloat = 1.0,
+        softness: InputFloat = UNSET,
     ):
         super().__init__()
         key_args = {"Position": position, "Softness": softness}
@@ -1204,15 +1214,15 @@ class Tangent(BaseNode):
 
     def __init__(
         self,
-        direction_type: Literal["RADIAL", "UV_MAP"] = "RADIAL",
-        axis: Literal["X", "Y", "Z"] = "Z",
-        uv_map: str = "",
+        direction_type: Literal["RADIAL", "UV_MAP"] | Unset = UNSET,
+        axis: Literal["X", "Y", "Z"] | Unset = UNSET,
+        uv_map: str | Unset = UNSET,
     ):
         super().__init__()
         key_args = {}
-        self.direction_type = direction_type
-        self.axis = axis
-        self.uv_map = uv_map
+        self._init_setting("direction_type", "direction_type", direction_type)
+        self._init_setting("axis", "axis", axis)
+        self._init_setting("uv_map", "uv_map", uv_map)
         self._establish_links(**key_args)
 
     @property
@@ -1295,11 +1305,11 @@ class TextureCoordinate(BaseNode):
     def __init__(
         self,
         object: bpy.types.Object | None = None,
-        from_instancer: bool = False,
+        from_instancer: bool | Unset = UNSET,
     ):
         super().__init__()
         key_args = {}
-        self.from_instancer = from_instancer
+        self._init_setting("from_instancer", "from_instancer", from_instancer)
         self._establish_links(**key_args)
         if object is not None:
             self.object = object
@@ -1348,10 +1358,10 @@ class UVAlongStroke(BaseNode):
         @property
         def o(self) -> _Outputs: ...
 
-    def __init__(self, use_tips: bool = False):
+    def __init__(self, use_tips: bool | Unset = UNSET):
         super().__init__()
         key_args = {}
-        self.use_tips = use_tips
+        self._init_setting("use_tips", "use_tips", use_tips)
         self._establish_links(**key_args)
 
     @property
@@ -1392,13 +1402,13 @@ class UVMap(BaseNode):
 
     def __init__(
         self,
-        from_instancer: bool = False,
-        uv_map: str = "",
+        from_instancer: bool | Unset = UNSET,
+        uv_map: str | Unset = UNSET,
     ):
         super().__init__()
         key_args = {}
-        self.from_instancer = from_instancer
-        self.uv_map = uv_map
+        self._init_setting("from_instancer", "from_instancer", from_instancer)
+        self._init_setting("uv_map", "uv_map", uv_map)
         self._establish_links(**key_args)
 
     @property
@@ -1427,6 +1437,7 @@ class Wireframe(BaseNode):
         ----------
         size : InputFloat
             Size
+            Default in Blender 5.3: ``0.01``.
 
         Inputs
         ------
@@ -1459,13 +1470,13 @@ class Wireframe(BaseNode):
 
     def __init__(
         self,
-        size: InputFloat = 0.01,
+        size: InputFloat = UNSET,
         *,
-        use_pixel_size: bool = False,
+        use_pixel_size: bool | Unset = UNSET,
     ):
         super().__init__()
         key_args = {"Size": size}
-        self.use_pixel_size = use_pixel_size
+        self._init_setting("use_pixel_size", "use_pixel_size", use_pixel_size)
         self._establish_links(**key_args)
 
     @property

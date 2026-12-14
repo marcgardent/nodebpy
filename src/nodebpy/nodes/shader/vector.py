@@ -17,6 +17,7 @@ from ...types import (
     InputColor,
     InputFloat,
     InputVector,
+    Unset,
 )
 
 
@@ -28,10 +29,13 @@ class Bump(BaseNode):
     ----------
     strength : InputFloat
         Strength
+        Default in Blender 5.3: ``1.0``.
     distance : InputFloat
         Distance
+        Default in Blender 5.3: ``0.001``.
     filter_width : InputFloat
         Filter Width
+        Default in Blender 5.3: ``0.1``.
     height : InputFloat
         Height
     normal : InputVector
@@ -84,13 +88,13 @@ class Bump(BaseNode):
 
     def __init__(
         self,
-        strength: InputFloat = 1.0,
-        distance: InputFloat = 0.001,
-        filter_width: InputFloat = 0.1,
+        strength: InputFloat = UNSET,
+        distance: InputFloat = UNSET,
+        filter_width: InputFloat = UNSET,
         height: InputFloat = UNSET,
         normal: InputVector = UNSET,
         *,
-        invert: bool = False,
+        invert: bool | Unset = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -100,7 +104,7 @@ class Bump(BaseNode):
             "Height": height,
             "Normal": normal,
         }
-        self.invert = invert
+        self._init_setting("invert", "invert", invert)
         self._establish_links(**key_args)
 
     @property
@@ -120,10 +124,13 @@ class Displacement(BaseNode):
     ----------
     height : InputFloat
         Height
+        Default in Blender 5.3: ``0.0``.
     midlevel : InputFloat
         Midlevel
+        Default in Blender 5.3: ``0.5``.
     scale : InputFloat
         Scale
+        Default in Blender 5.3: ``0.01``.
     normal : InputVector
         Normal
 
@@ -170,12 +177,12 @@ class Displacement(BaseNode):
 
     def __init__(
         self,
-        height: InputFloat = 0.0,
-        midlevel: InputFloat = 0.5,
-        scale: InputFloat = 0.01,
+        height: InputFloat = UNSET,
+        midlevel: InputFloat = UNSET,
+        scale: InputFloat = UNSET,
         normal: InputVector = UNSET,
         *,
-        space: Literal["OBJECT", "WORLD"] = "OBJECT",
+        space: Literal["OBJECT", "WORLD"] | Unset = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -184,7 +191,7 @@ class Displacement(BaseNode):
             "Scale": scale,
             "Normal": normal,
         }
-        self.space = space
+        self._init_setting("space", "space", space)
         self._establish_links(**key_args)
 
     @property
@@ -204,12 +211,16 @@ class Mapping(BaseNode):
     ----------
     vector : InputVector
         Vector
+        Default in Blender 5.3: ``(0.0, 0.0, 0.0)``.
     location : InputVector
         Location
+        Default in Blender 5.3: ``(0.0, 0.0, 0.0)``.
     rotation : InputVector
         Rotation
+        Default in Blender 5.3: ``(0.0, 0.0, 0.0)``.
     scale : InputVector
         Scale
+        Default in Blender 5.3: ``(1.0, 1.0, 1.0)``.
 
     Inputs
     ------
@@ -254,12 +265,12 @@ class Mapping(BaseNode):
 
     def __init__(
         self,
-        vector: InputVector = (0.0, 0.0, 0.0),
-        location: InputVector = (0.0, 0.0, 0.0),
-        rotation: InputVector = (0.0, 0.0, 0.0),
-        scale: InputVector = (1.0, 1.0, 1.0),
+        vector: InputVector = UNSET,
+        location: InputVector = UNSET,
+        rotation: InputVector = UNSET,
+        scale: InputVector = UNSET,
         *,
-        vector_type: Literal["POINT", "TEXTURE", "VECTOR", "NORMAL"] = "POINT",
+        vector_type: Literal["POINT", "TEXTURE", "VECTOR", "NORMAL"] | Unset = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -268,16 +279,16 @@ class Mapping(BaseNode):
             "Rotation": rotation,
             "Scale": scale,
         }
-        self.vector_type = vector_type
+        self._init_setting("vector_type", "vector_type", vector_type)
         self._establish_links(**key_args)
 
     @classmethod
     def point(
         cls,
-        vector: InputVector = (0.0, 0.0, 0.0),
-        location: InputVector = (0.0, 0.0, 0.0),
-        rotation: InputVector = (0.0, 0.0, 0.0),
-        scale: InputVector = (1.0, 1.0, 1.0),
+        vector: InputVector = UNSET,
+        location: InputVector = UNSET,
+        rotation: InputVector = UNSET,
+        scale: InputVector = UNSET,
     ) -> Mapping:
         """Create Mapping with operation 'Point'. Transform a point"""
         return cls(
@@ -291,10 +302,10 @@ class Mapping(BaseNode):
     @classmethod
     def texture(
         cls,
-        vector: InputVector = (0.0, 0.0, 0.0),
-        location: InputVector = (0.0, 0.0, 0.0),
-        rotation: InputVector = (0.0, 0.0, 0.0),
-        scale: InputVector = (1.0, 1.0, 1.0),
+        vector: InputVector = UNSET,
+        location: InputVector = UNSET,
+        rotation: InputVector = UNSET,
+        scale: InputVector = UNSET,
     ) -> Mapping:
         """Create Mapping with operation 'Texture'. Transform a texture by inverse mapping the texture coordinate"""
         return cls(
@@ -308,9 +319,9 @@ class Mapping(BaseNode):
     @classmethod
     def vector(
         cls,
-        vector: InputVector = (0.0, 0.0, 0.0),
-        rotation: InputVector = (0.0, 0.0, 0.0),
-        scale: InputVector = (1.0, 1.0, 1.0),
+        vector: InputVector = UNSET,
+        rotation: InputVector = UNSET,
+        scale: InputVector = UNSET,
     ) -> Mapping:
         """Create Mapping with operation 'Vector'. Transform a direction vector (Location is ignored)"""
         return cls(vector_type="VECTOR", vector=vector, rotation=rotation, scale=scale)
@@ -318,9 +329,9 @@ class Mapping(BaseNode):
     @classmethod
     def normal(
         cls,
-        vector: InputVector = (0.0, 0.0, 0.0),
-        rotation: InputVector = (0.0, 0.0, 0.0),
-        scale: InputVector = (1.0, 1.0, 1.0),
+        vector: InputVector = UNSET,
+        rotation: InputVector = UNSET,
+        scale: InputVector = UNSET,
     ) -> Mapping:
         """Create Mapping with operation 'Normal'. Transform a unit normal vector (Location is ignored)"""
         return cls(vector_type="NORMAL", vector=vector, rotation=rotation, scale=scale)
@@ -344,6 +355,7 @@ class Normal(BaseNode):
     ----------
     normal : InputVector
         Normal
+        Default in Blender 5.3: ``(0.0, 0.0, 1.0)``.
 
     Inputs
     ------
@@ -378,7 +390,7 @@ class Normal(BaseNode):
         @property
         def o(self) -> _Outputs: ...
 
-    def __init__(self, normal: InputVector = (0.0, 0.0, 1.0)):
+    def __init__(self, normal: InputVector = UNSET):
         super().__init__()
         key_args = {"Normal": normal}
 
@@ -393,8 +405,10 @@ class NormalMap(BaseNode):
     ----------
     strength : InputFloat
         Strength
+        Default in Blender 5.3: ``1.0``.
     color : InputColor
         Color
+        Default in Blender 5.3: ``(0.5, 0.5, 1.0, 1.0)``.
 
     Inputs
     ------
@@ -431,22 +445,21 @@ class NormalMap(BaseNode):
 
     def __init__(
         self,
-        strength: InputFloat = 1.0,
-        color: InputColor = (0.5, 0.5, 1.0, 1.0),
+        strength: InputFloat = UNSET,
+        color: InputColor = UNSET,
         *,
-        space: Literal[
-            "TANGENT", "OBJECT", "WORLD", "BLENDER_OBJECT", "BLENDER_WORLD"
-        ] = "TANGENT",
-        uv_map: str = "",
-        convention: Literal["OPENGL", "DIRECTX"] = "OPENGL",
-        base: Literal["ORIGINAL", "DISPLACED"] = "DISPLACED",
+        space: Literal["TANGENT", "OBJECT", "WORLD", "BLENDER_OBJECT", "BLENDER_WORLD"]
+        | Unset = UNSET,
+        uv_map: str | Unset = UNSET,
+        convention: Literal["OPENGL", "DIRECTX"] | Unset = UNSET,
+        base: Literal["ORIGINAL", "DISPLACED"] | Unset = UNSET,
     ):
         super().__init__()
         key_args = {"Strength": strength, "Color": color}
-        self.space = space
-        self.uv_map = uv_map
-        self.convention = convention
-        self.base = base
+        self._init_setting("space", "space", space)
+        self._init_setting("uv_map", "uv_map", uv_map)
+        self._init_setting("convention", "convention", convention)
+        self._init_setting("base", "base", base)
         self._establish_links(**key_args)
 
     @property
@@ -497,8 +510,10 @@ class VectorDisplacement(BaseNode):
         Vector
     midlevel : InputFloat
         Midlevel
+        Default in Blender 5.3: ``0.0``.
     scale : InputFloat
         Scale
+        Default in Blender 5.3: ``0.01``.
 
     Inputs
     ------
@@ -540,14 +555,14 @@ class VectorDisplacement(BaseNode):
     def __init__(
         self,
         vector: InputColor = UNSET,
-        midlevel: InputFloat = 0.0,
-        scale: InputFloat = 0.01,
+        midlevel: InputFloat = UNSET,
+        scale: InputFloat = UNSET,
         *,
-        space: Literal["TANGENT", "OBJECT", "WORLD"] = "TANGENT",
+        space: Literal["TANGENT", "OBJECT", "WORLD"] | Unset = UNSET,
     ):
         super().__init__()
         key_args = {"Vector": vector, "Midlevel": midlevel, "Scale": scale}
-        self.space = space
+        self._init_setting("space", "space", space)
         self._establish_links(**key_args)
 
     @property
@@ -567,6 +582,7 @@ class VectorTransform(BaseNode):
     ----------
     vector : InputVector
         Vector
+        Default in Blender 5.3: ``(0.5, 0.5, 0.5)``.
 
     Inputs
     ------
@@ -599,26 +615,26 @@ class VectorTransform(BaseNode):
 
     def __init__(
         self,
-        vector: InputVector = (0.5, 0.5, 0.5),
+        vector: InputVector = UNSET,
         *,
-        vector_type: Literal["POINT", "VECTOR", "NORMAL"] = "VECTOR",
-        convert_from: Literal["WORLD", "OBJECT", "CAMERA", "LIGHT"] = "WORLD",
-        convert_to: Literal["WORLD", "OBJECT", "CAMERA", "LIGHT"] = "OBJECT",
+        vector_type: Literal["POINT", "VECTOR", "NORMAL"] | Unset = UNSET,
+        convert_from: Literal["WORLD", "OBJECT", "CAMERA", "LIGHT"] | Unset = UNSET,
+        convert_to: Literal["WORLD", "OBJECT", "CAMERA", "LIGHT"] | Unset = UNSET,
     ):
         super().__init__()
         key_args = {"Vector": vector}
-        self.vector_type = vector_type
-        self.convert_from = convert_from
-        self.convert_to = convert_to
+        self._init_setting("vector_type", "vector_type", vector_type)
+        self._init_setting("convert_from", "convert_from", convert_from)
+        self._init_setting("convert_to", "convert_to", convert_to)
         self._establish_links(**key_args)
 
     @classmethod
     def point(
         cls,
-        vector: InputVector = (0.5, 0.5, 0.5),
+        vector: InputVector = UNSET,
         *,
-        convert_from: Literal["WORLD", "OBJECT", "CAMERA", "LIGHT"] = "WORLD",
-        convert_to: Literal["WORLD", "OBJECT", "CAMERA", "LIGHT"] = "OBJECT",
+        convert_from: Literal["WORLD", "OBJECT", "CAMERA", "LIGHT"] | Unset = UNSET,
+        convert_to: Literal["WORLD", "OBJECT", "CAMERA", "LIGHT"] | Unset = UNSET,
     ) -> VectorTransform:
         """Create Vector Transform with operation 'Point'. Transform a point"""
         return cls(
@@ -631,10 +647,10 @@ class VectorTransform(BaseNode):
     @classmethod
     def vector(
         cls,
-        vector: InputVector = (0.5, 0.5, 0.5),
+        vector: InputVector = UNSET,
         *,
-        convert_from: Literal["WORLD", "OBJECT", "CAMERA", "LIGHT"] = "WORLD",
-        convert_to: Literal["WORLD", "OBJECT", "CAMERA", "LIGHT"] = "OBJECT",
+        convert_from: Literal["WORLD", "OBJECT", "CAMERA", "LIGHT"] | Unset = UNSET,
+        convert_to: Literal["WORLD", "OBJECT", "CAMERA", "LIGHT"] | Unset = UNSET,
     ) -> VectorTransform:
         """Create Vector Transform with operation 'Vector'. Transform a direction vector"""
         return cls(
@@ -647,10 +663,10 @@ class VectorTransform(BaseNode):
     @classmethod
     def normal(
         cls,
-        vector: InputVector = (0.5, 0.5, 0.5),
+        vector: InputVector = UNSET,
         *,
-        convert_from: Literal["WORLD", "OBJECT", "CAMERA", "LIGHT"] = "WORLD",
-        convert_to: Literal["WORLD", "OBJECT", "CAMERA", "LIGHT"] = "OBJECT",
+        convert_from: Literal["WORLD", "OBJECT", "CAMERA", "LIGHT"] | Unset = UNSET,
+        convert_to: Literal["WORLD", "OBJECT", "CAMERA", "LIGHT"] | Unset = UNSET,
     ) -> VectorTransform:
         """Create Vector Transform with operation 'Normal'. Transform a normal vector with unit length"""
         return cls(

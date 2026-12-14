@@ -111,10 +111,6 @@ def generate_node_class(node_info: NodeInfo, config: TreeTypeConfig) -> str:
         if inputs_generic and socket.identifier in varying_inputs:
             # Generic input — accepts any socket type (matches the S annotation).
             type_hint = "InputAny"
-            # Its default is the default mode's (Random Value's Max is 1.0 for
-            # FLOAT but 100 for INT), and may not even fit another mode's
-            # socket: leave the socket at Blender's default for the mode built.
-            default = "UNSET"
         elif len(variants) > 1:
             type_hint = " | ".join(sorted(variants))
         else:
@@ -157,7 +153,9 @@ def generate_node_class(node_info: NodeInfo, config: TreeTypeConfig) -> str:
 
     for socket in _extra_sockets:
         param_name = input_names[socket.identifier]
-        init_params.append(f"{param_name}: {socket.type_hint} = None")
+        init_params.append(
+            f"{param_name}: {socket.type_hint} = {socket.default_source}"
+        )
         establish_links_params.append((param_name, socket))
 
     # Add properties as parameters
@@ -196,7 +194,9 @@ def generate_node_class(node_info: NodeInfo, config: TreeTypeConfig) -> str:
             # an enum can decide which sockets exist, so it goes before them
             property_calls.append(_optional_call(prop))
         elif not prop.optional:
-            property_calls.append(f"""        self.{param_name} = {param_name}""")
+            property_calls.append(
+                f"""        self._init_setting("{param_name}", "{prop.identifier}", {param_name})"""
+            )
 
     property_setting = "\n".join(property_calls)
 
@@ -269,6 +269,10 @@ def generate_node_class(node_info: NodeInfo, config: TreeTypeConfig) -> str:
             doc_lines.append(f"{param_name} : {socket.type_hint}")
             desc = socket.doc(param_name)
             doc_lines.append(f"    {desc}")
+            # a generic input's default depends on the type built
+            note = None if socket.identifier in varying_inputs else socket.default_note
+            if note:
+                doc_lines.append(f"    {note}")
         doc_lines.append("")
 
     def _socket_doc_lines(sockets, prefix):
@@ -498,7 +502,11 @@ def generate_file_header(nodes: list[NodeInfo], config: TreeTypeConfig) -> str:
     all = sockets + grids + lists
     # InputAny is the widened type used for generic input parameters; ruff prunes
     # it from modules that don't use it.
-    inputs = [f"Input{x}".replace("Socket", "") for x in all] + ["InputAny", "UNSET"]
+    inputs = [f"Input{x}".replace("Socket", "") for x in all] + [
+        "InputAny",
+        "UNSET",
+        "Unset",
+    ]
 
     # The socket-name → Input*/…Socket mapping over-generates a few names that
     # don't actually exist (e.g. "INT" → InputInt/IntSocket, "RGBA" →

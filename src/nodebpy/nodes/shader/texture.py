@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import math
 from typing import TYPE_CHECKING, Literal
 
 import bpy
@@ -18,6 +17,7 @@ from ...types import (
     UNSET,
     InputFloat,
     InputVector,
+    Unset,
 )
 
 
@@ -64,13 +64,13 @@ class EnvironmentTexture(BaseNode):
         vector: InputVector = UNSET,
         *,
         image: bpy.types.Image | None = None,
-        projection: Literal["EQUIRECTANGULAR", "MIRROR_BALL"] = "EQUIRECTANGULAR",
-        interpolation: Literal["Linear", "Closest", "Cubic", "Smart"] = "Linear",
+        projection: Literal["EQUIRECTANGULAR", "MIRROR_BALL"] | Unset = UNSET,
+        interpolation: Literal["Linear", "Closest", "Cubic", "Smart"] | Unset = UNSET,
     ):
         super().__init__()
         key_args = {"Vector": vector}
-        self.projection = projection
-        self.interpolation = interpolation
+        self._init_setting("projection", "projection", projection)
+        self._init_setting("interpolation", "interpolation", interpolation)
         self._establish_links(**key_args)
         if image is not None:
             self.image = image
@@ -112,6 +112,7 @@ class IESTexture(BaseNode):
         Vector
     strength : InputFloat
         Strength
+        Default in Blender 5.3: ``1.0``.
 
     Inputs
     ------
@@ -149,16 +150,16 @@ class IESTexture(BaseNode):
     def __init__(
         self,
         vector: InputVector = UNSET,
-        strength: InputFloat = 1.0,
+        strength: InputFloat = UNSET,
         *,
         ies: bpy.types.Text | None = None,
-        filepath: str = "",
-        mode: Literal["INTERNAL", "EXTERNAL"] = "INTERNAL",
+        filepath: str | Unset = UNSET,
+        mode: Literal["INTERNAL", "EXTERNAL"] | Unset = UNSET,
     ):
         super().__init__()
         key_args = {"Vector": vector, "Strength": strength}
-        self.filepath = filepath
-        self.mode = mode
+        self._init_setting("filepath", "filepath", filepath)
+        self._init_setting("mode", "mode", mode)
         self._establish_links(**key_args)
         if ies is not None:
             self.ies = ies
@@ -167,7 +168,7 @@ class IESTexture(BaseNode):
     def internal(
         cls,
         vector: InputVector = UNSET,
-        strength: InputFloat = 1.0,
+        strength: InputFloat = UNSET,
         *,
         ies: bpy.types.Text | None = None,
     ) -> IESTexture:
@@ -178,9 +179,9 @@ class IESTexture(BaseNode):
     def external(
         cls,
         vector: InputVector = UNSET,
-        strength: InputFloat = 1.0,
+        strength: InputFloat = UNSET,
         *,
-        filepath: str = "",
+        filepath: str | Unset = UNSET,
     ) -> IESTexture:
         """Create IES Texture with operation 'External'. Use external .ies file"""
         return cls(mode="EXTERNAL", vector=vector, strength=strength, filepath=filepath)
@@ -257,17 +258,17 @@ class ImageTexture(BaseNode):
         vector: InputVector = UNSET,
         *,
         image: bpy.types.Image | None = None,
-        projection: Literal["FLAT", "BOX", "SPHERE", "TUBE"] = "FLAT",
-        interpolation: Literal["Linear", "Closest", "Cubic", "Smart"] = "Linear",
-        projection_blend: float = 0.0,
-        extension: Literal["REPEAT", "EXTEND", "CLIP", "MIRROR"] = "REPEAT",
+        projection: Literal["FLAT", "BOX", "SPHERE", "TUBE"] | Unset = UNSET,
+        interpolation: Literal["Linear", "Closest", "Cubic", "Smart"] | Unset = UNSET,
+        projection_blend: float | Unset = UNSET,
+        extension: Literal["REPEAT", "EXTEND", "CLIP", "MIRROR"] | Unset = UNSET,
     ):
         super().__init__()
         key_args = {"Vector": vector}
-        self.projection = projection
-        self.interpolation = interpolation
-        self.projection_blend = projection_blend
-        self.extension = extension
+        self._init_setting("projection", "projection", projection)
+        self._init_setting("interpolation", "interpolation", interpolation)
+        self._init_setting("projection_blend", "projection_blend", projection_blend)
+        self._init_setting("extension", "extension", extension)
         self._establish_links(**key_args)
         if image is not None:
             self.image = image
@@ -359,50 +360,51 @@ class SkyTexture(BaseNode):
         *,
         sky_type: Literal[
             "SINGLE_SCATTERING", "MULTIPLE_SCATTERING", "PREETHAM", "HOSEK_WILKIE"
-        ] = "MULTIPLE_SCATTERING",
-        sun_disc: bool = True,
-        sun_size: float = 0.0095120445,
-        sun_intensity: float = 1.0,
-        sun_elevation: float = math.pi / 12,
-        sun_rotation: float = 0.0,
-        altitude: float = 100.0,
-        air_density: float = 1.0,
-        aerosol_density: float = 1.0,
-        ozone_density: float = 1.0,
-        sun_direction: tuple[float, float, float] = (0.0, 0.0, 1.0),
-        turbidity: float = 2.2,
-        ground_albedo: float = 0.3,
+        ]
+        | Unset = UNSET,
+        sun_disc: bool | Unset = UNSET,
+        sun_size: float | Unset = UNSET,
+        sun_intensity: float | Unset = UNSET,
+        sun_elevation: float | Unset = UNSET,
+        sun_rotation: float | Unset = UNSET,
+        altitude: float | Unset = UNSET,
+        air_density: float | Unset = UNSET,
+        aerosol_density: float | Unset = UNSET,
+        ozone_density: float | Unset = UNSET,
+        sun_direction: tuple[float, float, float] | Unset = UNSET,
+        turbidity: float | Unset = UNSET,
+        ground_albedo: float | Unset = UNSET,
     ):
         super().__init__()
         key_args = {"Vector": vector}
-        self.sky_type = sky_type
-        self.sun_disc = sun_disc
-        self.sun_size = sun_size
-        self.sun_intensity = sun_intensity
-        self.sun_elevation = sun_elevation
-        self.sun_rotation = sun_rotation
-        self.altitude = altitude
-        self.air_density = air_density
-        self.aerosol_density = aerosol_density
-        self.ozone_density = ozone_density
-        self.sun_direction = sun_direction
-        self.turbidity = turbidity
-        self.ground_albedo = ground_albedo
+        self._init_setting("sky_type", "sky_type", sky_type)
+        self._init_setting("sun_disc", "sun_disc", sun_disc)
+        self._init_setting("sun_size", "sun_size", sun_size)
+        self._init_setting("sun_intensity", "sun_intensity", sun_intensity)
+        self._init_setting("sun_elevation", "sun_elevation", sun_elevation)
+        self._init_setting("sun_rotation", "sun_rotation", sun_rotation)
+        self._init_setting("altitude", "altitude", altitude)
+        self._init_setting("air_density", "air_density", air_density)
+        self._init_setting("aerosol_density", "aerosol_density", aerosol_density)
+        self._init_setting("ozone_density", "ozone_density", ozone_density)
+        self._init_setting("sun_direction", "sun_direction", sun_direction)
+        self._init_setting("turbidity", "turbidity", turbidity)
+        self._init_setting("ground_albedo", "ground_albedo", ground_albedo)
         self._establish_links(**key_args)
 
     @classmethod
     def single_scattering(
         cls,
         *,
-        sun_disc: bool = True,
-        sun_size: float = 0.0095120445,
-        sun_intensity: float = 1.0,
-        sun_elevation: float = math.pi / 12,
-        sun_rotation: float = 0.0,
-        altitude: float = 100.0,
-        air_density: float = 1.0,
-        aerosol_density: float = 1.0,
-        ozone_density: float = 1.0,
+        sun_disc: bool | Unset = UNSET,
+        sun_size: float | Unset = UNSET,
+        sun_intensity: float | Unset = UNSET,
+        sun_elevation: float | Unset = UNSET,
+        sun_rotation: float | Unset = UNSET,
+        altitude: float | Unset = UNSET,
+        air_density: float | Unset = UNSET,
+        aerosol_density: float | Unset = UNSET,
+        ozone_density: float | Unset = UNSET,
     ) -> SkyTexture:
         """Create Sky Texture with operation 'Single Scattering'. Single scattering sky model"""
         return cls(
@@ -422,15 +424,15 @@ class SkyTexture(BaseNode):
     def multiple_scattering(
         cls,
         *,
-        sun_disc: bool = True,
-        sun_size: float = 0.0095120445,
-        sun_intensity: float = 1.0,
-        sun_elevation: float = math.pi / 12,
-        sun_rotation: float = 0.0,
-        altitude: float = 100.0,
-        air_density: float = 1.0,
-        aerosol_density: float = 1.0,
-        ozone_density: float = 1.0,
+        sun_disc: bool | Unset = UNSET,
+        sun_size: float | Unset = UNSET,
+        sun_intensity: float | Unset = UNSET,
+        sun_elevation: float | Unset = UNSET,
+        sun_rotation: float | Unset = UNSET,
+        altitude: float | Unset = UNSET,
+        air_density: float | Unset = UNSET,
+        aerosol_density: float | Unset = UNSET,
+        ozone_density: float | Unset = UNSET,
     ) -> SkyTexture:
         """Create Sky Texture with operation 'Multiple Scattering'. Multiple scattering sky model (more accurate)"""
         return cls(
@@ -451,8 +453,8 @@ class SkyTexture(BaseNode):
         cls,
         vector: InputVector = UNSET,
         *,
-        sun_direction: tuple[float, float, float] = (0.0, 0.0, 1.0),
-        turbidity: float = 2.2,
+        sun_direction: tuple[float, float, float] | Unset = UNSET,
+        turbidity: float | Unset = UNSET,
     ) -> SkyTexture:
         """Create Sky Texture with operation 'Preetham'. Preetham 1999 (Legacy)"""
         return cls(
@@ -467,9 +469,9 @@ class SkyTexture(BaseNode):
         cls,
         vector: InputVector = UNSET,
         *,
-        sun_direction: tuple[float, float, float] = (0.0, 0.0, 1.0),
-        turbidity: float = 2.2,
-        ground_albedo: float = 0.3,
+        sun_direction: tuple[float, float, float] | Unset = UNSET,
+        turbidity: float | Unset = UNSET,
+        ground_albedo: float | Unset = UNSET,
     ) -> SkyTexture:
         """Create Sky Texture with operation 'Hosek / Wilkie'. Hosek / Wilkie 2012 (Legacy)"""
         return cls(

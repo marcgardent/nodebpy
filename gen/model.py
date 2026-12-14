@@ -81,6 +81,11 @@ def variant_param_names(sockets: list[SocketInfo]) -> dict[str, str]:
     }
 
 
+def _generating_blender() -> str:
+    """The running Blender's ``major.minor``: the classes are generated from it."""
+    return "{}.{}".format(*bpy.app.version[:2])
+
+
 @dataclass
 class SocketInfo:
     """Information about a node socket."""
@@ -120,24 +125,32 @@ class SocketInfo:
 
     @property
     def default_source(self) -> str:
-        """Source for the constructor parameter's default.
+        """Source for the constructor parameter's default: always ``UNSET``.
 
-        Grid/list-structured sockets have no scalar default. A socket that
-        hides its value (``hide_value``) has one Blender never shows and often
-        ignores — Set Position's *Position* reads the position field when
-        unlinked, a *Selection* means "everything" — so the parameter defaults
-        to ``UNSET`` (leave the socket alone) rather than advertising a value
-        that would be misleading. So does a socket whose value has no Python
-        literal (an Object, a Font, ...).
+        A socket left out gets its default when the node is built, from the
+        catalog of the Blender the project declares (``nodebpy.targets``), so
+        a script builds the same node on every Blender. The value of the
+        Blender the classes come from goes in the docstring (``default_note``).
         """
+        return "UNSET"
+
+    @property
+    def default_note(self) -> str | None:
+        """The docstring line giving the socket's default in the Blender the
+        classes are generated from, or ``None`` when it has none worth
+        stating: a grid or list socket, one that hides its value (Set
+        Position's *Position* reads the position field when unlinked), or a
+        value with no Python literal (an Object, a Font, ...)."""
         if (
             "GRID" in self.structure_type
             or "LIST" in self.structure_type
             or self.hide_value
         ):
-            return "UNSET"
+            return None
         source = format_python_value(self.default_value)
-        return "UNSET" if source == "None" else source
+        if source == "None":
+            return None
+        return f"Default in Blender {_generating_blender()}: ``{source}``."
 
     def format_argument_string(self) -> str:
         param_name = get_socket_param_name(self)
@@ -284,27 +297,20 @@ class PropertyInfo:
     def format_property_argument(self) -> str:
         if self.optional:
             return f"{self.format_name()}: {self.type_hint()} | None = None"
-        match self.prop_type:
-            case "ENUM":
-                default = f'"{self.default}"'
-            case "BOOLEAN":
-                default = self.default
-            case "INT":
-                default = self.default
-            case "FLOAT":
-                match self.subtype:
-                    case "COLOR":
-                        default = self.default
-                    case "EULER" | "XYZ" | "DIRECTION":
-                        default = self.default
-                    case _:
-                        default = fmt_float(self.default)
-            case "STRING":
-                default = f'"{self.default}"'
-            case _:
-                raise ValueError(f"Unsupported property type: {self.prop_type}")
+        # left out, the setting gets the declared Blender's default when the
+        # node is built, as a socket does
+        return f"{self.format_name()}: {self.type_hint()} | Unset = UNSET"
 
-        return f"{self.format_name()}: {self.type_hint()} = {default}"
+    def default_source(self) -> str:
+        """The setting's default in the Blender the classes come from, as
+        source, for the docstring."""
+        match self.prop_type:
+            case "ENUM" | "STRING":
+                return f'"{self.default}"'
+            case "FLOAT" if self.subtype not in ("COLOR", "EULER", "XYZ", "DIRECTION"):
+                return fmt_float(self.default)
+            case _:
+                return str(self.default)
 
     @property
     def _mathutils_type(self) -> str | None:

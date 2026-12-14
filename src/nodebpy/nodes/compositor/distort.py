@@ -23,6 +23,7 @@ from ...types import (
     InputInteger,
     InputMenu,
     InputVector,
+    Unset,
 )
 
 
@@ -36,18 +37,25 @@ class CornerPin(BaseNode):
         Image
     upper_left : InputVector
         Upper Left
+        Default in Blender 5.3: ``(0.0, 1.0)``.
     upper_right : InputVector
         Upper Right
+        Default in Blender 5.3: ``(1.0, 1.0)``.
     lower_left : InputVector
         Lower Left
+        Default in Blender 5.3: ``(0.0, 0.0)``.
     lower_right : InputVector
         Lower Right
+        Default in Blender 5.3: ``(1.0, 0.0)``.
     interpolation : InputMenu | Literal['Nearest', 'Bilinear', 'Bicubic', 'Anisotropic']
         Interpolation
+        Default in Blender 5.3: ``"Bilinear"``.
     extension_x : InputMenu | Literal['Clip', 'Extend', 'Repeat']
         Extension X
+        Default in Blender 5.3: ``"Clip"``.
     extension_y : InputMenu | Literal['Clip', 'Extend', 'Repeat']
         Extension Y
+        Default in Blender 5.3: ``"Clip"``.
 
     Inputs
     ------
@@ -113,14 +121,14 @@ class CornerPin(BaseNode):
     def __init__(
         self,
         image: InputColor = UNSET,
-        upper_left: InputVector = (0.0, 1.0),
-        upper_right: InputVector = (1.0, 1.0),
-        lower_left: InputVector = (0.0, 0.0),
-        lower_right: InputVector = (1.0, 0.0),
+        upper_left: InputVector = UNSET,
+        upper_right: InputVector = UNSET,
+        lower_left: InputVector = UNSET,
+        lower_right: InputVector = UNSET,
         interpolation: InputMenu
-        | Literal["Nearest", "Bilinear", "Bicubic", "Anisotropic"] = "Bilinear",
-        extension_x: InputMenu | Literal["Clip", "Extend", "Repeat"] = "Clip",
-        extension_y: InputMenu | Literal["Clip", "Extend", "Repeat"] = "Clip",
+        | Literal["Nearest", "Bilinear", "Bicubic", "Anisotropic"] = UNSET,
+        extension_x: InputMenu | Literal["Clip", "Extend", "Repeat"] = UNSET,
+        extension_y: InputMenu | Literal["Clip", "Extend", "Repeat"] = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -147,14 +155,19 @@ class Crop(BaseNode):
         Image
     x : InputInteger
         X
+        Default in Blender 5.3: ``0``.
     y : InputInteger
         Y
+        Default in Blender 5.3: ``0``.
     width : InputInteger
         Width
+        Default in Blender 5.3: ``1920``.
     height : InputInteger
         Height
+        Default in Blender 5.3: ``1080``.
     alpha_crop : InputBoolean
         Alpha Crop
+        Default in Blender 5.3: ``False``.
 
     Inputs
     ------
@@ -208,11 +221,11 @@ class Crop(BaseNode):
     def __init__(
         self,
         image: InputColor = UNSET,
-        x: InputInteger = 0,
-        y: InputInteger = 0,
-        width: InputInteger = 1920,
-        height: InputInteger = 1080,
-        alpha_crop: InputBoolean = False,
+        x: InputInteger = UNSET,
+        y: InputInteger = UNSET,
+        width: InputInteger = UNSET,
+        height: InputInteger = UNSET,
+        alpha_crop: InputBoolean = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -237,12 +250,16 @@ class Displace(BaseNode):
         Image
     displacement : InputVector
         Displacement
+        Default in Blender 5.3: ``(0.0, 0.0)``.
     interpolation : InputMenu | Literal['Nearest', 'Bilinear', 'Bicubic', 'Anisotropic']
         Interpolation
+        Default in Blender 5.3: ``"Bilinear"``.
     extension_x : InputMenu | Literal['Clip', 'Extend', 'Repeat']
         Extension X
+        Default in Blender 5.3: ``"Clip"``.
     extension_y : InputMenu | Literal['Clip', 'Extend', 'Repeat']
         Extension Y
+        Default in Blender 5.3: ``"Clip"``.
 
     Inputs
     ------
@@ -292,11 +309,11 @@ class Displace(BaseNode):
     def __init__(
         self,
         image: InputColor = UNSET,
-        displacement: InputVector = (0.0, 0.0),
+        displacement: InputVector = UNSET,
         interpolation: InputMenu
-        | Literal["Nearest", "Bilinear", "Bicubic", "Anisotropic"] = "Bilinear",
-        extension_x: InputMenu | Literal["Clip", "Extend", "Repeat"] = "Clip",
-        extension_y: InputMenu | Literal["Clip", "Extend", "Repeat"] = "Clip",
+        | Literal["Nearest", "Bilinear", "Bicubic", "Anisotropic"] = UNSET,
+        extension_x: InputMenu | Literal["Clip", "Extend", "Repeat"] = UNSET,
+        extension_y: InputMenu | Literal["Clip", "Extend", "Repeat"] = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -320,8 +337,10 @@ class Flip(BaseNode):
         Image
     flip_x : InputBoolean
         Flip X
+        Default in Blender 5.3: ``False``.
     flip_y : InputBoolean
         Flip Y
+        Default in Blender 5.3: ``False``.
 
     Inputs
     ------
@@ -363,8 +382,8 @@ class Flip(BaseNode):
     def __init__(
         self,
         image: InputColor = UNSET,
-        flip_x: InputBoolean = False,
-        flip_y: InputBoolean = False,
+        flip_x: InputBoolean = UNSET,
+        flip_y: InputBoolean = UNSET,
     ):
         super().__init__()
         key_args = {"Image": image, "Flip X": flip_x, "Flip Y": flip_y}
@@ -382,14 +401,19 @@ class LensDistortion(BaseNode):
         Image
     type : InputMenu | Literal['Radial', 'Horizontal']
         Type
+        Default in Blender 5.3: ``"Radial"``.
     distortion : InputFloat
         Distortion
+        Default in Blender 5.3: ``0.0``.
     dispersion : InputFloat
         Dispersion
+        Default in Blender 5.3: ``0.0``.
     jitter : InputBoolean
         Jitter
+        Default in Blender 5.3: ``False``.
     fit : InputBoolean
         Fit
+        Default in Blender 5.3: ``False``.
 
     Inputs
     ------
@@ -443,11 +467,11 @@ class LensDistortion(BaseNode):
     def __init__(
         self,
         image: InputColor = UNSET,
-        type: InputMenu | Literal["Radial", "Horizontal"] = "Radial",
-        distortion: InputFloat = 0.0,
-        dispersion: InputFloat = 0.0,
-        jitter: InputBoolean = False,
-        fit: InputBoolean = False,
+        type: InputMenu | Literal["Radial", "Horizontal"] = UNSET,
+        distortion: InputFloat = UNSET,
+        dispersion: InputFloat = UNSET,
+        jitter: InputBoolean = UNSET,
+        fit: InputBoolean = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -465,10 +489,10 @@ class LensDistortion(BaseNode):
     def radial(
         cls,
         image: InputColor = UNSET,
-        distortion: InputFloat = 0.0,
-        dispersion: InputFloat = 0.0,
-        jitter: InputBoolean = False,
-        fit: InputBoolean = False,
+        distortion: InputFloat = UNSET,
+        dispersion: InputFloat = UNSET,
+        jitter: InputBoolean = UNSET,
+        fit: InputBoolean = UNSET,
     ) -> LensDistortion:
         """Create Lens Distortion node with type 'Radial'."""
         return cls(
@@ -482,7 +506,7 @@ class LensDistortion(BaseNode):
 
     @classmethod
     def horizontal(
-        cls, image: InputColor = UNSET, dispersion: InputFloat = 0.0
+        cls, image: InputColor = UNSET, dispersion: InputFloat = UNSET
     ) -> LensDistortion:
         """Create Lens Distortion node with type 'Horizontal'."""
         return cls(image=image, dispersion=dispersion, type="Horizontal")
@@ -498,12 +522,16 @@ class MapUV(BaseNode):
         Image
     uv : InputVector
         UV
+        Default in Blender 5.3: ``(1.0, 0.0, 0.0)``.
     interpolation : InputMenu | Literal['Nearest', 'Bilinear', 'Bicubic', 'Anisotropic']
         Interpolation
+        Default in Blender 5.3: ``"Bilinear"``.
     extension_x : InputMenu | Literal['Clip', 'Extend', 'Repeat']
         Extension X
+        Default in Blender 5.3: ``"Clip"``.
     extension_y : InputMenu | Literal['Clip', 'Extend', 'Repeat']
         Extension Y
+        Default in Blender 5.3: ``"Clip"``.
 
     Inputs
     ------
@@ -553,11 +581,11 @@ class MapUV(BaseNode):
     def __init__(
         self,
         image: InputColor = UNSET,
-        uv: InputVector = (1.0, 0.0, 0.0),
+        uv: InputVector = UNSET,
         interpolation: InputMenu
-        | Literal["Nearest", "Bilinear", "Bicubic", "Anisotropic"] = "Bilinear",
-        extension_x: InputMenu | Literal["Clip", "Extend", "Repeat"] = "Clip",
-        extension_y: InputMenu | Literal["Clip", "Extend", "Repeat"] = "Clip",
+        | Literal["Nearest", "Bilinear", "Bicubic", "Anisotropic"] = UNSET,
+        extension_x: InputMenu | Literal["Clip", "Extend", "Repeat"] = UNSET,
+        extension_y: InputMenu | Literal["Clip", "Extend", "Repeat"] = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -579,8 +607,10 @@ class MovieDistortion(BaseNode):
     ----------
     image : InputColor
         Image
+        Default in Blender 5.3: ``(0.8, 0.8, 0.8, 1.0)``.
     type : InputMenu | Literal['Undistort', 'Distort']
         Type
+        Default in Blender 5.3: ``"Undistort"``.
 
     Inputs
     ------
@@ -617,8 +647,8 @@ class MovieDistortion(BaseNode):
 
     def __init__(
         self,
-        image: InputColor = (0.8, 0.8, 0.8, 1.0),
-        type: InputMenu | Literal["Undistort", "Distort"] = "Undistort",
+        image: InputColor = UNSET,
+        type: InputMenu | Literal["Undistort", "Distort"] = UNSET,
         *,
         clip: bpy.types.MovieClip | None = None,
     ):
@@ -631,20 +661,14 @@ class MovieDistortion(BaseNode):
 
     @classmethod
     def undistort(
-        cls,
-        image: InputColor = (0.8, 0.8, 0.8, 1.0),
-        *,
-        clip: bpy.types.MovieClip | None = None,
+        cls, image: InputColor = UNSET, *, clip: bpy.types.MovieClip | None = None
     ) -> MovieDistortion:
         """Create Movie Distortion node with type 'Undistort'."""
         return cls(image=image, clip=clip, type="Undistort")
 
     @classmethod
     def distort(
-        cls,
-        image: InputColor = (0.8, 0.8, 0.8, 1.0),
-        *,
-        clip: bpy.types.MovieClip | None = None,
+        cls, image: InputColor = UNSET, *, clip: bpy.types.MovieClip | None = None
     ) -> MovieDistortion:
         """Create Movie Distortion node with type 'Distort'."""
         return cls(image=image, clip=clip, type="Distort")
@@ -668,10 +692,13 @@ class PlaneTrackDeform(BaseNode):
         Image
     motion_blur : InputBoolean
         Motion Blur
+        Default in Blender 5.3: ``False``.
     samples : InputInteger
         Samples. Renamed from ``Motion Blur Samples``; ``i.motion_blur_samples`` still resolves to it.
+        Default in Blender 5.3: ``16``.
     shutter : InputFloat
         Shutter. Renamed from ``Motion Blur Shutter``; ``i.motion_blur_shutter`` still resolves to it.
+        Default in Blender 5.3: ``0.5``.
 
     Inputs
     ------
@@ -725,13 +752,13 @@ class PlaneTrackDeform(BaseNode):
     def __init__(
         self,
         image: InputColor = UNSET,
-        motion_blur: InputBoolean = False,
-        samples: InputInteger = 16,
-        shutter: InputFloat = 0.5,
+        motion_blur: InputBoolean = UNSET,
+        samples: InputInteger = UNSET,
+        shutter: InputFloat = UNSET,
         *,
         clip: bpy.types.MovieClip | None = None,
-        tracking_object: str = "",
-        plane_track_name: str = "",
+        tracking_object: str | Unset = UNSET,
+        plane_track_name: str | Unset = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -740,8 +767,8 @@ class PlaneTrackDeform(BaseNode):
             "Motion Blur Samples": samples,
             "Motion Blur Shutter": shutter,
         }
-        self.tracking_object = tracking_object
-        self.plane_track_name = plane_track_name
+        self._init_setting("tracking_object", "tracking_object", tracking_object)
+        self._init_setting("plane_track_name", "plane_track_name", plane_track_name)
         self._establish_links(**key_args)
         if clip is not None:
             self.clip = clip
@@ -781,12 +808,16 @@ class Rotate(BaseNode):
         Image
     angle : InputFloat
         Angle
+        Default in Blender 5.3: ``0.0``.
     interpolation : InputMenu | Literal['Nearest', 'Bilinear', 'Bicubic', 'Anisotropic']
         Interpolation
+        Default in Blender 5.3: ``"Bilinear"``.
     extension_x : InputMenu | Literal['Clip', 'Extend', 'Repeat']
         Extension X
+        Default in Blender 5.3: ``"Clip"``.
     extension_y : InputMenu | Literal['Clip', 'Extend', 'Repeat']
         Extension Y
+        Default in Blender 5.3: ``"Clip"``.
 
     Inputs
     ------
@@ -836,11 +867,11 @@ class Rotate(BaseNode):
     def __init__(
         self,
         image: InputColor = UNSET,
-        angle: InputFloat = 0.0,
+        angle: InputFloat = UNSET,
         interpolation: InputMenu
-        | Literal["Nearest", "Bilinear", "Bicubic", "Anisotropic"] = "Bilinear",
-        extension_x: InputMenu | Literal["Clip", "Extend", "Repeat"] = "Clip",
-        extension_y: InputMenu | Literal["Clip", "Extend", "Repeat"] = "Clip",
+        | Literal["Nearest", "Bilinear", "Bicubic", "Anisotropic"] = UNSET,
+        extension_x: InputMenu | Literal["Clip", "Extend", "Repeat"] = UNSET,
+        extension_y: InputMenu | Literal["Clip", "Extend", "Repeat"] = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -864,18 +895,25 @@ class Scale(BaseNode):
         Image
     type : InputMenu | Literal['Relative', 'Absolute', 'Scene Size', 'Render Size']
         Type
+        Default in Blender 5.3: ``"Relative"``.
     x : InputFloat
         X
+        Default in Blender 5.3: ``1.0``.
     y : InputFloat
         Y
+        Default in Blender 5.3: ``1.0``.
     frame_type : InputMenu | Literal['Stretch', 'Fit', 'Crop']
         Frame Type
+        Default in Blender 5.3: ``"Stretch"``.
     interpolation : InputMenu | Literal['Nearest', 'Bilinear', 'Bicubic', 'Anisotropic']
         Interpolation
+        Default in Blender 5.3: ``"Bilinear"``.
     extension_x : InputMenu | Literal['Clip', 'Extend', 'Repeat']
         Extension X
+        Default in Blender 5.3: ``"Clip"``.
     extension_y : InputMenu | Literal['Clip', 'Extend', 'Repeat']
         Extension Y
+        Default in Blender 5.3: ``"Clip"``.
 
     Inputs
     ------
@@ -938,14 +976,14 @@ class Scale(BaseNode):
         self,
         image: InputColor = UNSET,
         type: InputMenu
-        | Literal["Relative", "Absolute", "Scene Size", "Render Size"] = "Relative",
-        x: InputFloat = 1.0,
-        y: InputFloat = 1.0,
-        frame_type: InputMenu | Literal["Stretch", "Fit", "Crop"] = "Stretch",
+        | Literal["Relative", "Absolute", "Scene Size", "Render Size"] = UNSET,
+        x: InputFloat = UNSET,
+        y: InputFloat = UNSET,
+        frame_type: InputMenu | Literal["Stretch", "Fit", "Crop"] = UNSET,
         interpolation: InputMenu
-        | Literal["Nearest", "Bilinear", "Bicubic", "Anisotropic"] = "Bilinear",
-        extension_x: InputMenu | Literal["Clip", "Extend", "Repeat"] = "Clip",
-        extension_y: InputMenu | Literal["Clip", "Extend", "Repeat"] = "Clip",
+        | Literal["Nearest", "Bilinear", "Bicubic", "Anisotropic"] = UNSET,
+        extension_x: InputMenu | Literal["Clip", "Extend", "Repeat"] = UNSET,
+        extension_y: InputMenu | Literal["Clip", "Extend", "Repeat"] = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -965,12 +1003,12 @@ class Scale(BaseNode):
     def relative(
         cls,
         image: InputColor = UNSET,
-        x: InputFloat = 1.0,
-        y: InputFloat = 1.0,
+        x: InputFloat = UNSET,
+        y: InputFloat = UNSET,
         interpolation: InputMenu
-        | Literal["Nearest", "Bilinear", "Bicubic", "Anisotropic"] = "Bilinear",
-        extension_x: InputMenu | Literal["Clip", "Extend", "Repeat"] = "Clip",
-        extension_y: InputMenu | Literal["Clip", "Extend", "Repeat"] = "Clip",
+        | Literal["Nearest", "Bilinear", "Bicubic", "Anisotropic"] = UNSET,
+        extension_x: InputMenu | Literal["Clip", "Extend", "Repeat"] = UNSET,
+        extension_y: InputMenu | Literal["Clip", "Extend", "Repeat"] = UNSET,
     ) -> Scale:
         """Create Scale node with type 'Relative'."""
         return cls(
@@ -987,12 +1025,12 @@ class Scale(BaseNode):
     def absolute(
         cls,
         image: InputColor = UNSET,
-        x: InputFloat = 1.0,
-        y: InputFloat = 1.0,
+        x: InputFloat = UNSET,
+        y: InputFloat = UNSET,
         interpolation: InputMenu
-        | Literal["Nearest", "Bilinear", "Bicubic", "Anisotropic"] = "Bilinear",
-        extension_x: InputMenu | Literal["Clip", "Extend", "Repeat"] = "Clip",
-        extension_y: InputMenu | Literal["Clip", "Extend", "Repeat"] = "Clip",
+        | Literal["Nearest", "Bilinear", "Bicubic", "Anisotropic"] = UNSET,
+        extension_x: InputMenu | Literal["Clip", "Extend", "Repeat"] = UNSET,
+        extension_y: InputMenu | Literal["Clip", "Extend", "Repeat"] = UNSET,
     ) -> Scale:
         """Create Scale node with type 'Absolute'."""
         return cls(
@@ -1010,9 +1048,9 @@ class Scale(BaseNode):
         cls,
         image: InputColor = UNSET,
         interpolation: InputMenu
-        | Literal["Nearest", "Bilinear", "Bicubic", "Anisotropic"] = "Bilinear",
-        extension_x: InputMenu | Literal["Clip", "Extend", "Repeat"] = "Clip",
-        extension_y: InputMenu | Literal["Clip", "Extend", "Repeat"] = "Clip",
+        | Literal["Nearest", "Bilinear", "Bicubic", "Anisotropic"] = UNSET,
+        extension_x: InputMenu | Literal["Clip", "Extend", "Repeat"] = UNSET,
+        extension_y: InputMenu | Literal["Clip", "Extend", "Repeat"] = UNSET,
     ) -> Scale:
         """Create Scale node with type 'Scene Size'."""
         return cls(
@@ -1027,11 +1065,11 @@ class Scale(BaseNode):
     def render_size(
         cls,
         image: InputColor = UNSET,
-        frame_type: InputMenu | Literal["Stretch", "Fit", "Crop"] = "Stretch",
+        frame_type: InputMenu | Literal["Stretch", "Fit", "Crop"] = UNSET,
         interpolation: InputMenu
-        | Literal["Nearest", "Bilinear", "Bicubic", "Anisotropic"] = "Bilinear",
-        extension_x: InputMenu | Literal["Clip", "Extend", "Repeat"] = "Clip",
-        extension_y: InputMenu | Literal["Clip", "Extend", "Repeat"] = "Clip",
+        | Literal["Nearest", "Bilinear", "Bicubic", "Anisotropic"] = UNSET,
+        extension_x: InputMenu | Literal["Clip", "Extend", "Repeat"] = UNSET,
+        extension_y: InputMenu | Literal["Clip", "Extend", "Repeat"] = UNSET,
     ) -> Scale:
         """Create Scale node with type 'Render Size'."""
         return cls(
@@ -1056,12 +1094,16 @@ class Stabilize2D(BaseNode):
         Frame
     invert : InputBoolean
         Invert
+        Default in Blender 5.3: ``False``.
     interpolation : InputMenu | Literal['Nearest', 'Bilinear', 'Bicubic', 'Anisotropic']
         Interpolation
+        Default in Blender 5.3: ``"Bilinear"``.
     extension_x : InputMenu | Literal['Clip', 'Extend', 'Repeat']
         Extension X
+        Default in Blender 5.3: ``"Clip"``.
     extension_y : InputMenu | Literal['Clip', 'Extend', 'Repeat']
         Extension Y
+        Default in Blender 5.3: ``"Clip"``.
 
     Inputs
     ------
@@ -1116,11 +1158,11 @@ class Stabilize2D(BaseNode):
         self,
         image: InputColor = UNSET,
         frame: InputInteger = UNSET,
-        invert: InputBoolean = False,
+        invert: InputBoolean = UNSET,
         interpolation: InputMenu
-        | Literal["Nearest", "Bilinear", "Bicubic", "Anisotropic"] = "Bilinear",
-        extension_x: InputMenu | Literal["Clip", "Extend", "Repeat"] = "Clip",
-        extension_y: InputMenu | Literal["Clip", "Extend", "Repeat"] = "Clip",
+        | Literal["Nearest", "Bilinear", "Bicubic", "Anisotropic"] = UNSET,
+        extension_x: InputMenu | Literal["Clip", "Extend", "Repeat"] = UNSET,
+        extension_y: InputMenu | Literal["Clip", "Extend", "Repeat"] = UNSET,
         *,
         clip: bpy.types.MovieClip | None = None,
     ):
@@ -1157,18 +1199,25 @@ class Transform(BaseNode):
         Image
     x : InputFloat
         X
+        Default in Blender 5.3: ``0.0``.
     y : InputFloat
         Y
+        Default in Blender 5.3: ``0.0``.
     angle : InputFloat
         Angle
+        Default in Blender 5.3: ``0.0``.
     scale : InputFloat
         Scale
+        Default in Blender 5.3: ``1.0``.
     interpolation : InputMenu | Literal['Nearest', 'Bilinear', 'Bicubic', 'Anisotropic']
         Interpolation
+        Default in Blender 5.3: ``"Bilinear"``.
     extension_x : InputMenu | Literal['Clip', 'Extend', 'Repeat']
         Extension X
+        Default in Blender 5.3: ``"Clip"``.
     extension_y : InputMenu | Literal['Clip', 'Extend', 'Repeat']
         Extension Y
+        Default in Blender 5.3: ``"Clip"``.
 
     Inputs
     ------
@@ -1230,14 +1279,14 @@ class Transform(BaseNode):
     def __init__(
         self,
         image: InputColor = UNSET,
-        x: InputFloat = 0.0,
-        y: InputFloat = 0.0,
-        angle: InputFloat = 0.0,
-        scale: InputFloat = 1.0,
+        x: InputFloat = UNSET,
+        y: InputFloat = UNSET,
+        angle: InputFloat = UNSET,
+        scale: InputFloat = UNSET,
         interpolation: InputMenu
-        | Literal["Nearest", "Bilinear", "Bicubic", "Anisotropic"] = "Bilinear",
-        extension_x: InputMenu | Literal["Clip", "Extend", "Repeat"] = "Clip",
-        extension_y: InputMenu | Literal["Clip", "Extend", "Repeat"] = "Clip",
+        | Literal["Nearest", "Bilinear", "Bicubic", "Anisotropic"] = UNSET,
+        extension_x: InputMenu | Literal["Clip", "Extend", "Repeat"] = UNSET,
+        extension_y: InputMenu | Literal["Clip", "Extend", "Repeat"] = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -1264,14 +1313,19 @@ class Translate(BaseNode):
         Image
     x : InputFloat
         X
+        Default in Blender 5.3: ``0.0``.
     y : InputFloat
         Y
+        Default in Blender 5.3: ``0.0``.
     interpolation : InputMenu | Literal['Nearest', 'Bilinear', 'Bicubic', 'Anisotropic']
         Interpolation
+        Default in Blender 5.3: ``"Bilinear"``.
     extension_x : InputMenu | Literal['Clip', 'Extend', 'Repeat']
         Extension X
+        Default in Blender 5.3: ``"Clip"``.
     extension_y : InputMenu | Literal['Clip', 'Extend', 'Repeat']
         Extension Y
+        Default in Blender 5.3: ``"Clip"``.
 
     Inputs
     ------
@@ -1325,12 +1379,12 @@ class Translate(BaseNode):
     def __init__(
         self,
         image: InputColor = UNSET,
-        x: InputFloat = 0.0,
-        y: InputFloat = 0.0,
+        x: InputFloat = UNSET,
+        y: InputFloat = UNSET,
         interpolation: InputMenu
-        | Literal["Nearest", "Bilinear", "Bicubic", "Anisotropic"] = "Bilinear",
-        extension_x: InputMenu | Literal["Clip", "Extend", "Repeat"] = "Clip",
-        extension_y: InputMenu | Literal["Clip", "Extend", "Repeat"] = "Clip",
+        | Literal["Nearest", "Bilinear", "Bicubic", "Anisotropic"] = UNSET,
+        extension_x: InputMenu | Literal["Clip", "Extend", "Repeat"] = UNSET,
+        extension_y: InputMenu | Literal["Clip", "Extend", "Repeat"] = UNSET,
     ):
         super().__init__()
         key_args = {

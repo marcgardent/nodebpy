@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import math
 from typing import TYPE_CHECKING, ClassVar, Literal
 
 import bpy
@@ -24,6 +23,7 @@ from ...types import (
     InputInteger,
     InputMenu,
     InputVector,
+    Unset,
 )
 
 
@@ -35,16 +35,22 @@ class BoxMask(BaseNode):
     ----------
     operation : InputMenu | Literal['Add', 'Subtract', 'Multiply', 'Not']
         Operation
+        Default in Blender 5.3: ``"Add"``.
     mask : InputFloat
         Mask
+        Default in Blender 5.3: ``0.0``.
     value : InputFloat
         Value
+        Default in Blender 5.3: ``1.0``.
     position : InputVector
         Position
+        Default in Blender 5.3: ``(0.5, 0.5)``.
     size : InputVector
         Size
+        Default in Blender 5.3: ``(0.2, 0.1)``.
     rotation : InputFloat
         Rotation
+        Default in Blender 5.3: ``0.0``.
 
     Inputs
     ------
@@ -97,12 +103,12 @@ class BoxMask(BaseNode):
 
     def __init__(
         self,
-        operation: InputMenu | Literal["Add", "Subtract", "Multiply", "Not"] = "Add",
-        mask: InputFloat = 0.0,
-        value: InputFloat = 1.0,
-        position: InputVector = (0.5, 0.5),
-        size: InputVector = (0.2, 0.1),
-        rotation: InputFloat = 0.0,
+        operation: InputMenu | Literal["Add", "Subtract", "Multiply", "Not"] = UNSET,
+        mask: InputFloat = UNSET,
+        value: InputFloat = UNSET,
+        position: InputVector = UNSET,
+        size: InputVector = UNSET,
+        rotation: InputFloat = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -127,28 +133,40 @@ class ChannelKey(BaseNode):
         Image
     minimum : InputFloat
         Minimum
+        Default in Blender 5.3: ``0.0``.
     maximum : InputFloat
         Maximum
+        Default in Blender 5.3: ``1.0``.
     color_space : InputMenu | Literal['RGB', 'HSV', 'YUV', 'YCbCr']
         Color Space
+        Default in Blender 5.3: ``"RGB"``.
     rgb_key_channel : InputMenu | Literal['R', 'G', 'B']
         RGB Key Channel
+        Default in Blender 5.3: ``"G"``.
     hsv_key_channel : InputMenu | Literal['H', 'S', 'V']
         HSV Key Channel
+        Default in Blender 5.3: ``"H"``.
     yuv_key_channel : InputMenu | Literal['Y', 'U', 'V']
         YUV Key Channel
+        Default in Blender 5.3: ``"V"``.
     ycbcr_key_channel : InputMenu | Literal['Y', 'Cb', 'Cr']
         YCbCr Key Channel
+        Default in Blender 5.3: ``"Cr"``.
     limit_method : InputMenu | Literal['Single', 'Max']
         Limit Method
+        Default in Blender 5.3: ``"Max"``.
     rgb_limit_channel : InputMenu | Literal['R', 'G', 'B']
         RGB Limit Channel
+        Default in Blender 5.3: ``"R"``.
     hsv_limit_channel : InputMenu | Literal['H', 'S', 'V']
         HSV Limit Channel
+        Default in Blender 5.3: ``"S"``.
     yuv_limit_channel : InputMenu | Literal['Y', 'U', 'V']
         YUV Limit Channel
+        Default in Blender 5.3: ``"U"``.
     ycbcr_limit_channel : InputMenu | Literal['Y', 'Cb', 'Cr']
         YCbCr Limit Channel
+        Default in Blender 5.3: ``"Cb"``.
 
     Inputs
     ------
@@ -234,18 +252,18 @@ class ChannelKey(BaseNode):
     def __init__(
         self,
         image: InputColor = UNSET,
-        minimum: InputFloat = 0.0,
-        maximum: InputFloat = 1.0,
-        color_space: InputMenu | Literal["RGB", "HSV", "YUV", "YCbCr"] = "RGB",
-        rgb_key_channel: InputMenu | Literal["R", "G", "B"] = "G",
-        hsv_key_channel: InputMenu | Literal["H", "S", "V"] = "H",
-        yuv_key_channel: InputMenu | Literal["Y", "U", "V"] = "V",
-        ycbcr_key_channel: InputMenu | Literal["Y", "Cb", "Cr"] = "Cr",
-        limit_method: InputMenu | Literal["Single", "Max"] = "Max",
-        rgb_limit_channel: InputMenu | Literal["R", "G", "B"] = "R",
-        hsv_limit_channel: InputMenu | Literal["H", "S", "V"] = "S",
-        yuv_limit_channel: InputMenu | Literal["Y", "U", "V"] = "U",
-        ycbcr_limit_channel: InputMenu | Literal["Y", "Cb", "Cr"] = "Cb",
+        minimum: InputFloat = UNSET,
+        maximum: InputFloat = UNSET,
+        color_space: InputMenu | Literal["RGB", "HSV", "YUV", "YCbCr"] = UNSET,
+        rgb_key_channel: InputMenu | Literal["R", "G", "B"] = UNSET,
+        hsv_key_channel: InputMenu | Literal["H", "S", "V"] = UNSET,
+        yuv_key_channel: InputMenu | Literal["Y", "U", "V"] = UNSET,
+        ycbcr_key_channel: InputMenu | Literal["Y", "Cb", "Cr"] = UNSET,
+        limit_method: InputMenu | Literal["Single", "Max"] = UNSET,
+        rgb_limit_channel: InputMenu | Literal["R", "G", "B"] = UNSET,
+        hsv_limit_channel: InputMenu | Literal["H", "S", "V"] = UNSET,
+        yuv_limit_channel: InputMenu | Literal["Y", "U", "V"] = UNSET,
+        ycbcr_limit_channel: InputMenu | Literal["Y", "Cb", "Cr"] = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -277,12 +295,16 @@ class ChromaKey(BaseNode):
         Image
     key_color : InputColor
         Key Color
+        Default in Blender 5.3: ``(1.0, 1.0, 1.0, 1.0)``.
     minimum : InputFloat
         Minimum
+        Default in Blender 5.3: ``0.17453292``.
     maximum : InputFloat
         Maximum
+        Default in Blender 5.3: ``math.pi / 6``.
     falloff : InputFloat
         Falloff
+        Default in Blender 5.3: ``1.0``.
 
     Inputs
     ------
@@ -336,10 +358,10 @@ class ChromaKey(BaseNode):
     def __init__(
         self,
         image: InputColor = UNSET,
-        key_color: InputColor = (1.0, 1.0, 1.0, 1.0),
-        minimum: InputFloat = 0.17453292,
-        maximum: InputFloat = math.pi / 6,
-        falloff: InputFloat = 1.0,
+        key_color: InputColor = UNSET,
+        minimum: InputFloat = UNSET,
+        maximum: InputFloat = UNSET,
+        falloff: InputFloat = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -363,12 +385,16 @@ class ColorKey(BaseNode):
         Image
     key_color : InputColor
         Key Color
+        Default in Blender 5.3: ``(1.0, 1.0, 1.0, 1.0)``.
     hue : InputFloat
         Hue
+        Default in Blender 5.3: ``0.01``.
     saturation : InputFloat
         Saturation
+        Default in Blender 5.3: ``0.1``.
     value : InputFloat
         Value
+        Default in Blender 5.3: ``0.1``.
 
     Inputs
     ------
@@ -422,10 +448,10 @@ class ColorKey(BaseNode):
     def __init__(
         self,
         image: InputColor = UNSET,
-        key_color: InputColor = (1.0, 1.0, 1.0, 1.0),
-        hue: InputFloat = 0.01,
-        saturation: InputFloat = 0.1,
-        value: InputFloat = 0.1,
+        key_color: InputColor = UNSET,
+        hue: InputFloat = UNSET,
+        saturation: InputFloat = UNSET,
+        value: InputFloat = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -447,20 +473,28 @@ class ColorSpill(BaseNode):
     ----------
     image : InputColor
         Image
+        Default in Blender 5.3: ``(1.0, 1.0, 1.0, 1.0)``.
     factor : InputFloat
         Factor. Renamed from ``Fac``; ``i.fac`` still resolves to it.
+        Default in Blender 5.3: ``1.0``.
     spill_channel : InputMenu | Literal['R', 'G', 'B']
         Spill Channel
+        Default in Blender 5.3: ``"G"``.
     limit_method : InputMenu | Literal['Single', 'Average']
         Limit Method
+        Default in Blender 5.3: ``"Single"``.
     limit_channel : InputMenu | Literal['R', 'G', 'B']
         Limit Channel
+        Default in Blender 5.3: ``"R"``.
     limit_strength : InputFloat
         Limit Strength
+        Default in Blender 5.3: ``1.0``.
     use_spill_strength : InputBoolean
         Use Spill Strength
+        Default in Blender 5.3: ``False``.
     strength : InputColor
         Strength. Renamed from ``Spill Strength``; ``i.spill_strength`` still resolves to it.
+        Default in Blender 5.3: ``(0.0, 1.0, 0.0, 1.0)``.
 
     Inputs
     ------
@@ -525,14 +559,14 @@ class ColorSpill(BaseNode):
 
     def __init__(
         self,
-        image: InputColor = (1.0, 1.0, 1.0, 1.0),
-        factor: InputFloat = 1.0,
-        spill_channel: InputMenu | Literal["R", "G", "B"] = "G",
-        limit_method: InputMenu | Literal["Single", "Average"] = "Single",
-        limit_channel: InputMenu | Literal["R", "G", "B"] = "R",
-        limit_strength: InputFloat = 1.0,
-        use_spill_strength: InputBoolean = False,
-        strength: InputColor = (0.0, 1.0, 0.0, 1.0),
+        image: InputColor = UNSET,
+        factor: InputFloat = UNSET,
+        spill_channel: InputMenu | Literal["R", "G", "B"] = UNSET,
+        limit_method: InputMenu | Literal["Single", "Average"] = UNSET,
+        limit_channel: InputMenu | Literal["R", "G", "B"] = UNSET,
+        limit_strength: InputFloat = UNSET,
+        use_spill_strength: InputBoolean = UNSET,
+        strength: InputColor = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -557,12 +591,16 @@ class DifferenceKey(BaseNode):
     ----------
     image_1 : InputColor
         Image 1
+        Default in Blender 5.3: ``(1.0, 1.0, 1.0, 1.0)``.
     image_2 : InputColor
         Image 2
+        Default in Blender 5.3: ``(1.0, 1.0, 1.0, 1.0)``.
     tolerance : InputFloat
         Tolerance
+        Default in Blender 5.3: ``0.1``.
     falloff : InputFloat
         Falloff
+        Default in Blender 5.3: ``0.1``.
 
     Inputs
     ------
@@ -611,10 +649,10 @@ class DifferenceKey(BaseNode):
 
     def __init__(
         self,
-        image_1: InputColor = (1.0, 1.0, 1.0, 1.0),
-        image_2: InputColor = (1.0, 1.0, 1.0, 1.0),
-        tolerance: InputFloat = 0.1,
-        falloff: InputFloat = 0.1,
+        image_1: InputColor = UNSET,
+        image_2: InputColor = UNSET,
+        tolerance: InputFloat = UNSET,
+        falloff: InputFloat = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -637,12 +675,16 @@ class DistanceKey(BaseNode):
         Image
     key_color : InputColor
         Key Color
+        Default in Blender 5.3: ``(1.0, 1.0, 1.0, 1.0)``.
     color_space : InputMenu | Literal['RGB', 'YCC']
         Color Space
+        Default in Blender 5.3: ``"RGB"``.
     tolerance : InputFloat
         Tolerance
+        Default in Blender 5.3: ``0.1``.
     falloff : InputFloat
         Falloff
+        Default in Blender 5.3: ``0.1``.
 
     Inputs
     ------
@@ -696,10 +738,10 @@ class DistanceKey(BaseNode):
     def __init__(
         self,
         image: InputColor = UNSET,
-        key_color: InputColor = (1.0, 1.0, 1.0, 1.0),
-        color_space: InputMenu | Literal["RGB", "YCC"] = "RGB",
-        tolerance: InputFloat = 0.1,
-        falloff: InputFloat = 0.1,
+        key_color: InputColor = UNSET,
+        color_space: InputMenu | Literal["RGB", "YCC"] = UNSET,
+        tolerance: InputFloat = UNSET,
+        falloff: InputFloat = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -721,12 +763,16 @@ class DoubleEdgeMask(BaseNode):
     ----------
     outer_mask : InputFloat
         Outer Mask
+        Default in Blender 5.3: ``0.8``.
     inner_mask : InputFloat
         Inner Mask
+        Default in Blender 5.3: ``0.8``.
     image_edges : InputBoolean
         Image Edges
+        Default in Blender 5.3: ``False``.
     only_inside_outer : InputBoolean
         Only Inside Outer
+        Default in Blender 5.3: ``False``.
 
     Inputs
     ------
@@ -771,10 +817,10 @@ class DoubleEdgeMask(BaseNode):
 
     def __init__(
         self,
-        outer_mask: InputFloat = 0.8,
-        inner_mask: InputFloat = 0.8,
-        image_edges: InputBoolean = False,
-        only_inside_outer: InputBoolean = False,
+        outer_mask: InputFloat = UNSET,
+        inner_mask: InputFloat = UNSET,
+        image_edges: InputBoolean = UNSET,
+        only_inside_outer: InputBoolean = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -795,16 +841,22 @@ class EllipseMask(BaseNode):
     ----------
     operation : InputMenu | Literal['Add', 'Subtract', 'Multiply', 'Not']
         Operation
+        Default in Blender 5.3: ``"Add"``.
     mask : InputFloat
         Mask
+        Default in Blender 5.3: ``0.0``.
     value : InputFloat
         Value
+        Default in Blender 5.3: ``1.0``.
     position : InputVector
         Position
+        Default in Blender 5.3: ``(0.5, 0.5)``.
     size : InputVector
         Size
+        Default in Blender 5.3: ``(0.2, 0.1)``.
     rotation : InputFloat
         Rotation
+        Default in Blender 5.3: ``0.0``.
 
     Inputs
     ------
@@ -857,12 +909,12 @@ class EllipseMask(BaseNode):
 
     def __init__(
         self,
-        operation: InputMenu | Literal["Add", "Subtract", "Multiply", "Not"] = "Add",
-        mask: InputFloat = 0.0,
-        value: InputFloat = 1.0,
-        position: InputVector = (0.5, 0.5),
-        size: InputVector = (0.2, 0.1),
-        rotation: InputFloat = 0.0,
+        operation: InputMenu | Literal["Add", "Subtract", "Multiply", "Not"] = UNSET,
+        mask: InputFloat = UNSET,
+        value: InputFloat = UNSET,
+        position: InputVector = UNSET,
+        size: InputVector = UNSET,
+        rotation: InputFloat = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -887,34 +939,49 @@ class Keying(BaseNode):
         Image
     key_color : InputColor
         Key Color
+        Default in Blender 5.3: ``(1.0, 1.0, 1.0, 1.0)``.
     preprocess_blur_size : InputInteger
         Blur Size
+        Default in Blender 5.3: ``0``.
     key_balance : InputFloat
         Balance
+        Default in Blender 5.3: ``0.5``.
     black_level : InputFloat
         Black Level
+        Default in Blender 5.3: ``0.0``.
     white_level : InputFloat
         White Level
+        Default in Blender 5.3: ``1.0``.
     size : InputInteger
         Size. Renamed from ``Edge Search Size``; ``i.edge_search_size`` still resolves to it.
+        Default in Blender 5.3: ``3``.
     tolerance : InputFloat
         Tolerance. Renamed from ``Edge Tolerance``; ``i.edge_tolerance`` still resolves to it.
+        Default in Blender 5.3: ``0.1``.
     garbage_matte : InputFloat
         Garbage Matte
+        Default in Blender 5.3: ``0.0``.
     core_matte : InputFloat
         Core Matte
+        Default in Blender 5.3: ``0.0``.
     postprocess_blur_size : InputInteger
         Blur Size
+        Default in Blender 5.3: ``0``.
     dilate_size : InputInteger
         Dilate Size. Renamed from ``Postprocess Dilate Size``; ``i.postprocess_dilate_size`` still resolves to it.
+        Default in Blender 5.3: ``0``.
     feather_size : InputInteger
         Feather Size. Renamed from ``Postprocess Feather Size``; ``i.postprocess_feather_size`` still resolves to it.
+        Default in Blender 5.3: ``0``.
     feather_falloff : InputMenu | Literal['Smooth', 'Sphere', 'Root', 'Inverse Square', 'Sharp', 'Linear']
         Feather Falloff
+        Default in Blender 5.3: ``"Smooth"``.
     strength : InputFloat
         Strength. Renamed from ``Despill Strength``; ``i.despill_strength`` still resolves to it.
+        Default in Blender 5.3: ``1.0``.
     despill_balance : InputFloat
         Balance
+        Default in Blender 5.3: ``0.5``.
 
     Inputs
     ------
@@ -1023,24 +1090,24 @@ class Keying(BaseNode):
     def __init__(
         self,
         image: InputColor = UNSET,
-        key_color: InputColor = (1.0, 1.0, 1.0, 1.0),
-        preprocess_blur_size: InputInteger = 0,
-        key_balance: InputFloat = 0.5,
-        black_level: InputFloat = 0.0,
-        white_level: InputFloat = 1.0,
-        size: InputInteger = 3,
-        tolerance: InputFloat = 0.1,
-        garbage_matte: InputFloat = 0.0,
-        core_matte: InputFloat = 0.0,
-        postprocess_blur_size: InputInteger = 0,
-        dilate_size: InputInteger = 0,
-        feather_size: InputInteger = 0,
+        key_color: InputColor = UNSET,
+        preprocess_blur_size: InputInteger = UNSET,
+        key_balance: InputFloat = UNSET,
+        black_level: InputFloat = UNSET,
+        white_level: InputFloat = UNSET,
+        size: InputInteger = UNSET,
+        tolerance: InputFloat = UNSET,
+        garbage_matte: InputFloat = UNSET,
+        core_matte: InputFloat = UNSET,
+        postprocess_blur_size: InputInteger = UNSET,
+        dilate_size: InputInteger = UNSET,
+        feather_size: InputInteger = UNSET,
         feather_falloff: InputMenu
         | Literal[
             "Smooth", "Sphere", "Root", "Inverse Square", "Sharp", "Linear"
-        ] = "Smooth",
-        strength: InputFloat = 1.0,
-        despill_balance: InputFloat = 0.5,
+        ] = UNSET,
+        strength: InputFloat = UNSET,
+        despill_balance: InputFloat = UNSET,
     ):
         super().__init__()
         key_args = {
@@ -1073,6 +1140,7 @@ class KeyingScreen(BaseNode):
     ----------
     smoothness : InputFloat
         Smoothness
+        Default in Blender 5.3: ``0.0``.
 
     Inputs
     ------
@@ -1105,14 +1173,14 @@ class KeyingScreen(BaseNode):
 
     def __init__(
         self,
-        smoothness: InputFloat = 0.0,
+        smoothness: InputFloat = UNSET,
         *,
         clip: bpy.types.MovieClip | None = None,
-        tracking_object: str = "",
+        tracking_object: str | Unset = UNSET,
     ):
         super().__init__()
         key_args = {"Smoothness": smoothness}
-        self.tracking_object = tracking_object
+        self._init_setting("tracking_object", "tracking_object", tracking_object)
         self._establish_links(**key_args)
         if clip is not None:
             self.clip = clip
@@ -1144,8 +1212,10 @@ class LuminanceKey(BaseNode):
         Image
     minimum : InputFloat
         Minimum
+        Default in Blender 5.3: ``0.0``.
     maximum : InputFloat
         Maximum
+        Default in Blender 5.3: ``1.0``.
 
     Inputs
     ------
@@ -1191,8 +1261,8 @@ class LuminanceKey(BaseNode):
     def __init__(
         self,
         image: InputColor = UNSET,
-        minimum: InputFloat = 0.0,
-        maximum: InputFloat = 1.0,
+        minimum: InputFloat = UNSET,
+        maximum: InputFloat = UNSET,
     ):
         super().__init__()
         key_args = {"Image": image, "Minimum": minimum, "Maximum": maximum}

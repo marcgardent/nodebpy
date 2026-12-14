@@ -639,11 +639,15 @@ class _SwitchMixin:
         super().__init__()
         if input_type is None:
             # when the values don't decide, the type a new node has in this
-            # tree (Color in shader and compositor trees)
+            # tree in the reference Blender (Color in a 5.3 compositor tree,
+            # Float in a 5.2 one)
+            default = cast(Any, self)._reference_setting("input_type")
+            if not isinstance(default, str):
+                default = self.node.input_type
             input_type = cast(
                 "_SwitchType",
                 infer_node_type(
-                    self.node, "input_type", (false, true), default=self.node.input_type
+                    self.node, "input_type", (false, true), default=default
                 ),
             )
         self.input_type = input_type

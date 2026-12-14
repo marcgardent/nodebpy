@@ -20,7 +20,7 @@ class SetPosition(BaseNode):
         geometry: InputGeometry = UNSET,
         selection: InputBoolean = UNSET,
         position: InputVector = UNSET,
-        offset: InputVector = (0.0, 0.0, 0.0),
+        offset: InputVector = UNSET,
     ):
 ```
 
@@ -53,16 +53,27 @@ Some inputs read something other than their stored value when nothing is
 connected. Blender hides the value of such sockets in the editor: Set
 Position's *Position* reads the position field, its *Selection* means every
 element, and many group assets declare a *Default Input* (an implicit field or
-context value) for an input. A constructor parameter
-whose value Blender hides defaults to `UNSET`, which leaves the socket alone.
+context value) for an input. A constructor leaves such a socket alone.
 
-`UNSET` is the default of every socket parameter that has no value to set: a
-hidden value, a Geometry or an Object, an input whose type follows the node's
-`data_type` (Random Value's *Max*). Passing it, or leaving the parameter out,
-sets and links nothing; `None` does the same. On Python 3.15 `UNSET` is the
-`sentinel` builtin (PEP 661), before it a one-member enum, and code reads the
-same on both: `value is UNSET` narrows the type, and `Unset` is its type for
-annotations.
+`UNSET` is the default of every parameter of a generated constructor. Passing
+it, or leaving the parameter out, links nothing: the input, or the setting,
+gets its value on a fresh node of the *reference* Blender, and a hidden value,
+a Geometry or an Object is left alone. `None` leaves an input alone too. The
+docstring gives each value in the Blender the classes are generated from
+("Default in Blender 5.3: ``(0.0, 0.0, 0.0)``").
+
+The reference is one Blender for the whole project, whatever Blender runs the
+script, so a script builds the same tree on every Blender it targets. An
+extension takes the `blender_version_min` of its `blender_manifest.toml`,
+another project `[tool.nodebpy] blender` in its `pyproject.toml`, and
+`[tool.nodebpy] defaults` chooses another version than the minimum (defaults of
+5.3 for an extension that runs from 5.2). Without any, it is the Blender the
+classes are generated from. `with nodebpy.targets.defaults("5.3"):` sets it for
+the trees built inside.
+
+On Python 3.15 `UNSET` is the `sentinel` builtin (PEP 661), before it a
+one-member enum, and code reads the same on both: `value is UNSET` narrows the
+type, and `Unset` is its type for annotations.
 
 ```py
 from nodebpy import UNSET
