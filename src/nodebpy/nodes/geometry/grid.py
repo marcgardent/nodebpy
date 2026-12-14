@@ -2483,7 +2483,7 @@ class PruneGrid[T, TGrid](BaseNode):
         self,
         grid: InputAny = None,
         mode: InputMenu | Literal["Inactive", "Threshold", "SDF"] = "Threshold",
-        threshold: InputAny = 0.01,
+        threshold: InputAny = None,
         *,
         data_type: Literal["FLOAT", "INT", "BOOLEAN", "VECTOR"] = "FLOAT",
     ):
@@ -3201,7 +3201,7 @@ class SetGridBackground[T, TGrid](BaseNode):
     def __init__(
         self,
         grid: InputAny = None,
-        background: InputAny = 0.0,
+        background: InputAny = None,
         update_inactive: InputBoolean = False,
         *,
         data_type: Literal["FLOAT", "INT", "BOOLEAN", "VECTOR"] = "FLOAT",

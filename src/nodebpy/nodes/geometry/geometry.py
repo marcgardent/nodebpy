@@ -8204,7 +8204,7 @@ class SetSelection[T](BaseNode):
     def __init__(
         self,
         geometry: InputGeometry = None,
-        selection: InputAny = True,
+        selection: InputAny = None,
         *,
         domain: Literal["POINT", "EDGE", "FACE", "CURVE"] = "POINT",
         selection_type: Literal["BOOLEAN", "FLOAT"] = "BOOLEAN",
