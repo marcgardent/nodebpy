@@ -1,0 +1,8 @@
+# The add-on's own project: which Blender the editor checks against.
+[project]
+name = "my-addon"
+version = "0.1.0"
+requires-python = ">=3.13"
+
+[tool.ty.environment]
+extra-paths = ["stubs/blender-5.2"]

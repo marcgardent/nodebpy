@@ -66,14 +66,40 @@ checked today. A new line (5.4) is a new file, nothing else.
 
 The format could be the one Base Node uses, so that both projects read each other's catalogs.
 
-### 2. A checker: build once, check for every version
+### 2. A linter: stubs per version
+
+A nodebpy script can't be read like a `.bn` text: what it builds depends on its Python. But every
+node it builds goes through a typed call, and a type checker already reads every call. So the
+static check is ty (or pyright) run against nodebpy's API as it is on the target Blender:
+
+- `stubs/blender-5.2/nodebpy/...`: the API generated from the newest Blender, with what the 5.2
+  catalog lacks taken out: classes, `Literal` options, parameters. Shims that make nodebpy accept
+  a 5.3 spelling on 5.2 stay in.
+- The add-on's `pyproject.toml` picks the target, for the editor and for CI:
+
+  ```toml
+  [tool.nodebpy]
+  targets = ["5.2", "5.3"]          # what the add-on promises; nodebpy targets runs ty per version
+
+  [tool.ty.environment]
+  extra-paths = [".nodebpy/stubs/blender-5.2"]   # what the editor underlines, the oldest target
+  ```
+
+- `nodebpy.BLENDER`, the running Blender as `tuple[int, int]`, and a literal in each stub set,
+  so that `if nodebpy.BLENDER >= (5, 3):` hides a guarded branch from the 5.2 check.
+
+The editor then underlines `g.ConstructCurves()` or `mode="Both"` as the line is typed, against
+5.2, without running anything, and in every branch of the code. The proof of concept is in
+[targets-poc](targets-poc/README.md).
+
+### 3. A checker: build once, check for every version
 
 ```python
 from nodebpy import targets
 
 issues = targets.check(tree, ["5.2", "4.5"])
 # [Issue(node="Construct Curves", what="node", missing_in="5.2"),
-#  Issue(node="Set Grease Pencil Color", what="option mode='BOTH'", missing_in="5.2"), ...]
+#  Issue(node="Set Grease Pencil Color", what="option mode='Both'", missing_in="5.2"), ...]
 ```
 
 It reads a built `bpy` node tree, whoever built it (nodebpy, `to_python` output, a hand-made tree),
@@ -81,27 +107,24 @@ and reports every node, setting value, linked socket, unlinked socket away from 
 interface socket type and zone that a version lacks, all at once. And from the command line:
 
 ```bash
-nodebpy targets my_addon/trees.py --target 5.2 --target 4.5
+nodebpy targets --run my_addon/trees.py --target 5.2 --target 4.5
 ```
 
 (`nodebpy check` is taken: it checks that an asset library's build and dump agree.)
 
-runs the script headless in the Blender at hand, then checks each tree it built. Base Node checks
-its text without running it, since `.bn` is a closed language. A nodebpy script is any Python: its
-own functions, loops, other libraries, conditions on data. What it builds can't be read off the
-source, so it runs once, in one Blender, and the tree it leaves is checked for every version. The
-check reads nodes, settings and links only, so it takes a tree from anywhere: nodebpy, a hand-made
-tree, another add-on's `.blend`.
+runs the script headless in the Blender at hand, then checks each tree it built. It completes the
+linter where the source says too little: a value computed at run time (`mode=choice`, a `str`), the
+type of a link, known once the nodes exist. The check reads nodes, settings and links only, so it
+takes a tree from anywhere: nodebpy, a hand-made tree, another add-on's `.blend`.
 
 Limits:
 
-- Only the path that ran is checked. Under `if bpy.app.version >= (5, 3): ... else: ...` the 5.2
-  branch never builds in 5.3, so it is never checked; a tree that depends on scene data or
-  parameters is checked for the data it ran with.
+- Only the path that ran is checked: a branch the run didn't take (the linter does check it), or a
+  tree that depends on scene data, is checked for what ran.
 - It finds what a version lacks, not a node that behaves differently between two versions that
   both have it: that still takes a test run in that Blender.
 
-### 3. Errors at build time, from the data
+### 4. Errors at build time, from the data
 
 `TreeBuilder(target="5.2")`, or `with nodebpy.target("5.2"):`, makes the builder raise
 `NodeUnavailableError` at the user's line while building in 5.3, for anything 5.2 lacks. The same
@@ -109,7 +132,7 @@ lookup replaces the version branches written by hand in `builder/node.py` and `b
 and the message names the first version that has it: "Construct Curves needs Blender 5.3; this tree
 targets 5.2".
 
-### 4. Docs and code generation from the data
+### 5. Docs and code generation from the data
 
 With every catalog at hand, the generator knows, per node, setting value and input, the first
 version that has it. The reference docs say "New in Blender 5.3", and `to_python(tree, target="5.2")`
@@ -123,18 +146,21 @@ Each one is useful on its own and small enough to review.
 1. **Catalogs.** `gen/catalog.py`, the catalogs for 5.2 and 5.3, `targets/blender.json`, a CI step
    that checks they are up to date. No behaviour change. Tests: a catalog round trip, and that the
    5.3 catalog agrees with the generated classes.
-2. **`targets.check()` and `nodebpy targets`.** Tests: a tree using a node, an option and an input
+2. **Stubs per version, `nodebpy.BLENDER` and `nodebpy targets`.** Tests: a script using a node,
+   an option and an input 5.3 added is reported against 5.2 and not against 5.3; a guarded branch
+   isn't reported; a 5.3 spelling that nodebpy maps on 5.2 isn't reported.
+3. **`targets.check()` on a built tree**, for what the linter can't see. Tests: a tree using what
    5.3 added is reported for 5.2 and not for 5.3; a tree that fits both reports nothing.
-3. **Build-time target.** `TreeBuilder(target=...)` and the scope; the hand-written version branches
+4. **Build-time target.** `TreeBuilder(target=...)` and the scope; the hand-written version branches
    read the catalogs instead. Tests: the existing 5.2 suite keeps passing, plus a target test run in
    5.3.
-4. **Docs and `to_python(target=...)`.** "New in" notes in the reference, the warning in codegen.
-5. **4.5 LTS catalog.** Only a catalog: checks against 4.5 work although nodebpy does not run there.
+5. **Docs and `to_python(target=...)`.** "New in" notes in the reference, the warning in codegen.
+6. **4.5 LTS catalog.** Only a catalog: checks against 4.5 work although nodebpy does not run there.
 
 ## Bringing it to Brady
 
 1. The `UNSET` PR first, so the first contact is a fix he asked for (issues 251 and 340).
 2. A comment on issue 46: the data step it already agreed on, this design, and a working branch on
-   the fork with PRs 1 and 2, so he can try `nodebpy targets` on his own trees. Base Node is cited as
+   the fork with PRs 1 and 2, so he can see his editor underline a script against 5.2. Base Node is cited as
    where the design comes from.
 3. PR 1 upstream only once he agrees on the format.
