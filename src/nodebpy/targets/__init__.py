@@ -20,6 +20,25 @@ hand or leaves out too.
 :func:`divergences` compares the defaults of two versions: a value left to
 Blender (a setting not passed, an input left at ``UNSET``) differs from one
 to the other. ``nodebpy targets divergences 5.2 5.3`` prints them.
+
+A target is what one destination reads of a tree (``gltf.json``: Blender's
+glTF exporter). :func:`check` reads a built tree as that destination does and
+reports what it would not read::
+
+    issues = nodebpy.targets.check(material, "gltf")
+    # [Issue(what="link", name="PrincipledBSDF.roughness ← Math(NoiseTexture)", ...)]
+
+A project names its target once, in its ``pyproject.toml``, like a container
+image tag: the oldest Blender it supports and where its materials go::
+
+    [tool.nodebpy]
+    target = "blender@5.2-gltf"     # or "blender@5.2", or "gltf"
+
+Every material it builds is then checked as its ``with`` block ends, each
+issue a :class:`TargetWarning` at the line that builds the material. And
+``nodebpy stubs`` (:func:`install_stubs`) writes nodebpy's API narrowed to
+both in the project's environment, so the editor underlines what either lacks
+as the line is typed.
 """
 
 from __future__ import annotations
@@ -30,9 +49,23 @@ import re
 from dataclasses import dataclass
 from functools import cache
 from importlib.resources import files
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
-__all__ = ["Divergence", "catalog", "defaults", "divergences", "versions"]
+if TYPE_CHECKING:
+    from ._check import Issue, TargetWarning
+
+__all__ = [
+    "Divergence",
+    "Issue",
+    "TargetWarning",
+    "catalog",
+    "check",
+    "defaults",
+    "divergences",
+    "install_stubs",
+    "names",
+    "versions",
+]
 
 _FILE = re.compile(r"blender-(\d+)\.(\d+)\.json")
 
@@ -68,11 +101,74 @@ def catalog(version: tuple[int, int] | str) -> dict[str, Any]:
     return json.loads(entry.read_text())
 
 
+def names() -> list[str]:
+    """The targets a tree can be checked against: ``["gltf"]``."""
+    from ._target import names as _names
+
+    return _names()
+
+
+def check(tree, *targets: str) -> list[Issue]:
+    """The issues of ``tree`` against each of ``targets``: [] when it fits.
+
+    ``tree`` is a ``bpy`` node tree, a material or world, or a nodebpy
+    ``TreeBuilder``. The tree is read as the destination reads it, from its
+    output: a node nothing reads is not checked. An unknown target raises
+    ``ValueError`` naming those there are.
+    """
+    from ._check import check as _check
+
+    return _check(tree, *targets)
+
+
+def install_stubs(
+    target: str | None = None,
+    blender: tuple[int, int] | str | None = None,
+    *,
+    site=None,
+):
+    """Write nodebpy's API narrowed to Blender ``blender`` and to ``target``
+    as the stub-only package ``nodebpy-stubs`` in ``site`` (the running
+    environment's site-packages), which type checkers read ahead of nodebpy
+    with no configuration; returns its folder.
+
+    Left out, both come from the project in the current folder,
+    ``[tool.nodebpy] target = "blender@5.2-gltf"`` (an extension's
+    ``blender_version_min`` before the target's Blender). With neither, the
+    stubs are removed and ``None`` returned.
+
+    The editor then underlines a node, an input or a setting value the older
+    Blender has not, and one the target does not read."""
+    import sysconfig
+    from pathlib import Path
+
+    from . import _bake, _stubs
+
+    site = Path(site or sysconfig.get_path("purelib"))
+    if target is None and blender is None:
+        here = Path.cwd().resolve()
+        target = _bake.target(here)[1]
+        blender = _bake.minimum(here)
+    version = _version(blender) if blender is not None else None
+    if target is None and version is None:
+        _stubs.remove(site)
+        return None
+    return _stubs.install(target, version, site)
+
+
+def __getattr__(name: str):
+    if name in ("Issue", "TargetWarning"):
+        from . import _check
+
+        return getattr(_check, name)
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+
+
 def defaults(version: tuple[int, int] | str):
     """A context manager: trees built inside take the defaults of Blender
     ``version`` for every parameter their script leaves out, over what the
     project declares (``[tool.nodebpy] defaults``, the extension's
-    ``blender_version_min``, ``[tool.nodebpy] blender``)::
+    ``blender_version_min``, the Blender of ``[tool.nodebpy] target``)::
 
         with nodebpy.targets.defaults("5.3"), g.tree():
             ...
@@ -143,16 +239,32 @@ def add_parser(sub) -> None:
             "divergences: list the defaults that differ between Blender "
             "versions, the values a script leaves to Blender (a setting not "
             "passed, an input left at UNSET) getting another value on one "
-            "of them. Exits with 1 when there are some."
+            "of them. Exits with 1 when there are some. names: the variants "
+            "a project's [tool.nodebpy] target can name (blender@5.2-gltf)."
         ),
     )
-    parser.add_argument("what", choices=["divergences", "versions"])
+    parser.add_argument("what", choices=["divergences", "names", "versions"])
     parser.add_argument(
         "versions", nargs="*", help="Blender versions to compare (5.2 5.3)"
+    )
+    sub.add_parser(
+        "stubs",
+        help="Narrow nodebpy to the project's Blender and target, for the editor.",
+        description=(
+            "Write nodebpy's API narrowed to the target the project in the "
+            'current folder declares ([tool.nodebpy] target = "gltf" in '
+            "pyproject.toml) as the stub-only package nodebpy-stubs in this "
+            "environment: the editor then underlines what the target loses. "
+            "Removes them when the project declares no target. Run it again "
+            "after updating nodebpy."
+        ),
     )
 
 
 def run(args: argparse.Namespace) -> None:
+    if args.what == "names":
+        print("\n".join(names()))
+        return
     if args.what == "versions":
         print("\n".join(f"{major}.{minor}" for major, minor in versions()))
         return
@@ -166,3 +278,14 @@ def run(args: argparse.Namespace) -> None:
     print(f"{len(found)} default value divergences between {', '.join(chosen)}")
     if found:
         raise SystemExit(1)
+
+
+def run_stubs(args: argparse.Namespace) -> None:
+    try:
+        path = install_stubs()
+    except ValueError as error:
+        raise SystemExit(str(error)) from None
+    if path is None:
+        print("No [tool.nodebpy] target here: no nodebpy stubs.")
+    else:
+        print(f"nodebpy narrowed to the project, in {path}")

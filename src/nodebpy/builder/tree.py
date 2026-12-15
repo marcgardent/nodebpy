@@ -1779,7 +1779,11 @@ class TreeBuilder[TreeT: NodeTree]:
         # project declares it, or the one the classes are generated from
         from ..targets import _bake
 
-        self._defaults_version = _bake.reference(_bake.caller_file())
+        # where the tree is built from: its project may declare a target
+        self._built_at = _bake.caller()
+        self._defaults_version = _bake.reference(
+            self._built_at[0] if self._built_at is not None else None
+        )
         if isinstance(tree, str):
             existing = bpy.data.node_groups.get(tree) if clear else None
             if existing is not None and existing.bl_idname == tree_type:
@@ -2061,6 +2065,14 @@ class TreeBuilder[TreeT: NodeTree]:
         return self
 
     def __exit__(self, *args: object) -> None:
+        self._close()
+        built_at = getattr(self, "_built_at", None)
+        if args[0] is None and built_at is not None:
+            from ..targets._check import warn_built
+
+            warn_built(self, *built_at)
+
+    def _close(self) -> None:
         if _muted.has_pending(self.tree):
             # Menu defaults first: their items don't propagate through a
             # muted link. Then mute, before splitting or arranging moves links.

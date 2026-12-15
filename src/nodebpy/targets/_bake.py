@@ -8,17 +8,21 @@ tree on every Blender it targets. The reference is, by precedence:
 2. ``[tool.nodebpy] defaults = "5.3"`` in the project's ``pyproject.toml``;
 3. ``blender_version_min`` in the project's ``blender_manifest.toml``, the
    oldest Blender an extension supports;
-4. ``[tool.nodebpy] blender = "5.2"`` in the project's ``pyproject.toml``, the
-   oldest Blender a project that is not an extension supports;
+4. the Blender of the project's target, ``[tool.nodebpy] target =
+   "blender@5.2-gltf"`` in its ``pyproject.toml``: the oldest Blender a
+   project that is not an extension supports;
 5. the Blender the node classes are generated from.
 
 The project is the nearest folder above the file that builds the tree holding
-a ``pyproject.toml`` or a ``blender_manifest.toml``. A version without a
+a ``pyproject.toml`` or a ``blender_manifest.toml``. Its ``[tool.nodebpy]
+target`` names, like a container image tag, the oldest Blender it supports and
+where its materials go (:func:`target`). A version without a
 catalog falls back on the oldest catalog after it, else the newest.
 """
 
 from __future__ import annotations
 
+import re
 import sys
 import tomllib
 from collections.abc import Generator
@@ -68,18 +72,24 @@ def _with_catalog(version: Version) -> Version:
     return later[0] if later else known[-1]
 
 
-def caller_file() -> Path | None:
-    """The first file outside nodebpy on the call stack: the script building
-    the tree."""
+def caller() -> tuple[Path, int] | None:
+    """The first file outside nodebpy on the call stack, and the line it is
+    at: the script building the tree."""
     frame = sys._getframe(1)
     while frame is not None:
         name = frame.f_code.co_filename
         if not name.startswith("<"):
             path = Path(name).resolve()
             if _PACKAGE not in path.parents:
-                return path
+                return path, frame.f_lineno
         frame = frame.f_back
     return None
+
+
+def caller_file() -> Path | None:
+    """The script building the tree: see :func:`caller`."""
+    found = caller()
+    return found[0] if found is not None else None
 
 
 def _toml(path: Path) -> dict[str, Any]:
@@ -90,25 +100,68 @@ def _toml(path: Path) -> dict[str, Any]:
 
 
 @cache
-def declared(folder: Path) -> Version | None:
-    """The reference the project holding ``folder`` declares, if any."""
+def project(folder: Path) -> tuple[dict[str, Any], dict[str, Any]]:
+    """The ``[tool.nodebpy]`` table and the ``blender_manifest.toml`` of the
+    project holding ``folder``: the nearest folder above with either file."""
     for directory in (folder, *folder.parents):
         pyproject = directory / "pyproject.toml"
         manifest = directory / "blender_manifest.toml"
-        table = (
-            _toml(pyproject).get("tool", {}).get("nodebpy", {})
-            if pyproject.is_file()
-            else {}
-        )
-        if "defaults" in table:
-            return _parse(str(table["defaults"]))
-        if manifest.is_file() and "blender_version_min" in (data := _toml(manifest)):
-            return _parse(str(data["blender_version_min"]))
-        if "blender" in table:
-            return _parse(str(table["blender"]))
         if pyproject.is_file() or manifest.is_file():
-            return None
-    return None
+            table = (
+                _toml(pyproject).get("tool", {}).get("nodebpy", {})
+                if pyproject.is_file()
+                else {}
+            )
+            return table, _toml(manifest) if manifest.is_file() else {}
+    return {}, {}
+
+
+@cache
+def declared(folder: Path) -> Version | None:
+    """The reference the project holding ``folder`` declares, if any."""
+    table, manifest = project(folder)
+    if "defaults" in table:
+        return _parse(str(table["defaults"]))
+    if "blender_version_min" in manifest:
+        return _parse(str(manifest["blender_version_min"]))
+    return target(folder)[0]
+
+
+def minimum(folder: Path) -> Version | None:
+    """The oldest Blender the project holding ``folder`` supports: its
+    extension's ``blender_version_min``, else its target's Blender."""
+    manifest = project(folder)[1]
+    if "blender_version_min" in manifest:
+        return _parse(str(manifest["blender_version_min"]))
+    return target(folder)[0]
+
+
+_TARGET = re.compile(
+    r"blender@(?P<version>\d+\.\d+)(?:-(?P<variant>\w+))?|(?P<alone>\w+)"
+)
+
+
+def parse_target(text: str) -> tuple[Version | None, str | None]:
+    """``"blender@5.2-gltf"`` → ``((5, 2), "gltf")``: a Blender, a variant,
+    or both, like a container image tag."""
+    found = _TARGET.fullmatch(text)
+    if found is None:
+        raise ValueError(
+            f"target {text!r}: write blender@5.2-gltf, blender@5.2 or gltf"
+        )
+    version = found["version"]
+    return (
+        _parse(version) if version else None,
+        found["variant"] or found["alone"],
+    )
+
+
+def target(folder: Path) -> tuple[Version | None, str | None]:
+    """The target the project holding ``folder`` declares, ``[tool.nodebpy]
+    target = "blender@5.2-gltf"``: the oldest Blender it supports, and where
+    every material it builds goes."""
+    declared = project(folder)[0].get("target")
+    return parse_target(str(declared)) if declared is not None else (None, None)
 
 
 def reference(file: Path | None) -> Version:

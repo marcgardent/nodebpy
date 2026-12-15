@@ -120,3 +120,152 @@ def default_tree():
 
 default_tree()
 ```
+
+### The oldest Blender, in the editor
+
+A project that supports more than one Blender says which is the oldest, in its
+`pyproject.toml` (an extension's `blender_version_min` says the same):
+
+```toml
+[tool.nodebpy]
+target = "blender@5.2"
+```
+
+`nodebpy stubs`, run once in the project's environment and again after
+updating nodebpy, writes nodebpy's API less what Blender 5.2 lacks as
+`nodebpy-stubs`, a stub-only package type checkers (ty, Pyright, Pylance) read
+ahead of nodebpy with no configuration. The editor then underlines a call 5.2
+can't run:
+
+```python
+import nodebpy
+from nodebpy import geometry as g
+
+with g.tree("Old and new"):
+    g.GetGridNames()                       # a node 5.3 added
+    g.SetGreasePencilColor(mode="Both")    # a menu value 5.3 added
+    g.CurveToMesh(miter_scale=True)        # an input 5.3 added
+    g.SetGreasePencilColor(mode="Stroke")  # fine: nodebpy maps it onto 5.2
+    if nodebpy.BLENDER >= (5, 3):
+        g.GetGridNames()                   # fine: guarded
+```
+
+`nodebpy.BLENDER` is the Blender running; the stubs type it as the oldest
+Blender, so a branch guarded by it is read as the newer Blender's. A guard on
+`bpy.app.version` works at run time but the editor can't read it.
+
+## A project whose materials go to glTF
+
+Blender's glTF exporter does not read every shader node: it turns a Principled
+BSDF, image textures, normal maps and a few patterns into a glTF material, and
+drops what it can't translate, a Noise Texture on a roughness or a Math node
+between two textures, with at most a warning. A project whose materials go to
+glTF says so in the same target, like a container image tag
+(`image:version-variant`), the oldest Blender then the destination:
+
+```toml
+[tool.nodebpy]
+target = "blender@5.2-gltf"
+```
+
+`target = "gltf"` alone names the destination only.
+
+From that line on, what glTF would lose shows twice, with nothing else to
+write: in the editor as the line is typed, and as the material is built.
+`nodebpy stubs` narrows the API to both.
+
+### In the editor
+
+As for the oldest Blender, once and again after updating nodebpy, in the
+project's environment:
+
+```bash
+nodebpy stubs
+```
+
+It writes nodebpy's API less what glTF does not read as `nodebpy-stubs`, a
+stub-only package type checkers read ahead of nodebpy with no configuration.
+In this file, the editor (ty, Pyright, Pylance) underlines the second material,
+not the first:
+
+```python
+import bpy
+
+from nodebpy import shader as s
+
+paint = bpy.data.images.new("Paint", 8, 8)
+
+with s.material("Fine"):
+    t = s.ImageTexture(s.UVMap(), image=paint, extension="MIRROR")
+    s.MaterialOutput(s.PrincipledBSDF(base_color=t.o.color, roughness=t.o.alpha))
+
+with s.material("Lossy"):
+    s.NoiseTexture()
+    t = s.ImageTexture(s.UVMap(), image=paint, extension="CLIP")
+    s.MaterialOutput(s.PrincipledBSDF(ior=t.o.alpha, subsurface_weight=0.5))
+    s.Mapping.normal(s.UVMap())
+```
+
+```text
+materials.py:12:5: Module `nodebpy.nodes.shader` has no member `NoiseTexture`
+materials.py:13:48: Argument to `ImageTexture.__init__` is incorrect: Expected `Literal["REPEAT", "EXTEND", "MIRROR"] | Unset`, found `Literal["CLIP"]`
+materials.py:14:39: Argument to `PrincipledBSDF.__init__` is incorrect: Expected `float | Unset`, found `FloatSocket`
+materials.py:14:54: Argument to `PrincipledBSDF.__init__` is incorrect: Expected `Unset`, found `float`
+materials.py:15:5: Class `Mapping` has no attribute `normal`
+```
+
+- a node glTF has not is not in `nodebpy.shader`;
+- a setting value it refuses is not in the setting's `Literal`, and a class
+  method that sets one (`Mapping.normal`) is gone;
+- an input it reads only as a value (`ior`, `sheen_weight`) takes a value, not
+  a socket; one it reads only at its default (`subsurface_weight`, `thin_wall`)
+  takes nothing.
+
+When the project declares no target, `nodebpy stubs` removes them.
+
+### As the material is built
+
+A type can't say what a link is made of: that a roughness is a texture times a
+constant, or an alpha a clip of a texture's alpha. So each material the
+project builds is also read as the exporter reads it when its `with` block
+ends, and each issue is a `nodebpy.targets.TargetWarning` at the line that
+builds the material, in Blender's console or the test run:
+
+```text
+materials.py:11: TargetWarning: Lossy: link 'PrincipledBSDF.ior ← ImageTexture(UVMap)' outside target 'gltf' (node 'Principled BSDF')
+materials.py:11: TargetWarning: Lossy: link 'PrincipledBSDF.subsurface_weight ← constant' outside target 'gltf' (node 'Principled BSDF')
+materials.py:11: TargetWarning: Lossy: link 'ImageTexture.extension ← CLIP' outside target 'gltf' (node 'Image Texture')
+```
+
+The project's tests fail on one with
+`filterwarnings = ["error::nodebpy.targets.TargetWarning"]` in
+`[tool.pytest.ini_options]`.
+
+### Checking any material
+
+`nodebpy.targets.check` reads any material the same way, however it was built:
+by nodebpy, by hand, or loaded from a `.blend`. It takes a material, a node
+tree or a `TreeBuilder`, and returns the issues:
+
+```python
+from nodebpy import targets
+
+for issue in targets.check(bpy.data.materials["Rusty"], "gltf"):
+    print(issue)
+# Rusty: node 'NoiseTexture' outside target 'gltf' (node 'Noise Texture')
+# Rusty: link 'PrincipledBSDF.roughness ← NoiseTexture' outside target 'gltf' (node 'Principled BSDF')
+```
+
+A target is what one destination reads of a tree, one file each in
+`nodebpy/targets/` (`gltf.json`); `nodebpy targets names` lists them. The check
+follows the links from the Material Output, through reroutes and into node
+groups, so a node nothing reads is not reported. Each issue names the node
+where it is (`group/Node` inside a group).
+
+Beyond the nodes it knows, the exporter reads patterns: a texture times a
+constant, a channel of a texture, an alpha clip (`round(alpha)`,
+`alpha > 0.5`), the unlit and anisotropy node setups it writes on import, and
+the inputs of a `glTF Material Output` group (occlusion, volume, iridescence).
+The rules are checked against Blender's exporter: each case of
+`tests/data/gltf_cases.json` is exported, and what the rules accept must reach
+the glTF.

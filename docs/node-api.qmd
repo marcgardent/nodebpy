@@ -65,7 +65,8 @@ docstring gives each value in the Blender the classes are generated from
 The reference is one Blender for the whole project, whatever Blender runs the
 script, so a script builds the same tree on every Blender it targets. An
 extension takes the `blender_version_min` of its `blender_manifest.toml`,
-another project `[tool.nodebpy] blender` in its `pyproject.toml`, and
+another project the Blender of its target in its `pyproject.toml`
+(`[tool.nodebpy] target = "blender@5.2-gltf"`), and
 `[tool.nodebpy] defaults` chooses another version than the minimum (defaults of
 5.3 for an extension that runs from 5.2). Without any, it is the Blender the
 classes are generated from. `with nodebpy.targets.defaults("5.3"):` sets it for

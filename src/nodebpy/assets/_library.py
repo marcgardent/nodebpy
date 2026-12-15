@@ -2030,7 +2030,14 @@ def _parse_args(argv: list[str] | None = None):
     )
 
     args = parser.parse_args(argv)
-    if args.command not in ("plot", "textconv", "lookup", "skill", "targets"):
+    if args.command not in (
+        "plot",
+        "textconv",
+        "lookup",
+        "skill",
+        "targets",
+        "stubs",
+    ):
         # Fill positionals and flags from the nearest pyproject's
         # [tool.nodebpy.assets] table; explicit arguments always win.
         apply_config(args)
@@ -2083,7 +2090,8 @@ def _build_command(args) -> None:
 
 def main(argv: list[str] | None = None) -> None:  # pragma: no cover - CLI wrapper
     """CLI entry point for the ``dump``, ``build``, ``ensure``, ``check``,
-    ``plot``, ``textconv``, ``lookup``, ``skill`` and ``targets`` subcommands."""
+    ``plot``, ``textconv``, ``lookup``, ``skill``, ``targets`` and ``stubs``
+    subcommands."""
     args = _parse_args(argv)
     if args.command == "lookup":
         from nodebpy import _lookup
@@ -2093,6 +2101,10 @@ def main(argv: list[str] | None = None) -> None:  # pragma: no cover - CLI wrapp
         from nodebpy import targets
 
         targets.run(args)
+    elif args.command == "stubs":
+        from nodebpy import targets
+
+        targets.run_stubs(args)
     elif args.command == "skill":
         from nodebpy import _skill
 
