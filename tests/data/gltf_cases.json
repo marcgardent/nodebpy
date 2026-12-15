@@ -1,0 +1,2408 @@
+{
+ "about": "Materials checked against the gltf target, and against Blender's glTF exporter by tests/test_targets_gltf.py. Each case is a nodebpy `script` that builds a material of the case's name. `issues` are what nodebpy.targets.check(material, 'gltf') reports. `gltf` is what the exported material shows: `path` is there, `!path` is not, `path=value` equals it; `mesh.` names an attribute of the mesh, `sampler.` a field of its first sampler, `json.` the whole file. `gltf_warnings` are what the exporter warns about it, each a part of its message: a warning not listed fails the case. An accepted case shows what reached the glTF, a refused one what was lost. The cases come from Base Node's conformance/gltf-cases.json (gen/gltf_cases.py).",
+ "images": [
+  "Paint",
+  "Dirt",
+  "Normal"
+ ],
+ "cases": [
+  {
+   "name": "base_texture",
+   "issues": [],
+   "gltf": [
+    "pbrMetallicRoughness.baseColorTexture",
+    "!pbrMetallicRoughness.baseColorFactor"
+   ],
+   "script": [
+    "import bpy",
+    "",
+    "from nodebpy import shader as s",
+    "",
+    "with s.material(\"base_texture\") as tree:",
+    "    principled_bsdf = s.PrincipledBSDF(",
+    "        s.ImageTexture(vector=s.UVMap(), image=bpy.data.images.get(\"Paint\")).o.color",
+    "    )",
+    "    _material_output = s.MaterialOutput(principled_bsdf)"
+   ]
+  },
+  {
+   "name": "base_times_constant",
+   "issues": [],
+   "gltf": [
+    "pbrMetallicRoughness.baseColorTexture",
+    "pbrMetallicRoughness.baseColorFactor=[0.8, 0.5, 0.5, 1.0]"
+   ],
+   "script": [
+    "import bpy",
+    "",
+    "from nodebpy import shader as s",
+    "",
+    "with s.material(\"base_times_constant\") as tree:",
+    "    mix = s.Mix.color(",
+    "        a=(0.8, 0.5, 0.5, 1.0),",
+    "        b=s.ImageTexture(vector=s.UVMap(), image=bpy.data.images.get(\"Paint\")).o.color,",
+    "        blend_type=\"MULTIPLY\",",
+    "    )",
+    "    _material_output = s.MaterialOutput(s.PrincipledBSDF(mix.o.result_color))"
+   ]
+  },
+  {
+   "name": "base_times_constant_factor_one",
+   "issues": [],
+   "gltf": [
+    "pbrMetallicRoughness.baseColorTexture",
+    "pbrMetallicRoughness.baseColorFactor=[0.8, 0.5, 0.5, 1.0]"
+   ],
+   "script": [
+    "import bpy",
+    "",
+    "from nodebpy import shader as s",
+    "",
+    "with s.material(\"base_times_constant_factor_one\") as tree:",
+    "    mix = s.Mix.color(",
+    "        a=(0.8, 0.5, 0.5, 1.0),",
+    "        b=s.ImageTexture(vector=s.UVMap(), image=bpy.data.images.get(\"Paint\")).o.color,",
+    "        blend_type=\"MULTIPLY\",",
+    "    )",
+    "    _material_output = s.MaterialOutput(s.PrincipledBSDF(mix.o.result_color))"
+   ]
+  },
+  {
+   "name": "base_times_attribute",
+   "issues": [],
+   "gltf": [
+    "pbrMetallicRoughness.baseColorTexture",
+    "mesh.COLOR_0"
+   ],
+   "script": [
+    "import bpy",
+    "",
+    "from nodebpy import shader as s",
+    "",
+    "with s.material(\"base_times_attribute\") as tree:",
+    "    mix = s.Mix.color(",
+    "        a=s.ColorAttribute().o.color,",
+    "        b=s.ImageTexture(vector=s.UVMap(), image=bpy.data.images.get(\"Paint\")).o.color,",
+    "        blend_type=\"MULTIPLY\",",
+    "    )",
+    "    _material_output = s.MaterialOutput(s.PrincipledBSDF(mix.o.result_color))"
+   ]
+  },
+  {
+   "name": "base_mix_of_numbers",
+   "issues": [
+    "PrincipledBSDF.base_color ← Mix(ColorAttribute, ImageTexture)"
+   ],
+   "gltf": [
+    "!mesh.COLOR_0"
+   ],
+   "gltf_warnings": [
+    "The active Vertex Color will not be exported"
+   ],
+   "script": [
+    "import bpy",
+    "",
+    "from nodebpy import shader as s",
+    "",
+    "with s.material(\"base_mix_of_numbers\") as tree:",
+    "    color_attribute = s.ColorAttribute()",
+    "    mix = s.Mix.float(",
+    "        b=s.ImageTexture(vector=s.UVMap(), image=bpy.data.images.get(\"Paint\")).o.color,",
+    "        blend_type=\"MULTIPLY\",",
+    "    )",
+    "    a_float = next(i for i in mix.node.inputs if i.identifier == \"A_Float\")",
+    "    tree.tree.links.new(color_attribute.node.outputs[\"Color\"], a_float)",
+    "    _material_output = s.MaterialOutput(s.PrincipledBSDF(mix.o.result_float))"
+   ]
+  },
+  {
+   "name": "base_vector_math",
+   "issues": [
+    "PrincipledBSDF.base_color ← VectorMath(ImageTexture)"
+   ],
+   "gltf": [
+    "pbrMetallicRoughness.baseColorTexture",
+    "!pbrMetallicRoughness.baseColorFactor"
+   ],
+   "script": [
+    "import bpy",
+    "",
+    "from nodebpy import shader as s",
+    "",
+    "with s.material(\"base_vector_math\") as tree:",
+    "    vector_math = s.VectorMath.scale(",
+    "        s.ImageTexture(vector=s.UVMap(), image=bpy.data.images.get(\"Paint\")).o.color,",
+    "        0.5,",
+    "    )",
+    "    _material_output = s.MaterialOutput(s.PrincipledBSDF(vector_math.o.vector))"
+   ]
+  },
+  {
+   "name": "base_math",
+   "issues": [
+    "PrincipledBSDF.base_color ← Math(ImageTexture)"
+   ],
+   "gltf": [
+    "!pbrMetallicRoughness.baseColorFactor"
+   ],
+   "script": [
+    "import bpy",
+    "",
+    "from nodebpy import shader as s",
+    "",
+    "with s.material(\"base_math\") as tree:",
+    "    principled_bsdf = s.PrincipledBSDF(",
+    "        s.ImageTexture(vector=s.UVMap(), image=bpy.data.images.get(\"Paint\")).o.alpha",
+    "        * 0.5",
+    "    )",
+    "    _material_output = s.MaterialOutput(principled_bsdf)"
+   ]
+  },
+  {
+   "name": "base_two_textures",
+   "issues": [
+    "PrincipledBSDF.base_color ← Mix(ImageTexture, ImageTexture)"
+   ],
+   "gltf": [
+    "!json.textures.1"
+   ],
+   "script": [
+    "import bpy",
+    "",
+    "from nodebpy import shader as s",
+    "",
+    "with s.material(\"base_two_textures\") as tree:",
+    "    mix = s.Mix.color(",
+    "        a=s.ImageTexture(vector=s.UVMap(), image=bpy.data.images.get(\"Paint\")).o.color,",
+    "        b=s.ImageTexture(vector=s.UVMap(), image=bpy.data.images.get(\"Dirt\")).o.color,",
+    "        blend_type=\"MULTIPLY\",",
+    "    )",
+    "    _material_output = s.MaterialOutput(s.PrincipledBSDF(mix.o.result_color))"
+   ]
+  },
+  {
+   "name": "rough_times_constant",
+   "issues": [],
+   "gltf": [
+    "pbrMetallicRoughness.metallicRoughnessTexture",
+    "pbrMetallicRoughness.roughnessFactor=0.4"
+   ],
+   "script": [
+    "import bpy",
+    "",
+    "from nodebpy import shader as s",
+    "",
+    "with s.material(\"rough_times_constant\") as tree:",
+    "    principled_bsdf = s.PrincipledBSDF(",
+    "        roughness=s.ImageTexture(",
+    "            vector=s.UVMap(), image=bpy.data.images.get(\"Paint\")",
+    "        ).o.alpha",
+    "        * 0.4",
+    "    )",
+    "    _material_output = s.MaterialOutput(principled_bsdf)"
+   ]
+  },
+  {
+   "name": "rough_channel",
+   "issues": [],
+   "gltf": [
+    "pbrMetallicRoughness.metallicRoughnessTexture"
+   ],
+   "script": [
+    "import bpy",
+    "",
+    "from nodebpy import shader as s",
+    "",
+    "with s.material(\"rough_channel\") as tree:",
+    "    separate_color = s.SeparateColor(",
+    "        s.ImageTexture(vector=s.UVMap(), image=bpy.data.images.get(\"Paint\")).o.color",
+    "    )",
+    "    _material_output = s.MaterialOutput(",
+    "        s.PrincipledBSDF(roughness=separate_color.o.green)",
+    "    )"
+   ]
+  },
+  {
+   "name": "rough_vector_math",
+   "issues": [
+    "PrincipledBSDF.roughness ← VectorMath(ImageTexture)"
+   ],
+   "gltf": [
+    "pbrMetallicRoughness.metallicRoughnessTexture",
+    "!pbrMetallicRoughness.roughnessFactor"
+   ],
+   "script": [
+    "import bpy",
+    "",
+    "from nodebpy import shader as s",
+    "",
+    "with s.material(\"rough_vector_math\") as tree:",
+    "    vector_math = s.VectorMath.scale(",
+    "        s.ImageTexture(vector=s.UVMap(), image=bpy.data.images.get(\"Paint\")).o.color,",
+    "        0.4,",
+    "    )",
+    "    _material_output = s.MaterialOutput(",
+    "        s.PrincipledBSDF(roughness=vector_math.o.vector)",
+    "    )"
+   ]
+  },
+  {
+   "name": "rough_mix",
+   "issues": [
+    "PrincipledBSDF.roughness ← Mix(ImageTexture)"
+   ],
+   "gltf": [
+    "pbrMetallicRoughness.metallicRoughnessTexture",
+    "!pbrMetallicRoughness.roughnessFactor"
+   ],
+   "script": [
+    "import bpy",
+    "",
+    "from nodebpy import shader as s",
+    "",
+    "with s.material(\"rough_mix\") as tree:",
+    "    mix = s.Mix.float(",
+    "        a=0.4,",
+    "        b=s.ImageTexture(vector=s.UVMap(), image=bpy.data.images.get(\"Paint\")).o.alpha,",
+    "        blend_type=\"MULTIPLY\",",
+    "    )",
+    "    _material_output = s.MaterialOutput(s.PrincipledBSDF(roughness=mix.o.result_float))"
+   ]
+  },
+  {
+   "name": "rough_constants",
+   "issues": [],
+   "gltf": [
+    "pbrMetallicRoughness.roughnessFactor=0.2",
+    "pbrMetallicRoughness.baseColorFactor=[0.5, 0.0, 0.5, 1.0]"
+   ],
+   "script": [
+    "from nodebpy import shader as s",
+    "",
+    "with s.material(\"rough_constants\") as tree:",
+    "    principled_bsdf = s.PrincipledBSDF(",
+    "        base_color=s.Mix.color(",
+    "            0.5, (1.0, 0.0, 0.0, 1.0), (0.0, 0.0, 1.0, 1.0)",
+    "        ).o.result_color,",
+    "        roughness=s.Math.multiply(value_001=0.4),",
+    "    )",
+    "    _material_output = s.MaterialOutput(principled_bsdf)"
+   ]
+  },
+  {
+   "name": "channel_of_a_constant",
+   "issues": [
+    "SeparateColor.color ← constant"
+   ],
+   "gltf": [
+    "!pbrMetallicRoughness.roughnessFactor"
+   ],
+   "script": [
+    "from nodebpy import shader as s",
+    "",
+    "with s.material(\"channel_of_a_constant\") as tree:",
+    "    _material_output = s.MaterialOutput(",
+    "        s.PrincipledBSDF(roughness=s.SeparateColor((0.2, 0.4, 0.6, 1.0)).o.green)",
+    "    )"
+   ]
+  },
+  {
+   "name": "alpha_round",
+   "issues": [],
+   "gltf": [
+    "alphaMode=MASK",
+    "!alphaCutoff"
+   ],
+   "gltf_warnings": [
+    "More than one shader node tex image used for a texture"
+   ],
+   "script": [
+    "import bpy",
+    "",
+    "from nodebpy import shader as s",
+    "",
+    "with s.material(\"alpha_round\") as tree:",
+    "    image_texture = s.ImageTexture(vector=s.UVMap(), image=bpy.data.images.get(\"Paint\"))",
+    "    _material_output = s.MaterialOutput(",
+    "        s.PrincipledBSDF(",
+    "            base_color=image_texture.o.color, alpha=image_texture.o.alpha.round()",
+    "        )",
+    "    )"
+   ]
+  },
+  {
+   "name": "alpha_greater",
+   "issues": [],
+   "gltf": [
+    "alphaMode=MASK",
+    "alphaCutoff=0.3"
+   ],
+   "gltf_warnings": [
+    "More than one shader node tex image used for a texture"
+   ],
+   "script": [
+    "import bpy",
+    "",
+    "from nodebpy import shader as s",
+    "",
+    "with s.material(\"alpha_greater\") as tree:",
+    "    image_texture = s.ImageTexture(vector=s.UVMap(), image=bpy.data.images.get(\"Paint\"))",
+    "    principled_bsdf = s.PrincipledBSDF(",
+    "        base_color=image_texture.o.color,",
+    "        alpha=s.Math.greater_than(image_texture.o.alpha, 0.3),",
+    "    )",
+    "    _material_output = s.MaterialOutput(principled_bsdf)"
+   ]
+  },
+  {
+   "name": "alpha_greater_or_equal",
+   "issues": [],
+   "gltf": [
+    "alphaMode=MASK",
+    "alphaCutoff=0.3"
+   ],
+   "gltf_warnings": [
+    "More than one shader node tex image used for a texture"
+   ],
+   "script": [
+    "import bpy",
+    "",
+    "from nodebpy import shader as s",
+    "",
+    "with s.material(\"alpha_greater_or_equal\") as tree:",
+    "    image_texture = s.ImageTexture(vector=s.UVMap(), image=bpy.data.images.get(\"Paint\"))",
+    "    principled_bsdf = s.PrincipledBSDF(",
+    "        base_color=image_texture.o.color,",
+    "        alpha=1.0 - s.Math.less_than(image_texture.o.alpha, 0.3),",
+    "    )",
+    "    _material_output = s.MaterialOutput(principled_bsdf)"
+   ]
+  },
+  {
+   "name": "alpha_greater_by_operator",
+   "issues": [],
+   "gltf": [
+    "alphaMode=MASK",
+    "alphaCutoff=0.3"
+   ],
+   "gltf_warnings": [
+    "More than one shader node tex image used for a texture"
+   ],
+   "script": [
+    "import bpy",
+    "",
+    "from nodebpy import shader as s",
+    "",
+    "with s.material(\"alpha_greater_by_operator\") as tree:",
+    "    image_texture = s.ImageTexture(vector=s.UVMap(), image=bpy.data.images.get(\"Paint\"))",
+    "    principled_bsdf = s.PrincipledBSDF(",
+    "        base_color=image_texture.o.color,",
+    "        alpha=s.Math.greater_than(image_texture.o.alpha, 0.3),",
+    "    )",
+    "    _material_output = s.MaterialOutput(principled_bsdf)"
+   ]
+  },
+  {
+   "name": "alpha_greater_or_equal_by_operator",
+   "issues": [],
+   "gltf": [
+    "alphaMode=MASK",
+    "alphaCutoff=0.3"
+   ],
+   "gltf_warnings": [
+    "More than one shader node tex image used for a texture"
+   ],
+   "script": [
+    "import bpy",
+    "",
+    "from nodebpy import shader as s",
+    "",
+    "with s.material(\"alpha_greater_or_equal_by_operator\") as tree:",
+    "    image_texture = s.ImageTexture(vector=s.UVMap(), image=bpy.data.images.get(\"Paint\"))",
+    "    principled_bsdf = s.PrincipledBSDF(",
+    "        base_color=image_texture.o.color,",
+    "        alpha=1.0 - s.Math.less_than(image_texture.o.alpha, 0.3),",
+    "    )",
+    "    _material_output = s.MaterialOutput(principled_bsdf)"
+   ]
+  },
+  {
+   "name": "alpha_less_by_operator",
+   "issues": [
+    "PrincipledBSDF.alpha ← Math(ImageTexture)"
+   ],
+   "gltf": [
+    "alphaMode=BLEND",
+    "!alphaCutoff"
+   ],
+   "gltf_warnings": [
+    "More than one shader node tex image used for a texture"
+   ],
+   "script": [
+    "import bpy",
+    "",
+    "from nodebpy import shader as s",
+    "",
+    "with s.material(\"alpha_less_by_operator\") as tree:",
+    "    image_texture = s.ImageTexture(vector=s.UVMap(), image=bpy.data.images.get(\"Paint\"))",
+    "    principled_bsdf = s.PrincipledBSDF(",
+    "        base_color=image_texture.o.color,",
+    "        alpha=s.Math.less_than(image_texture.o.alpha, 0.3),",
+    "    )",
+    "    _material_output = s.MaterialOutput(principled_bsdf)"
+   ]
+  },
+  {
+   "name": "alpha_less",
+   "issues": [
+    "PrincipledBSDF.alpha ← Math(ImageTexture)"
+   ],
+   "gltf": [
+    "alphaMode=BLEND",
+    "!alphaCutoff"
+   ],
+   "gltf_warnings": [
+    "More than one shader node tex image used for a texture"
+   ],
+   "script": [
+    "import bpy",
+    "",
+    "from nodebpy import shader as s",
+    "",
+    "with s.material(\"alpha_less\") as tree:",
+    "    image_texture = s.ImageTexture(vector=s.UVMap(), image=bpy.data.images.get(\"Paint\"))",
+    "    principled_bsdf = s.PrincipledBSDF(",
+    "        base_color=image_texture.o.color,",
+    "        alpha=s.Math.less_than(image_texture.o.alpha, 0.3),",
+    "    )",
+    "    _material_output = s.MaterialOutput(principled_bsdf)"
+   ]
+  },
+  {
+   "name": "alpha_of_a_texture_cutoff",
+   "issues": [
+    "PrincipledBSDF.alpha ← Math(ImageTexture, ImageTexture)"
+   ],
+   "gltf": [
+    "!alphaCutoff"
+   ],
+   "gltf_warnings": [
+    "More than one shader node tex image used for a texture"
+   ],
+   "script": [
+    "import bpy",
+    "",
+    "from nodebpy import shader as s",
+    "",
+    "with s.material(\"alpha_of_a_texture_cutoff\") as tree:",
+    "    image_texture = s.ImageTexture(vector=s.UVMap(), image=bpy.data.images.get(\"Paint\"))",
+    "    principled_bsdf = s.PrincipledBSDF(",
+    "        base_color=image_texture.o.color,",
+    "        alpha=s.Math.greater_than(image_texture.o.alpha, image_texture.o.alpha),",
+    "    )",
+    "    _material_output = s.MaterialOutput(principled_bsdf)"
+   ]
+  },
+  {
+   "name": "vertex_alpha",
+   "issues": [],
+   "gltf": [
+    "mesh.COLOR_0",
+    "alphaMode=BLEND"
+   ],
+   "script": [
+    "from nodebpy import shader as s",
+    "",
+    "with s.material(\"vertex_alpha\") as tree:",
+    "    color_attribute = s.ColorAttribute()",
+    "    _material_output = s.MaterialOutput(",
+    "        s.PrincipledBSDF(",
+    "            base_color=color_attribute.o.color, alpha=color_attribute.o.alpha",
+    "        )",
+    "    )"
+   ]
+  },
+  {
+   "name": "vertex_alpha_alone",
+   "issues": [
+    "PrincipledBSDF.alpha ← ColorAttribute"
+   ],
+   "gltf": [
+    "!mesh.COLOR_0"
+   ],
+   "gltf_warnings": [
+    "Vertex Color alpha without color"
+   ],
+   "script": [
+    "from nodebpy import shader as s",
+    "",
+    "with s.material(\"vertex_alpha_alone\") as tree:",
+    "    _material_output = s.MaterialOutput(",
+    "        s.PrincipledBSDF(alpha=s.ColorAttribute().o.alpha)",
+    "    )"
+   ]
+  },
+  {
+   "name": "attribute_of_geometry",
+   "issues": [],
+   "gltf": [
+    "mesh.COLOR_0"
+   ],
+   "script": [
+    "from nodebpy import shader as s",
+    "",
+    "with s.material(\"attribute_of_geometry\") as tree:",
+    "    _material_output = s.MaterialOutput(",
+    "        s.PrincipledBSDF(s.Attribute(attribute_name=\"Col\").o.color)",
+    "    )"
+   ]
+  },
+  {
+   "name": "attribute_of_object",
+   "issues": [
+    "Attribute.attribute_type ← OBJECT"
+   ],
+   "gltf": [
+    "!mesh.COLOR_0"
+   ],
+   "gltf_warnings": [
+    "The active Vertex Color will not be exported"
+   ],
+   "script": [
+    "from nodebpy import shader as s",
+    "",
+    "with s.material(\"attribute_of_object\") as tree:",
+    "    _material_output = s.MaterialOutput(",
+    "        s.PrincipledBSDF(",
+    "            s.Attribute(attribute_type=\"OBJECT\", attribute_name=\"Col\").o.color",
+    "        )",
+    "    )"
+   ]
+  },
+  {
+   "name": "mapping_around_z",
+   "issues": [],
+   "gltf": [
+    "pbrMetallicRoughness.baseColorTexture.extensions.KHR_texture_transform.rotation=0.3"
+   ],
+   "script": [
+    "import bpy",
+    "",
+    "from nodebpy import shader as s",
+    "",
+    "with s.material(\"mapping_around_z\") as tree:",
+    "    image_texture = s.ImageTexture(",
+    "        vector=s.Mapping(",
+    "            vector=s.UVMap(), rotation=(0.0, 0.0, 0.3), scale=(2.0, 2.0, 1.0)",
+    "        ),",
+    "        image=bpy.data.images.get(\"Paint\"),",
+    "    )",
+    "    _material_output = s.MaterialOutput(s.PrincipledBSDF(image_texture.o.color))"
+   ]
+  },
+  {
+   "name": "mapping_around_x",
+   "issues": [
+    "Mapping.rotation ← constant"
+   ],
+   "gltf": [
+    "pbrMetallicRoughness.baseColorTexture",
+    "!pbrMetallicRoughness.baseColorTexture.extensions"
+   ],
+   "gltf_warnings": [
+    "non-zero rotations in the X/Y direction"
+   ],
+   "script": [
+    "import bpy",
+    "",
+    "from nodebpy import shader as s",
+    "",
+    "with s.material(\"mapping_around_x\") as tree:",
+    "    image_texture = s.ImageTexture(",
+    "        vector=s.Mapping(vector=s.UVMap(), rotation=(0.3, 0.0, 0.0)),",
+    "        image=bpy.data.images.get(\"Paint\"),",
+    "    )",
+    "    _material_output = s.MaterialOutput(s.PrincipledBSDF(image_texture.o.color))"
+   ]
+  },
+  {
+   "name": "mapping_of_normals",
+   "issues": [
+    "Mapping.vector_type ← NORMAL"
+   ],
+   "gltf": [
+    "pbrMetallicRoughness.baseColorTexture",
+    "!pbrMetallicRoughness.baseColorTexture.extensions"
+   ],
+   "gltf_warnings": [
+    "had type NORMAL"
+   ],
+   "script": [
+    "import bpy",
+    "",
+    "from nodebpy import shader as s",
+    "",
+    "with s.material(\"mapping_of_normals\") as tree:",
+    "    image_texture = s.ImageTexture(",
+    "        vector=s.Mapping.normal(s.UVMap(), scale=(2.0, 2.0, 1.0)),",
+    "        image=bpy.data.images.get(\"Paint\"),",
+    "    )",
+    "    _material_output = s.MaterialOutput(s.PrincipledBSDF(image_texture.o.color))"
+   ]
+  },
+  {
+   "name": "image_mirror_closest",
+   "issues": [],
+   "gltf": [
+    "sampler.wrapS=33648",
+    "sampler.magFilter=9728"
+   ],
+   "script": [
+    "import bpy",
+    "",
+    "from nodebpy import shader as s",
+    "",
+    "with s.material(\"image_mirror_closest\") as tree:",
+    "    image_texture = s.ImageTexture(",
+    "        vector=s.UVMap(),",
+    "        image=bpy.data.images.get(\"Paint\"),",
+    "        interpolation=\"Closest\",",
+    "        extension=\"MIRROR\",",
+    "    )",
+    "    _material_output = s.MaterialOutput(s.PrincipledBSDF(image_texture.o.color))"
+   ]
+  },
+  {
+   "name": "image_clip",
+   "issues": [
+    "ImageTexture.extension ← CLIP"
+   ],
+   "gltf": [
+    "sampler.wrapS=33071"
+   ],
+   "script": [
+    "import bpy",
+    "",
+    "from nodebpy import shader as s",
+    "",
+    "with s.material(\"image_clip\") as tree:",
+    "    principled_bsdf = s.PrincipledBSDF(",
+    "        s.ImageTexture(",
+    "            vector=s.UVMap(), image=bpy.data.images.get(\"Paint\"), extension=\"CLIP\"",
+    "        ).o.color",
+    "    )",
+    "    _material_output = s.MaterialOutput(principled_bsdf)"
+   ]
+  },
+  {
+   "name": "image_cubic",
+   "issues": [
+    "ImageTexture.interpolation ← Cubic"
+   ],
+   "gltf": [
+    "sampler.magFilter=9729"
+   ],
+   "script": [
+    "import bpy",
+    "",
+    "from nodebpy import shader as s",
+    "",
+    "with s.material(\"image_cubic\") as tree:",
+    "    image_texture = s.ImageTexture(",
+    "        vector=s.UVMap(), image=bpy.data.images.get(\"Paint\"), interpolation=\"Cubic\"",
+    "    )",
+    "    _material_output = s.MaterialOutput(s.PrincipledBSDF(image_texture.o.color))"
+   ]
+  },
+  {
+   "name": "image_box",
+   "issues": [
+    "ImageTexture.projection ← BOX"
+   ],
+   "gltf": [
+    "pbrMetallicRoughness.baseColorTexture",
+    "!pbrMetallicRoughness.baseColorTexture.extensions"
+   ],
+   "script": [
+    "import bpy",
+    "",
+    "from nodebpy import shader as s",
+    "",
+    "with s.material(\"image_box\") as tree:",
+    "    principled_bsdf = s.PrincipledBSDF(",
+    "        s.ImageTexture(",
+    "            vector=s.UVMap(), image=bpy.data.images.get(\"Paint\"), projection=\"BOX\"",
+    "        ).o.color",
+    "    )",
+    "    _material_output = s.MaterialOutput(principled_bsdf)"
+   ]
+  },
+  {
+   "name": "normal_map",
+   "issues": [],
+   "gltf": [
+    "normalTexture.scale=0.8"
+   ],
+   "script": [
+    "import bpy",
+    "",
+    "from nodebpy import shader as s",
+    "",
+    "with s.material(\"normal_map\") as tree:",
+    "    normal_map = s.NormalMap(",
+    "        color=s.ImageTexture(",
+    "            vector=s.UVMap(), image=bpy.data.images.get(\"Normal\")",
+    "        ).o.color,",
+    "        strength=0.8,",
+    "    )",
+    "    _material_output = s.MaterialOutput(s.PrincipledBSDF(normal=normal_map))"
+   ]
+  },
+  {
+   "name": "normal_map_directx",
+   "issues": [
+    "NormalMap.convention ← DIRECTX"
+   ],
+   "gltf": [
+    "normalTexture",
+    "!normalTexture.extensions"
+   ],
+   "script": [
+    "import bpy",
+    "",
+    "from nodebpy import shader as s",
+    "",
+    "with s.material(\"normal_map_directx\") as tree:",
+    "    normal_map = s.NormalMap(",
+    "        color=s.ImageTexture(",
+    "            vector=s.UVMap(), image=bpy.data.images.get(\"Normal\")",
+    "        ).o.color,",
+    "        convention=\"DIRECTX\",",
+    "    )",
+    "    _material_output = s.MaterialOutput(s.PrincipledBSDF(normal=normal_map))"
+   ]
+  },
+  {
+   "name": "normal_map_object",
+   "issues": [
+    "NormalMap.space ← OBJECT"
+   ],
+   "gltf": [
+    "normalTexture",
+    "!normalTexture.extensions"
+   ],
+   "script": [
+    "import bpy",
+    "",
+    "from nodebpy import shader as s",
+    "",
+    "with s.material(\"normal_map_object\") as tree:",
+    "    normal_map = s.NormalMap(",
+    "        color=s.ImageTexture(",
+    "            vector=s.UVMap(), image=bpy.data.images.get(\"Normal\")",
+    "        ).o.color,",
+    "        space=\"OBJECT\",",
+    "    )",
+    "    _material_output = s.MaterialOutput(s.PrincipledBSDF(normal=normal_map))"
+   ]
+  },
+  {
+   "name": "anisotropy_constants",
+   "issues": [],
+   "gltf": [
+    "extensions.KHR_materials_anisotropy.anisotropyStrength=0.5"
+   ],
+   "script": [
+    "from nodebpy import shader as s",
+    "",
+    "with s.material(\"anisotropy_constants\") as tree:",
+    "    _material_output = s.MaterialOutput(",
+    "        s.PrincipledBSDF(anisotropic=0.5, anisotropic_rotation=0.25)",
+    "    )"
+   ]
+  },
+  {
+   "name": "anisotropy_gray",
+   "issues": [],
+   "gltf": [
+    "extensions.KHR_materials_anisotropy.anisotropyTexture"
+   ],
+   "gltf_warnings": [
+    "More than one shader node tex image used for a texture"
+   ],
+   "script": [
+    "import bpy",
+    "",
+    "from nodebpy import shader as s",
+    "",
+    "with s.material(\"anisotropy_gray\") as tree:",
+    "    principled_bsdf = s.PrincipledBSDF(",
+    "        anisotropic=s.ImageTexture(",
+    "            vector=s.UVMap(), image=bpy.data.images.get(\"Paint\")",
+    "        ).o.color,",
+    "        anisotropic_rotation=0.25,",
+    "    )",
+    "    _material_output = s.MaterialOutput(principled_bsdf)"
+   ]
+  },
+  {
+   "name": "anisotropy_pattern",
+   "issues": [],
+   "gltf": [
+    "extensions.KHR_materials_anisotropy.anisotropyTexture",
+    "extensions.KHR_materials_anisotropy.anisotropyStrength=0.7",
+    "extensions.KHR_materials_anisotropy.anisotropyRotation=0.1"
+   ],
+   "script": [
+    "import math",
+    "",
+    "import bpy",
+    "",
+    "from nodebpy import shader as s",
+    "",
+    "with s.material(\"anisotropy_pattern\") as tree:",
+    "    vector_math = s.VectorMath.multiply_add(",
+    "        s.ImageTexture(vector=s.UVMap(), image=bpy.data.images.get(\"Paint\")).o.color,",
+    "        (2.0, 2.0, 1.0),",
+    "        (-1.0, -1.0, 0.0),",
+    "    )",
+    "    principled_bsdf = s.PrincipledBSDF(",
+    "        anisotropic=vector_math.o.vector.z * 0.7,",
+    "        anisotropic_rotation=(",
+    "            vector_math.o.vector.y.atan2(vector_math.o.vector.x) + 0.1",
+    "        )",
+    "        / math.tau,",
+    "        tangent=s.Tangent(\"UV_MAP\"),",
+    "    )",
+    "    _material_output = s.MaterialOutput(principled_bsdf)"
+   ]
+  },
+  {
+   "name": "anisotropy_without_tangent",
+   "issues": [
+    "PrincipledBSDF.anisotropic ← Math(SeparateXYZ)",
+    "PrincipledBSDF.anisotropic_rotation ← Math(Math)"
+   ],
+   "gltf": [
+    "!extensions.KHR_materials_anisotropy.anisotropyRotation"
+   ],
+   "gltf_warnings": [
+    "More than one shader node tex image used for a texture"
+   ],
+   "script": [
+    "import math",
+    "",
+    "import bpy",
+    "",
+    "from nodebpy import shader as s",
+    "",
+    "with s.material(\"anisotropy_without_tangent\") as tree:",
+    "    vector_math = s.VectorMath.multiply_add(",
+    "        s.ImageTexture(vector=s.UVMap(), image=bpy.data.images.get(\"Paint\")).o.color,",
+    "        (2.0, 2.0, 1.0),",
+    "        (-1.0, -1.0, 0.0),",
+    "    )",
+    "    principled_bsdf = s.PrincipledBSDF(",
+    "        anisotropic=vector_math.o.vector.z * 0.7,",
+    "        anisotropic_rotation=(",
+    "            vector_math.o.vector.y.atan2(vector_math.o.vector.x) + 0.1",
+    "        )",
+    "        / math.tau,",
+    "    )",
+    "    _material_output = s.MaterialOutput(principled_bsdf)"
+   ]
+  },
+  {
+   "name": "anisotropy_of_two_separates",
+   "issues": [
+    "PrincipledBSDF.anisotropic ← Math(SeparateXYZ)",
+    "PrincipledBSDF.anisotropic_rotation ← Math(Math)"
+   ],
+   "gltf": [
+    "!extensions.KHR_materials_anisotropy.anisotropyRotation"
+   ],
+   "gltf_warnings": [
+    "More than one shader node tex image used for a texture"
+   ],
+   "script": [
+    "import math",
+    "",
+    "import bpy",
+    "",
+    "from nodebpy import shader as s",
+    "",
+    "with s.material(\"anisotropy_of_two_separates\") as tree:",
+    "    vector_math = s.VectorMath.multiply_add(",
+    "        s.ImageTexture(vector=s.UVMap(), image=bpy.data.images.get(\"Paint\")).o.color,",
+    "        (2.0, 2.0, 1.0),",
+    "        (-1.0, -1.0, 0.0),",
+    "    )",
+    "    math_1 = (",
+    "        s.SeparateXYZ(vector_math.o.vector).o.y.atan2(",
+    "            s.SeparateXYZ(vector_math.o.vector).o.x",
+    "        )",
+    "        + 0.1",
+    "    )",
+    "    principled_bsdf = s.PrincipledBSDF(",
+    "        anisotropic=s.SeparateXYZ(vector_math.o.vector).o.z * 0.7,",
+    "        anisotropic_rotation=math_1 / math.tau,",
+    "        tangent=s.Tangent(\"UV_MAP\"),",
+    "    )",
+    "    _material_output = s.MaterialOutput(principled_bsdf)"
+   ]
+  },
+  {
+   "name": "tangent_radial",
+   "issues": [
+    "Tangent.direction_type ← RADIAL"
+   ],
+   "gltf": [],
+   "script": [
+    "from nodebpy import shader as s",
+    "",
+    "with s.material(\"tangent_radial\") as tree:",
+    "    _material_output = s.MaterialOutput(",
+    "        s.PrincipledBSDF(tangent=s.Tangent(), anisotropic=0.5)",
+    "    )"
+   ]
+  },
+  {
+   "name": "unlit",
+   "issues": [],
+   "gltf": [
+    "extensions.KHR_materials_unlit",
+    "pbrMetallicRoughness.baseColorTexture"
+   ],
+   "script": [
+    "import bpy",
+    "",
+    "from nodebpy import shader as s",
+    "",
+    "with s.material(\"unlit\") as tree:",
+    "    mix_shader = s.MixShader(",
+    "        factor=s.LightPath().o.is_camera_ray,",
+    "        shader=s.TransparentBSDF(),",
+    "        shader_001=s.Emission(",
+    "            s.ImageTexture(vector=s.UVMap(), image=bpy.data.images.get(\"Paint\")).o.color",
+    "        ),",
+    "    )",
+    "    _material_output = s.MaterialOutput(mix_shader)"
+   ]
+  },
+  {
+   "name": "unlit_by_key",
+   "issues": [],
+   "gltf": [
+    "extensions.KHR_materials_unlit",
+    "pbrMetallicRoughness.baseColorTexture"
+   ],
+   "script": [
+    "import bpy",
+    "",
+    "from nodebpy import shader as s",
+    "",
+    "with s.material(\"unlit_by_key\") as tree:",
+    "    mix_shader = s.MixShader(",
+    "        factor=s.LightPath().o.is_camera_ray,",
+    "        shader=s.TransparentBSDF(),",
+    "        shader_001=s.Emission(",
+    "            s.ImageTexture(vector=s.UVMap(), image=bpy.data.images.get(\"Paint\")).o.color",
+    "        ),",
+    "    )",
+    "    _material_output = s.MaterialOutput(mix_shader)"
+   ]
+  },
+  {
+   "name": "unlit_by_identifier",
+   "issues": [],
+   "gltf": [
+    "extensions.KHR_materials_unlit",
+    "pbrMetallicRoughness.baseColorTexture"
+   ],
+   "script": [
+    "import bpy",
+    "",
+    "from nodebpy import shader as s",
+    "",
+    "with s.material(\"unlit_by_identifier\") as tree:",
+    "    mix_shader = s.MixShader(",
+    "        factor=s.LightPath().o.is_camera_ray,",
+    "        shader=s.TransparentBSDF(),",
+    "        shader_001=s.Emission(",
+    "            s.ImageTexture(vector=s.UVMap(), image=bpy.data.images.get(\"Paint\")).o.color",
+    "        ),",
+    "    )",
+    "    _material_output = s.MaterialOutput(mix_shader)"
+   ]
+  },
+  {
+   "name": "unlit_attribute",
+   "issues": [],
+   "gltf": [
+    "extensions.KHR_materials_unlit",
+    "mesh.COLOR_0"
+   ],
+   "script": [
+    "from nodebpy import shader as s",
+    "",
+    "with s.material(\"unlit_attribute\") as tree:",
+    "    mix_shader = s.MixShader(",
+    "        factor=s.LightPath().o.is_camera_ray,",
+    "        shader=s.TransparentBSDF(),",
+    "        shader_001=s.Emission(s.ColorAttribute().o.color),",
+    "    )",
+    "    _material_output = s.MaterialOutput(mix_shader)"
+   ]
+  },
+  {
+   "name": "unlit_background",
+   "issues": [],
+   "gltf": [
+    "extensions.KHR_materials_unlit",
+    "pbrMetallicRoughness.baseColorTexture",
+    "mesh.COLOR_0"
+   ],
+   "script": [
+    "import bpy",
+    "",
+    "from nodebpy import shader as s",
+    "",
+    "with s.material(\"unlit_background\") as tree:",
+    "    mix = s.Mix.color(",
+    "        a=s.ColorAttribute().o.color,",
+    "        b=s.ImageTexture(vector=s.UVMap(), image=bpy.data.images.get(\"Paint\")).o.color,",
+    "        blend_type=\"MULTIPLY\",",
+    "    )",
+    "    _material_output = s.MaterialOutput(s.Background(mix.o.result_color))"
+   ]
+  },
+  {
+   "name": "emission_attribute",
+   "issues": [
+    "Emission.color ← ColorAttribute"
+   ],
+   "gltf": [
+    "!mesh.COLOR_0"
+   ],
+   "gltf_warnings": [
+    "The active Vertex Color will not be exported"
+   ],
+   "script": [
+    "from nodebpy import shader as s",
+    "",
+    "with s.material(\"emission_attribute\") as tree:",
+    "    _material_output = s.MaterialOutput(s.Emission(s.ColorAttribute().o.color))"
+   ]
+  },
+  {
+   "name": "emission_strength",
+   "issues": [],
+   "gltf": [
+    "emissiveTexture",
+    "extensions.KHR_materials_emissive_strength.emissiveStrength=3.0"
+   ],
+   "script": [
+    "import bpy",
+    "",
+    "from nodebpy import shader as s",
+    "",
+    "with s.material(\"emission_strength\") as tree:",
+    "    principled_bsdf = s.PrincipledBSDF(",
+    "        emission_color=s.ImageTexture(",
+    "            vector=s.UVMap(), image=bpy.data.images.get(\"Paint\")",
+    "        ).o.color,",
+    "        emission_strength=3.0,",
+    "    )",
+    "    _material_output = s.MaterialOutput(principled_bsdf)"
+   ]
+  },
+  {
+   "name": "unlit_blend",
+   "issues": [],
+   "gltf": [
+    "extensions.KHR_materials_unlit",
+    "alphaMode=BLEND"
+   ],
+   "gltf_warnings": [
+    "More than one shader node tex image used for a texture"
+   ],
+   "script": [
+    "import bpy",
+    "",
+    "from nodebpy import shader as s",
+    "",
+    "with s.material(\"unlit_blend\") as tree:",
+    "    image_texture = s.ImageTexture(vector=s.UVMap(), image=bpy.data.images.get(\"Paint\"))",
+    "    mix_shader = s.MixShader(",
+    "        factor=s.LightPath().o.is_camera_ray,",
+    "        shader=s.TransparentBSDF(),",
+    "        shader_001=s.Emission(image_texture.o.color),",
+    "    )",
+    "    mix_shader_1 = s.MixShader(",
+    "        factor=image_texture.o.alpha, shader=s.TransparentBSDF(), shader_001=mix_shader",
+    "    )",
+    "    _material_output = s.MaterialOutput(mix_shader_1)"
+   ]
+  },
+  {
+   "name": "unlit_clip",
+   "issues": [],
+   "gltf": [
+    "extensions.KHR_materials_unlit",
+    "alphaMode=MASK"
+   ],
+   "gltf_warnings": [
+    "More than one shader node tex image used for a texture"
+   ],
+   "script": [
+    "import bpy",
+    "",
+    "from nodebpy import shader as s",
+    "",
+    "with s.material(\"unlit_clip\") as tree:",
+    "    image_texture = s.ImageTexture(vector=s.UVMap(), image=bpy.data.images.get(\"Paint\"))",
+    "    mix_shader = s.MixShader(",
+    "        factor=s.LightPath().o.is_camera_ray,",
+    "        shader=s.TransparentBSDF(),",
+    "        shader_001=s.Emission(image_texture.o.color),",
+    "    )",
+    "    mix_shader_1 = s.MixShader(",
+    "        factor=image_texture.o.alpha.round(),",
+    "        shader=s.TransparentBSDF(),",
+    "        shader_001=mix_shader,",
+    "    )",
+    "    _material_output = s.MaterialOutput(mix_shader_1)"
+   ]
+  },
+  {
+   "name": "transparent_over_principled",
+   "issues": [
+    "MixShader(ImageTexture, TransparentBSDF, PrincipledBSDF)",
+    "TransparentBSDF"
+   ],
+   "gltf": [
+    "pbrMetallicRoughness.baseColorTexture",
+    "!alphaMode"
+   ],
+   "script": [
+    "import bpy",
+    "",
+    "from nodebpy import shader as s",
+    "",
+    "with s.material(\"transparent_over_principled\") as tree:",
+    "    image_texture = s.ImageTexture(vector=s.UVMap(), image=bpy.data.images.get(\"Paint\"))",
+    "    mix_shader = s.MixShader(",
+    "        factor=image_texture.o.alpha,",
+    "        shader=s.TransparentBSDF(),",
+    "        shader_001=s.PrincipledBSDF(image_texture.o.color),",
+    "    )",
+    "    _material_output = s.MaterialOutput(mix_shader)"
+   ]
+  },
+  {
+   "name": "transparent_over_emission",
+   "issues": [
+    "MixShader(ImageTexture, TransparentBSDF, Emission)",
+    "TransparentBSDF"
+   ],
+   "gltf": [
+    "!alphaMode",
+    "!extensions"
+   ],
+   "script": [
+    "import bpy",
+    "",
+    "from nodebpy import shader as s",
+    "",
+    "with s.material(\"transparent_over_emission\") as tree:",
+    "    image_texture = s.ImageTexture(vector=s.UVMap(), image=bpy.data.images.get(\"Paint\"))",
+    "    mix_shader = s.MixShader(",
+    "        factor=image_texture.o.alpha,",
+    "        shader=s.TransparentBSDF(),",
+    "        shader_001=s.Emission(image_texture.o.color),",
+    "    )",
+    "    _material_output = s.MaterialOutput(mix_shader)"
+   ]
+  },
+  {
+   "name": "light_path_swapped",
+   "issues": [
+    "MixShader(LightPath, Emission, TransparentBSDF)",
+    "LightPath",
+    "TransparentBSDF"
+   ],
+   "gltf": [
+    "!extensions"
+   ],
+   "script": [
+    "import bpy",
+    "",
+    "from nodebpy import shader as s",
+    "",
+    "with s.material(\"light_path_swapped\") as tree:",
+    "    mix_shader = s.MixShader(",
+    "        factor=s.LightPath().o.is_camera_ray,",
+    "        shader=s.Emission(",
+    "            s.ImageTexture(vector=s.UVMap(), image=bpy.data.images.get(\"Paint\")).o.color",
+    "        ),",
+    "        shader_001=s.TransparentBSDF(),",
+    "    )",
+    "    _material_output = s.MaterialOutput(mix_shader)"
+   ]
+  },
+  {
+   "name": "transparent_alone",
+   "issues": [
+    "TransparentBSDF",
+    "MaterialOutput.surface ← TransparentBSDF"
+   ],
+   "gltf": [
+    "!pbrMetallicRoughness"
+   ],
+   "script": [
+    "from nodebpy import shader as s",
+    "",
+    "with s.material(\"transparent_alone\") as tree:",
+    "    _material_output = s.MaterialOutput(s.TransparentBSDF())"
+   ]
+  },
+  {
+   "name": "thickness",
+   "issues": [
+    "MaterialOutput.thickness ← ImageTexture(UVMap)"
+   ],
+   "gltf": [
+    "extensions.KHR_materials_transmission",
+    "!extensions.KHR_materials_volume"
+   ],
+   "script": [
+    "import bpy",
+    "",
+    "from nodebpy import shader as s",
+    "",
+    "with s.material(\"thickness\") as tree:",
+    "    _material_output = s.MaterialOutput(",
+    "        surface=s.PrincipledBSDF(transmission_weight=1.0),",
+    "        thickness=s.ImageTexture(",
+    "            vector=s.UVMap(), image=bpy.data.images.get(\"Paint\")",
+    "        ).o.alpha,",
+    "    )"
+   ]
+  },
+  {
+   "name": "displacement",
+   "issues": [
+    "MaterialOutput.displacement ← NormalMap(ImageTexture)"
+   ],
+   "gltf": [
+    "!normalTexture"
+   ],
+   "script": [
+    "import bpy",
+    "",
+    "from nodebpy import shader as s",
+    "",
+    "with s.material(\"displacement\") as tree:",
+    "    normal_map = s.NormalMap(",
+    "        color=s.ImageTexture(",
+    "            vector=s.UVMap(), image=bpy.data.images.get(\"Normal\")",
+    "        ).o.color",
+    "    )",
+    "    _material_output = s.MaterialOutput(",
+    "        surface=s.PrincipledBSDF(), displacement=normal_map",
+    "    )"
+   ]
+  },
+  {
+   "name": "group",
+   "issues": [],
+   "gltf": [
+    "pbrMetallicRoughness.baseColorTexture",
+    "pbrMetallicRoughness.baseColorFactor=[0.8, 0.5, 0.5, 1.0]"
+   ],
+   "script": [
+    "import bpy",
+    "from bpy.types import ShaderNodeTree",
+    "",
+    "from nodebpy import TreeBuilder",
+    "from nodebpy import shader as s",
+    "from nodebpy.builder import CustomShaderGroup",
+    "",
+    "",
+    "class Tinted(CustomShaderGroup):",
+    "    _name = \"tinted\"",
+    "",
+    "    def _build_group(self, tree: TreeBuilder[ShaderNodeTree]) -> None:",
+    "        c_ = tree.inputs.color(\"c\", (0.0, 0.0, 0.0, 1.0))",
+    "        color = tree.outputs.color(\"Color\", (0.0, 0.0, 0.0, 1.0))",
+    "",
+    "        mix = s.Mix.color(a=(0.8, 0.5, 0.5, 1.0), b=c_, blend_type=\"MULTIPLY\")",
+    "",
+    "        mix.o.result_color >> color",
+    "",
+    "",
+    "with s.material(\"group\") as tree:",
+    "    principled_bsdf = s.PrincipledBSDF(",
+    "        Tinted(",
+    "            c=s.ImageTexture(",
+    "                vector=s.UVMap(), image=bpy.data.images.get(\"Paint\")",
+    "            ).o.color",
+    "        )",
+    "    )",
+    "    _material_output = s.MaterialOutput(principled_bsdf)"
+   ]
+  },
+  {
+   "name": "group_vector_math",
+   "issues": [
+    "PrincipledBSDF.base_color ← VectorMath(ImageTexture)"
+   ],
+   "gltf": [
+    "pbrMetallicRoughness.baseColorTexture",
+    "!pbrMetallicRoughness.baseColorFactor"
+   ],
+   "script": [
+    "import bpy",
+    "from bpy.types import ShaderNodeTree",
+    "",
+    "from nodebpy import TreeBuilder",
+    "from nodebpy import shader as s",
+    "from nodebpy.builder import CustomShaderGroup",
+    "",
+    "",
+    "class Darker(CustomShaderGroup):",
+    "    _name = \"darker\"",
+    "",
+    "    def _build_group(self, tree: TreeBuilder[ShaderNodeTree]) -> None:",
+    "        c_ = tree.inputs.color(\"c\", (0.0, 0.0, 0.0, 1.0))",
+    "        color = tree.outputs.color(\"Color\", (0.0, 0.0, 0.0, 1.0))",
+    "",
+    "        vector_math = s.VectorMath.scale(c_, 0.5)",
+    "",
+    "        vector_math >> color",
+    "",
+    "",
+    "with s.material(\"group_vector_math\") as tree:",
+    "    principled_bsdf = s.PrincipledBSDF(",
+    "        Darker(",
+    "            c=s.ImageTexture(",
+    "                vector=s.UVMap(), image=bpy.data.images.get(\"Paint\")",
+    "            ).o.color",
+    "        )",
+    "    )",
+    "    _material_output = s.MaterialOutput(principled_bsdf)"
+   ]
+  },
+  {
+   "name": "group_shader",
+   "issues": [],
+   "gltf": [
+    "pbrMetallicRoughness.metallicRoughnessTexture",
+    "pbrMetallicRoughness.roughnessFactor=0.4"
+   ],
+   "script": [
+    "import bpy",
+    "from bpy.types import ShaderNodeTree",
+    "",
+    "from nodebpy import TreeBuilder",
+    "from nodebpy import shader as s",
+    "from nodebpy.builder import CustomShaderGroup",
+    "",
+    "",
+    "class Rough(CustomShaderGroup):",
+    "    _name = \"rough\"",
+    "",
+    "    def _build_group(self, tree: TreeBuilder[ShaderNodeTree]) -> None:",
+    "        r = tree.inputs.float(\"r\", 0.3)",
+    "        shader = tree.outputs.shader(\"Shader\")",
+    "",
+    "        principled_bsdf = s.PrincipledBSDF(roughness=r)",
+    "",
+    "        principled_bsdf >> shader",
+    "",
+    "",
+    "with s.material(\"group_shader\") as tree:",
+    "    _material_output = (",
+    "        Rough(",
+    "            r=s.ImageTexture(",
+    "                vector=s.UVMap(), image=bpy.data.images.get(\"Paint\")",
+    "            ).o.alpha",
+    "            * 0.4",
+    "        )",
+    "        >> s.MaterialOutput()",
+    "    )"
+   ]
+  },
+  {
+   "name": "group_shader_refused",
+   "issues": [
+    "PrincipledBSDF.roughness ← VectorMath(ImageTexture)"
+   ],
+   "gltf": [
+    "pbrMetallicRoughness.metallicRoughnessTexture",
+    "!pbrMetallicRoughness.roughnessFactor"
+   ],
+   "script": [
+    "import bpy",
+    "from bpy.types import ShaderNodeTree",
+    "",
+    "from nodebpy import TreeBuilder",
+    "from nodebpy import shader as s",
+    "from nodebpy.builder import CustomShaderGroup",
+    "",
+    "",
+    "class Rough(CustomShaderGroup):",
+    "    _name = \"rough\"",
+    "",
+    "    def _build_group(self, tree: TreeBuilder[ShaderNodeTree]) -> None:",
+    "        r = tree.inputs.float(\"r\", 0.3)",
+    "        shader = tree.outputs.shader(\"Shader\")",
+    "",
+    "        principled_bsdf = s.PrincipledBSDF(roughness=r)",
+    "",
+    "        principled_bsdf >> shader",
+    "",
+    "",
+    "with s.material(\"group_shader_refused\") as tree:",
+    "    vector_math = s.VectorMath.scale(",
+    "        s.ImageTexture(vector=s.UVMap(), image=bpy.data.images.get(\"Paint\")).o.color,",
+    "        0.4,",
+    "    )",
+    "    _material_output = Rough(r=vector_math.o.vector) >> s.MaterialOutput()"
+   ]
+  },
+  {
+   "name": "group_default",
+   "issues": [],
+   "gltf": [
+    "pbrMetallicRoughness.roughnessFactor=0.3"
+   ],
+   "script": [
+    "from bpy.types import ShaderNodeTree",
+    "",
+    "from nodebpy import TreeBuilder",
+    "from nodebpy import shader as s",
+    "from nodebpy.builder import CustomShaderGroup",
+    "",
+    "",
+    "class Rough(CustomShaderGroup):",
+    "    _name = \"rough\"",
+    "",
+    "    def _build_group(self, tree: TreeBuilder[ShaderNodeTree]) -> None:",
+    "        r = tree.inputs.float(\"r\", 0.3)",
+    "        shader = tree.outputs.shader(\"Shader\")",
+    "",
+    "        principled_bsdf = s.PrincipledBSDF(roughness=r)",
+    "",
+    "        principled_bsdf >> shader",
+    "",
+    "",
+    "with s.material(\"group_default\") as tree:",
+    "    _material_output = Rough() >> s.MaterialOutput()"
+   ]
+  },
+  {
+   "name": "group_value_linked",
+   "issues": [],
+   "gltf": [
+    "pbrMetallicRoughness.roughnessFactor=0.3"
+   ],
+   "script": [
+    "from bpy.types import ShaderNodeTree",
+    "",
+    "from nodebpy import TreeBuilder",
+    "from nodebpy import shader as s",
+    "from nodebpy.builder import CustomShaderGroup",
+    "",
+    "",
+    "class Rough(CustomShaderGroup):",
+    "    _name = \"rough\"",
+    "",
+    "    def _build_group(self, tree: TreeBuilder[ShaderNodeTree]) -> None:",
+    "        r = tree.inputs.float(\"r\", 0.3)",
+    "        shader = tree.outputs.shader(\"Shader\")",
+    "",
+    "        principled_bsdf = s.PrincipledBSDF(roughness=r)",
+    "",
+    "        principled_bsdf >> shader",
+    "",
+    "",
+    "with s.material(\"group_value_linked\") as tree:",
+    "    _material_output = Rough(r=s.Value(0.3)) >> s.MaterialOutput()"
+   ]
+  },
+  {
+   "name": "group_material",
+   "issues": [],
+   "gltf": [
+    "pbrMetallicRoughness.metallicRoughnessTexture",
+    "pbrMetallicRoughness.roughnessFactor=0.3"
+   ],
+   "script": [
+    "import bpy",
+    "from bpy.types import ShaderNodeTree",
+    "",
+    "from nodebpy import TreeBuilder",
+    "from nodebpy import shader as s",
+    "from nodebpy.builder import CustomShaderGroup",
+    "",
+    "",
+    "class Group_material(CustomShaderGroup):",
+    "    _name = \"group_material\"",
+    "",
+    "    def _build_group(self, tree: TreeBuilder[ShaderNodeTree]) -> None:",
+    "        r = tree.inputs.float(\"r\", 0.3)",
+    "        shader = tree.outputs.shader(\"Shader\")",
+    "",
+    "        principled_bsdf = s.PrincipledBSDF(",
+    "            roughness=s.ImageTexture(",
+    "                vector=s.UVMap(), image=bpy.data.images.get(\"Paint\")",
+    "            ).o.alpha",
+    "            * r",
+    "        )",
+    "",
+    "        principled_bsdf >> shader",
+    "",
+    "",
+    "with s.material(\"group_material\") as tree:",
+    "    _material_output = Group_material() >> s.MaterialOutput()"
+   ]
+  },
+  {
+   "name": "group_material_transparent",
+   "issues": [
+    "TransparentBSDF",
+    "MaterialOutput.surface ← TransparentBSDF"
+   ],
+   "gltf": [
+    "!pbrMetallicRoughness"
+   ],
+   "script": [
+    "from bpy.types import ShaderNodeTree",
+    "",
+    "from nodebpy import TreeBuilder",
+    "from nodebpy import shader as s",
+    "from nodebpy.builder import CustomShaderGroup",
+    "",
+    "",
+    "class Group_material_transparent(CustomShaderGroup):",
+    "    _name = \"group_material_transparent\"",
+    "",
+    "    def _build_group(self, tree: TreeBuilder[ShaderNodeTree]) -> None:",
+    "        shader = tree.outputs.shader(\"Shader\")",
+    "",
+    "        transparent_bsdf = s.TransparentBSDF()",
+    "",
+    "        transparent_bsdf >> shader",
+    "",
+    "",
+    "with s.material(\"group_material_transparent\") as tree:",
+    "    _material_output = Group_material_transparent() >> s.MaterialOutput()"
+   ]
+  },
+  {
+   "name": "occlusion_texture",
+   "issues": [],
+   "gltf": [
+    "occlusionTexture",
+    "!occlusionTexture.strength"
+   ],
+   "script": [
+    "import bpy",
+    "from bpy.types import ShaderNodeTree",
+    "",
+    "from nodebpy import TreeBuilder",
+    "from nodebpy import shader as s",
+    "from nodebpy.builder import CustomShaderGroup",
+    "",
+    "",
+    "class GlTFMaterialOutput(CustomShaderGroup):",
+    "    _name = \"glTF Material Output\"",
+    "",
+    "    def _build_group(self, tree: TreeBuilder[ShaderNodeTree]) -> None:",
+    "        occlusion = tree.inputs.float(\"Occlusion\", 1.0)",
+    "        _thickness = tree.inputs.float(\"Thickness\", 0.0)",
+    "        _iridescence_factor = tree.inputs.float(\"Iridescence Factor\", 0.0)",
+    "        _iridescence_thickness_minimum = tree.inputs.float(",
+    "            \"Iridescence Thickness Minimum\", 100.0",
+    "        )",
+    "        _dispersion = tree.inputs.float(\"Dispersion\", 0.0)",
+    "        out = tree.outputs.float(\"out\")",
+    "",
+    "        occlusion >> out",
+    "",
+    "",
+    "with s.material(\"occlusion_texture\") as tree:",
+    "    _material_output = s.MaterialOutput(s.PrincipledBSDF())",
+    "    separate_color = s.SeparateColor(",
+    "        s.ImageTexture(vector=s.UVMap(), image=bpy.data.images.get(\"Paint\")).o.color",
+    "    )",
+    "    _gltf_material_output = GlTFMaterialOutput(Occlusion=separate_color.o.red)"
+   ]
+  },
+  {
+   "name": "occlusion_strength",
+   "issues": [],
+   "gltf": [
+    "occlusionTexture.strength=0.6"
+   ],
+   "script": [
+    "import bpy",
+    "from bpy.types import ShaderNodeTree",
+    "",
+    "from nodebpy import TreeBuilder",
+    "from nodebpy import shader as s",
+    "from nodebpy.builder import CustomShaderGroup",
+    "",
+    "",
+    "class GlTFMaterialOutput(CustomShaderGroup):",
+    "    _name = \"glTF Material Output\"",
+    "",
+    "    def _build_group(self, tree: TreeBuilder[ShaderNodeTree]) -> None:",
+    "        occlusion = tree.inputs.float(\"Occlusion\", 1.0)",
+    "        _thickness = tree.inputs.float(\"Thickness\", 0.0)",
+    "        _iridescence_factor = tree.inputs.float(\"Iridescence Factor\", 0.0)",
+    "        _iridescence_thickness_minimum = tree.inputs.float(",
+    "            \"Iridescence Thickness Minimum\", 100.0",
+    "        )",
+    "        _dispersion = tree.inputs.float(\"Dispersion\", 0.0)",
+    "        out = tree.outputs.float(\"out\")",
+    "",
+    "        occlusion >> out",
+    "",
+    "",
+    "with s.material(\"occlusion_strength\") as tree:",
+    "    _material_output = s.MaterialOutput(s.PrincipledBSDF())",
+    "    separate_color = s.SeparateColor(",
+    "        s.ImageTexture(vector=s.UVMap(), image=bpy.data.images.get(\"Paint\")).o.color",
+    "    )",
+    "    _gltf_material_output = GlTFMaterialOutput(",
+    "        Occlusion=s.Mix.color(",
+    "            0.6, (1.0, 1.0, 1.0, 1.0), separate_color.o.red",
+    "        ).o.result_color",
+    "    )"
+   ]
+  },
+  {
+   "name": "occlusion_constant",
+   "issues": [
+    "glTFMaterialOutput.Occlusion ← constant"
+   ],
+   "gltf": [
+    "!occlusionTexture"
+   ],
+   "script": [
+    "from bpy.types import ShaderNodeTree",
+    "",
+    "from nodebpy import TreeBuilder",
+    "from nodebpy import shader as s",
+    "from nodebpy.builder import CustomShaderGroup",
+    "",
+    "",
+    "class GlTFMaterialOutput(CustomShaderGroup):",
+    "    _name = \"glTF Material Output\"",
+    "",
+    "    def _build_group(self, tree: TreeBuilder[ShaderNodeTree]) -> None:",
+    "        occlusion = tree.inputs.float(\"Occlusion\", 1.0)",
+    "        _thickness = tree.inputs.float(\"Thickness\", 0.0)",
+    "        _iridescence_factor = tree.inputs.float(\"Iridescence Factor\", 0.0)",
+    "        _iridescence_thickness_minimum = tree.inputs.float(",
+    "            \"Iridescence Thickness Minimum\", 100.0",
+    "        )",
+    "        _dispersion = tree.inputs.float(\"Dispersion\", 0.0)",
+    "        out = tree.outputs.float(\"out\")",
+    "",
+    "        occlusion >> out",
+    "",
+    "",
+    "with s.material(\"occlusion_constant\") as tree:",
+    "    _material_output = s.MaterialOutput(s.PrincipledBSDF())",
+    "    _gltf_material_output = GlTFMaterialOutput(Occlusion=0.5)"
+   ]
+  },
+  {
+   "name": "occlusion_misnamed",
+   "issues": [
+    "glTFMaterialOutput.occlusion (not read) ← SeparateColor(ImageTexture)"
+   ],
+   "gltf": [
+    "!occlusionTexture"
+   ],
+   "script": [
+    "import bpy",
+    "from bpy.types import ShaderNodeTree",
+    "",
+    "from nodebpy import TreeBuilder",
+    "from nodebpy import shader as s",
+    "from nodebpy.builder import CustomShaderGroup",
+    "",
+    "",
+    "class GlTFMaterialOutput(CustomShaderGroup):",
+    "    _name = \"glTF Material Output\"",
+    "",
+    "    def _build_group(self, tree: TreeBuilder[ShaderNodeTree]) -> None:",
+    "        occlusion = tree.inputs.float(\"occlusion\", 1.0)",
+    "        out = tree.outputs.float(\"out\")",
+    "",
+    "        occlusion >> out",
+    "",
+    "",
+    "with s.material(\"occlusion_misnamed\") as tree:",
+    "    _material_output = s.MaterialOutput(s.PrincipledBSDF())",
+    "    separate_color = s.SeparateColor(",
+    "        s.ImageTexture(vector=s.UVMap(), image=bpy.data.images.get(\"Paint\")).o.color",
+    "    )",
+    "    _gltf_material_output = GlTFMaterialOutput(occlusion=separate_color.o.red)"
+   ]
+  },
+  {
+   "name": "volume",
+   "issues": [],
+   "gltf": [
+    "extensions.KHR_materials_volume.thicknessFactor=0.5",
+    "extensions.KHR_materials_volume.attenuationDistance=0.5",
+    "extensions.KHR_materials_volume.attenuationColor=[0.5, 0.5, 1.0]"
+   ],
+   "script": [
+    "from bpy.types import ShaderNodeTree",
+    "",
+    "from nodebpy import TreeBuilder",
+    "from nodebpy import shader as s",
+    "from nodebpy.builder import CustomShaderGroup",
+    "",
+    "",
+    "class GlTFMaterialOutput(CustomShaderGroup):",
+    "    _name = \"glTF Material Output\"",
+    "",
+    "    def _build_group(self, tree: TreeBuilder[ShaderNodeTree]) -> None:",
+    "        occlusion = tree.inputs.float(\"Occlusion\", 1.0)",
+    "        _thickness = tree.inputs.float(\"Thickness\", 0.0)",
+    "        _iridescence_factor = tree.inputs.float(\"Iridescence Factor\", 0.0)",
+    "        _iridescence_thickness_minimum = tree.inputs.float(",
+    "            \"Iridescence Thickness Minimum\", 100.0",
+    "        )",
+    "        _dispersion = tree.inputs.float(\"Dispersion\", 0.0)",
+    "        out = tree.outputs.float(\"out\")",
+    "",
+    "        occlusion >> out",
+    "",
+    "",
+    "with s.material(\"volume\") as tree:",
+    "    _material_output = s.MaterialOutput(",
+    "        surface=s.PrincipledBSDF(transmission_weight=1.0),",
+    "        volume=s.VolumeAbsorption(color=(0.5, 0.5, 1.0, 1.0), density=2.0),",
+    "    )",
+    "    _gltf_material_output = GlTFMaterialOutput(Thickness=0.5)"
+   ]
+  },
+  {
+   "name": "volume_without_group",
+   "issues": [
+    "MaterialOutput.volume ← VolumeAbsorption"
+   ],
+   "gltf": [
+    "!extensions.KHR_materials_volume"
+   ],
+   "script": [
+    "from nodebpy import shader as s",
+    "",
+    "with s.material(\"volume_without_group\") as tree:",
+    "    _material_output = s.MaterialOutput(",
+    "        surface=s.PrincipledBSDF(transmission_weight=1.0),",
+    "        volume=s.VolumeAbsorption(density=2.0),",
+    "    )"
+   ]
+  },
+  {
+   "name": "volume_without_thickness",
+   "issues": [
+    "MaterialOutput.volume ← VolumeAbsorption"
+   ],
+   "gltf": [
+    "!extensions.KHR_materials_volume"
+   ],
+   "script": [
+    "from bpy.types import ShaderNodeTree",
+    "",
+    "from nodebpy import TreeBuilder",
+    "from nodebpy import shader as s",
+    "from nodebpy.builder import CustomShaderGroup",
+    "",
+    "",
+    "class GlTFMaterialOutput(CustomShaderGroup):",
+    "    _name = \"glTF Material Output\"",
+    "",
+    "    def _build_group(self, tree: TreeBuilder[ShaderNodeTree]) -> None:",
+    "        occlusion = tree.inputs.float(\"Occlusion\", 1.0)",
+    "        _thickness = tree.inputs.float(\"Thickness\", 0.0)",
+    "        _iridescence_factor = tree.inputs.float(\"Iridescence Factor\", 0.0)",
+    "        _iridescence_thickness_minimum = tree.inputs.float(",
+    "            \"Iridescence Thickness Minimum\", 100.0",
+    "        )",
+    "        _dispersion = tree.inputs.float(\"Dispersion\", 0.0)",
+    "        out = tree.outputs.float(\"out\")",
+    "",
+    "        occlusion >> out",
+    "",
+    "",
+    "with s.material(\"volume_without_thickness\") as tree:",
+    "    _material_output = s.MaterialOutput(",
+    "        surface=s.PrincipledBSDF(transmission_weight=1.0),",
+    "        volume=s.VolumeAbsorption(density=2.0),",
+    "    )",
+    "    _gltf_material_output = GlTFMaterialOutput()"
+   ]
+  },
+  {
+   "name": "volume_density_linked",
+   "issues": [
+    "VolumeAbsorption.density ← ImageTexture(UVMap)"
+   ],
+   "gltf": [
+    "extensions.KHR_materials_volume.attenuationDistance=1.0"
+   ],
+   "script": [
+    "import bpy",
+    "from bpy.types import ShaderNodeTree",
+    "",
+    "from nodebpy import TreeBuilder",
+    "from nodebpy import shader as s",
+    "from nodebpy.builder import CustomShaderGroup",
+    "",
+    "",
+    "class GlTFMaterialOutput(CustomShaderGroup):",
+    "    _name = \"glTF Material Output\"",
+    "",
+    "    def _build_group(self, tree: TreeBuilder[ShaderNodeTree]) -> None:",
+    "        occlusion = tree.inputs.float(\"Occlusion\", 1.0)",
+    "        _thickness = tree.inputs.float(\"Thickness\", 0.0)",
+    "        _iridescence_factor = tree.inputs.float(\"Iridescence Factor\", 0.0)",
+    "        _iridescence_thickness_minimum = tree.inputs.float(",
+    "            \"Iridescence Thickness Minimum\", 100.0",
+    "        )",
+    "        _dispersion = tree.inputs.float(\"Dispersion\", 0.0)",
+    "        out = tree.outputs.float(\"out\")",
+    "",
+    "        occlusion >> out",
+    "",
+    "",
+    "with s.material(\"volume_density_linked\") as tree:",
+    "    _gltf_material_output = GlTFMaterialOutput(Thickness=0.5)",
+    "    volume_absorption = s.VolumeAbsorption(",
+    "        density=s.ImageTexture(",
+    "            vector=s.UVMap(), image=bpy.data.images.get(\"Paint\")",
+    "        ).o.alpha",
+    "    )",
+    "    _material_output = s.MaterialOutput(",
+    "        surface=s.PrincipledBSDF(transmission_weight=1.0), volume=volume_absorption",
+    "    )"
+   ]
+  },
+  {
+   "name": "dispersion",
+   "issues": [],
+   "gltf": [
+    "extensions.KHR_materials_dispersion.dispersion=0.2"
+   ],
+   "script": [
+    "from bpy.types import ShaderNodeTree",
+    "",
+    "from nodebpy import TreeBuilder",
+    "from nodebpy import shader as s",
+    "from nodebpy.builder import CustomShaderGroup",
+    "",
+    "",
+    "class GlTFMaterialOutput(CustomShaderGroup):",
+    "    _name = \"glTF Material Output\"",
+    "",
+    "    def _build_group(self, tree: TreeBuilder[ShaderNodeTree]) -> None:",
+    "        occlusion = tree.inputs.float(\"Occlusion\", 1.0)",
+    "        _thickness = tree.inputs.float(\"Thickness\", 0.0)",
+    "        _iridescence_factor = tree.inputs.float(\"Iridescence Factor\", 0.0)",
+    "        _iridescence_thickness_minimum = tree.inputs.float(",
+    "            \"Iridescence Thickness Minimum\", 100.0",
+    "        )",
+    "        _dispersion = tree.inputs.float(\"Dispersion\", 0.0)",
+    "        out = tree.outputs.float(\"out\")",
+    "",
+    "        occlusion >> out",
+    "",
+    "",
+    "with s.material(\"dispersion\") as tree:",
+    "    _material_output = s.MaterialOutput(s.PrincipledBSDF(transmission_weight=1.0))",
+    "    _gltf_material_output = GlTFMaterialOutput(Thickness=0.5, Dispersion=0.2)"
+   ]
+  },
+  {
+   "name": "dispersion_without_volume",
+   "issues": [
+    "glTFMaterialOutput.Dispersion ← constant"
+   ],
+   "gltf": [
+    "!extensions.KHR_materials_dispersion"
+   ],
+   "script": [
+    "from bpy.types import ShaderNodeTree",
+    "",
+    "from nodebpy import TreeBuilder",
+    "from nodebpy import shader as s",
+    "from nodebpy.builder import CustomShaderGroup",
+    "",
+    "",
+    "class GlTFMaterialOutput(CustomShaderGroup):",
+    "    _name = \"glTF Material Output\"",
+    "",
+    "    def _build_group(self, tree: TreeBuilder[ShaderNodeTree]) -> None:",
+    "        occlusion = tree.inputs.float(\"Occlusion\", 1.0)",
+    "        _thickness = tree.inputs.float(\"Thickness\", 0.0)",
+    "        _iridescence_factor = tree.inputs.float(\"Iridescence Factor\", 0.0)",
+    "        _iridescence_thickness_minimum = tree.inputs.float(",
+    "            \"Iridescence Thickness Minimum\", 100.0",
+    "        )",
+    "        _dispersion = tree.inputs.float(\"Dispersion\", 0.0)",
+    "        out = tree.outputs.float(\"out\")",
+    "",
+    "        occlusion >> out",
+    "",
+    "",
+    "with s.material(\"dispersion_without_volume\") as tree:",
+    "    _material_output = s.MaterialOutput(s.PrincipledBSDF(transmission_weight=1.0))",
+    "    _gltf_material_output = GlTFMaterialOutput(Dispersion=0.2)"
+   ]
+  },
+  {
+   "name": "iridescence",
+   "issues": [],
+   "gltf": [
+    "extensions.KHR_materials_iridescence.iridescenceFactor=1.0",
+    "extensions.KHR_materials_iridescence.iridescenceThicknessMaximum=300.0",
+    "extensions.KHR_materials_iridescence.iridescenceIor=1.5"
+   ],
+   "script": [
+    "from bpy.types import ShaderNodeTree",
+    "",
+    "from nodebpy import TreeBuilder",
+    "from nodebpy import shader as s",
+    "from nodebpy.builder import CustomShaderGroup",
+    "",
+    "",
+    "class GlTFMaterialOutput(CustomShaderGroup):",
+    "    _name = \"glTF Material Output\"",
+    "",
+    "    def _build_group(self, tree: TreeBuilder[ShaderNodeTree]) -> None:",
+    "        occlusion = tree.inputs.float(\"Occlusion\", 1.0)",
+    "        _thickness = tree.inputs.float(\"Thickness\", 0.0)",
+    "        _iridescence_factor = tree.inputs.float(\"Iridescence Factor\", 0.0)",
+    "        _iridescence_thickness_minimum = tree.inputs.float(",
+    "            \"Iridescence Thickness Minimum\", 100.0",
+    "        )",
+    "        _dispersion = tree.inputs.float(\"Dispersion\", 0.0)",
+    "        out = tree.outputs.float(\"out\")",
+    "",
+    "        occlusion >> out",
+    "",
+    "",
+    "with s.material(\"iridescence\") as tree:",
+    "    _material_output = s.MaterialOutput(",
+    "        s.PrincipledBSDF(thin_film_thickness=300.0, thin_film_ior=1.5)",
+    "    )",
+    "    _gltf_material_output = GlTFMaterialOutput(**{\"Iridescence Factor\": 1.0})"
+   ]
+  },
+  {
+   "name": "iridescence_without_group",
+   "issues": [
+    "PrincipledBSDF.thin_film_thickness ← constant"
+   ],
+   "gltf": [
+    "!extensions.KHR_materials_iridescence"
+   ],
+   "script": [
+    "from nodebpy import shader as s",
+    "",
+    "with s.material(\"iridescence_without_group\") as tree:",
+    "    _material_output = s.MaterialOutput(s.PrincipledBSDF(thin_film_thickness=300.0))"
+   ]
+  },
+  {
+   "name": "thin_film_ior_without_group",
+   "issues": [
+    "PrincipledBSDF.thin_film_ior ← constant"
+   ],
+   "gltf": [
+    "!extensions.KHR_materials_iridescence"
+   ],
+   "script": [
+    "from nodebpy import shader as s",
+    "",
+    "with s.material(\"thin_film_ior_without_group\") as tree:",
+    "    _material_output = s.MaterialOutput(s.PrincipledBSDF(thin_film_ior=1.5))"
+   ]
+  },
+  {
+   "name": "iridescence_texture",
+   "issues": [],
+   "gltf": [
+    "extensions.KHR_materials_iridescence.iridescenceThicknessTexture",
+    "extensions.KHR_materials_iridescence.iridescenceThicknessMinimum=150.0",
+    "extensions.KHR_materials_iridescence.iridescenceThicknessMaximum=450.0"
+   ],
+   "script": [
+    "import bpy",
+    "from bpy.types import ShaderNodeTree",
+    "",
+    "from nodebpy import TreeBuilder",
+    "from nodebpy import shader as s",
+    "from nodebpy.builder import CustomShaderGroup",
+    "",
+    "",
+    "class GlTFMaterialOutput(CustomShaderGroup):",
+    "    _name = \"glTF Material Output\"",
+    "",
+    "    def _build_group(self, tree: TreeBuilder[ShaderNodeTree]) -> None:",
+    "        occlusion = tree.inputs.float(\"Occlusion\", 1.0)",
+    "        _thickness = tree.inputs.float(\"Thickness\", 0.0)",
+    "        _iridescence_factor = tree.inputs.float(\"Iridescence Factor\", 0.0)",
+    "        _iridescence_thickness_minimum = tree.inputs.float(",
+    "            \"Iridescence Thickness Minimum\", 100.0",
+    "        )",
+    "        _dispersion = tree.inputs.float(\"Dispersion\", 0.0)",
+    "        out = tree.outputs.float(\"out\")",
+    "",
+    "        occlusion >> out",
+    "",
+    "",
+    "with s.material(\"iridescence_texture\") as tree:",
+    "    value = s.Value(150.0)",
+    "    _gltf_material_output = GlTFMaterialOutput(",
+    "        **{\"Iridescence Factor\": 1.0, \"Iridescence Thickness Minimum\": value}",
+    "    )",
+    "    separate_color = s.SeparateColor(",
+    "        s.ImageTexture(vector=s.UVMap(), image=bpy.data.images.get(\"Paint\")).o.color",
+    "    )",
+    "    principled_bsdf = s.PrincipledBSDF(",
+    "        thin_film_thickness=separate_color.o.red.mix.float(value, s.Value(450.0))",
+    "    )",
+    "    _material_output = s.MaterialOutput(principled_bsdf)"
+   ]
+  },
+  {
+   "name": "iridescence_texture_of_numbers",
+   "issues": [
+    "PrincipledBSDF.thin_film_thickness ← Mix(SeparateColor)"
+   ],
+   "gltf": [
+    "!extensions.KHR_materials_iridescence.iridescenceThicknessTexture"
+   ],
+   "script": [
+    "import bpy",
+    "from bpy.types import ShaderNodeTree",
+    "",
+    "from nodebpy import TreeBuilder",
+    "from nodebpy import shader as s",
+    "from nodebpy.builder import CustomShaderGroup",
+    "",
+    "",
+    "class GlTFMaterialOutput(CustomShaderGroup):",
+    "    _name = \"glTF Material Output\"",
+    "",
+    "    def _build_group(self, tree: TreeBuilder[ShaderNodeTree]) -> None:",
+    "        occlusion = tree.inputs.float(\"Occlusion\", 1.0)",
+    "        _thickness = tree.inputs.float(\"Thickness\", 0.0)",
+    "        _iridescence_factor = tree.inputs.float(\"Iridescence Factor\", 0.0)",
+    "        _iridescence_thickness_minimum = tree.inputs.float(",
+    "            \"Iridescence Thickness Minimum\", 100.0",
+    "        )",
+    "        _dispersion = tree.inputs.float(\"Dispersion\", 0.0)",
+    "        out = tree.outputs.float(\"out\")",
+    "",
+    "        occlusion >> out",
+    "",
+    "",
+    "with s.material(\"iridescence_texture_of_numbers\") as tree:",
+    "    _gltf_material_output = GlTFMaterialOutput(",
+    "        **{\"Iridescence Factor\": 1.0, \"Iridescence Thickness Minimum\": 150.0}",
+    "    )",
+    "    separate_color = s.SeparateColor(",
+    "        s.ImageTexture(vector=s.UVMap(), image=bpy.data.images.get(\"Paint\")).o.color",
+    "    )",
+    "    _material_output = s.MaterialOutput(",
+    "        s.PrincipledBSDF(",
+    "            thin_film_thickness=separate_color.o.red.mix.float(150.0, 450.0)",
+    "        )",
+    "    )"
+   ]
+  },
+  {
+   "name": "unlit_strength",
+   "issues": [
+    "MixShader(LightPath, TransparentBSDF, Emission)",
+    "LightPath",
+    "TransparentBSDF"
+   ],
+   "gltf": [
+    "extensions.KHR_materials_unlit",
+    "!extensions.KHR_materials_emissive_strength"
+   ],
+   "script": [
+    "import bpy",
+    "",
+    "from nodebpy import shader as s",
+    "",
+    "with s.material(\"unlit_strength\") as tree:",
+    "    emission = s.Emission(",
+    "        color=s.ImageTexture(",
+    "            vector=s.UVMap(), image=bpy.data.images.get(\"Paint\")",
+    "        ).o.color,",
+    "        strength=4.0,",
+    "    )",
+    "    mix_shader = s.MixShader(",
+    "        factor=s.LightPath().o.is_camera_ray,",
+    "        shader=s.TransparentBSDF(),",
+    "        shader_001=emission,",
+    "    )",
+    "    _material_output = s.MaterialOutput(mix_shader)"
+   ]
+  },
+  {
+   "name": "background_strength",
+   "issues": [
+    "Background.strength ← constant"
+   ],
+   "gltf": [
+    "extensions.KHR_materials_unlit",
+    "!extensions.KHR_materials_emissive_strength"
+   ],
+   "script": [
+    "import bpy",
+    "",
+    "from nodebpy import shader as s",
+    "",
+    "with s.material(\"background_strength\") as tree:",
+    "    background = s.Background(",
+    "        color=s.ImageTexture(",
+    "            vector=s.UVMap(), image=bpy.data.images.get(\"Paint\")",
+    "        ).o.color,",
+    "        strength=3.0,",
+    "    )",
+    "    _material_output = s.MaterialOutput(background)"
+   ]
+  },
+  {
+   "name": "transparent_color",
+   "issues": [
+    "MixShader(ImageTexture, TransparentBSDF, MixShader)",
+    "TransparentBSDF"
+   ],
+   "gltf": [
+    "extensions.KHR_materials_unlit",
+    "!pbrMetallicRoughness.baseColorFactor"
+   ],
+   "gltf_warnings": [
+    "More than one shader node tex image used for a texture"
+   ],
+   "script": [
+    "import bpy",
+    "",
+    "from nodebpy import shader as s",
+    "",
+    "with s.material(\"transparent_color\") as tree:",
+    "    image_texture = s.ImageTexture(vector=s.UVMap(), image=bpy.data.images.get(\"Paint\"))",
+    "    mix_shader = s.MixShader(",
+    "        factor=s.LightPath().o.is_camera_ray,",
+    "        shader=s.TransparentBSDF(),",
+    "        shader_001=s.Emission(image_texture.o.color),",
+    "    )",
+    "    mix_shader_1 = s.MixShader(",
+    "        factor=image_texture.o.alpha,",
+    "        shader=s.TransparentBSDF((1.0, 0.0, 0.0, 1.0)),",
+    "        shader_001=mix_shader,",
+    "    )",
+    "    _material_output = s.MaterialOutput(mix_shader_1)"
+   ]
+  },
+  {
+   "name": "light_path_other_branch",
+   "issues": [
+    "MixShader(LightPath, Emission, Emission)",
+    "LightPath"
+   ],
+   "gltf": [
+    "extensions.KHR_materials_unlit"
+   ],
+   "script": [
+    "import bpy",
+    "",
+    "from nodebpy import shader as s",
+    "",
+    "with s.material(\"light_path_other_branch\") as tree:",
+    "    mix_shader = s.MixShader(",
+    "        factor=s.LightPath().o.is_camera_ray,",
+    "        shader=s.Emission((1.0, 0.0, 0.0, 1.0)),",
+    "        shader_001=s.Emission(",
+    "            s.ImageTexture(vector=s.UVMap(), image=bpy.data.images.get(\"Paint\")).o.color",
+    "        ),",
+    "    )",
+    "    _material_output = s.MaterialOutput(mix_shader)"
+   ]
+  },
+  {
+   "name": "subsurface",
+   "issues": [
+    "PrincipledBSDF.subsurface_weight ← constant"
+   ],
+   "gltf": [
+    "!extensions"
+   ],
+   "script": [
+    "from nodebpy import shader as s",
+    "",
+    "with s.material(\"subsurface\") as tree:",
+    "    _material_output = s.MaterialOutput(s.PrincipledBSDF(subsurface_weight=0.5))"
+   ]
+  },
+  {
+   "name": "thin_wall",
+   "issues": [
+    "PrincipledBSDF.thin_wall ← constant"
+   ],
+   "gltf": [
+    "!extensions"
+   ],
+   "script": [
+    "from nodebpy import shader as s",
+    "",
+    "with s.material(\"thin_wall\") as tree:",
+    "    _material_output = s.MaterialOutput(s.PrincipledBSDF(thin_wall=True))"
+   ]
+  },
+  {
+   "name": "coat_tint",
+   "issues": [
+    "PrincipledBSDF.coat_tint ← constant"
+   ],
+   "gltf": [
+    "extensions.KHR_materials_clearcoat.clearcoatFactor=1.0"
+   ],
+   "script": [
+    "from nodebpy import shader as s",
+    "",
+    "with s.material(\"coat_tint\") as tree:",
+    "    _material_output = s.MaterialOutput(",
+    "        s.PrincipledBSDF(coat_weight=1.0, coat_tint=(1.0, 0.0, 0.0, 1.0))",
+    "    )"
+   ]
+  },
+  {
+   "name": "coat_tint_without_coat",
+   "issues": [],
+   "gltf": [
+    "!extensions.KHR_materials_clearcoat"
+   ],
+   "script": [
+    "from nodebpy import shader as s",
+    "",
+    "with s.material(\"coat_tint_without_coat\") as tree:",
+    "    _material_output = s.MaterialOutput(",
+    "        s.PrincipledBSDF(coat_ior=1.8, coat_tint=(1.0, 0.0, 0.0, 1.0))",
+    "    )"
+   ]
+  },
+  {
+   "name": "image_missing",
+   "issues": [
+    "ImageTexture.image ← none"
+   ],
+   "gltf": [
+    "!pbrMetallicRoughness.baseColorTexture"
+   ],
+   "script": [
+    "from nodebpy import shader as s",
+    "",
+    "with s.material(\"image_missing\") as tree:",
+    "    _material_output = s.MaterialOutput(",
+    "        s.PrincipledBSDF(s.ImageTexture(s.UVMap()).o.color)",
+    "    )"
+   ]
+  },
+  {
+   "name": "two_principled",
+   "issues": [
+    "MixShader(PrincipledBSDF, PrincipledBSDF)",
+    "PrincipledBSDF (not the one read)"
+   ],
+   "gltf": [
+    "pbrMetallicRoughness.baseColorFactor=[0.0, 0.0, 1.0, 1.0]"
+   ],
+   "script": [
+    "from nodebpy import shader as s",
+    "",
+    "with s.material(\"two_principled\") as tree:",
+    "    mix_shader = s.MixShader(",
+    "        shader=s.PrincipledBSDF((1.0, 0.0, 0.0, 1.0)),",
+    "        shader_001=s.PrincipledBSDF((0.0, 0.0, 1.0, 1.0)),",
+    "    )",
+    "    _material_output = s.MaterialOutput(mix_shader)"
+   ]
+  },
+  {
+   "name": "three_principled",
+   "issues": [
+    "MixShader(PrincipledBSDF, MixShader)",
+    "MixShader(PrincipledBSDF, PrincipledBSDF)",
+    "PrincipledBSDF (not the one read)",
+    "PrincipledBSDF (not the one read)"
+   ],
+   "gltf": [
+    "pbrMetallicRoughness.baseColorFactor=[0.0, 0.0, 1.0, 1.0]"
+   ],
+   "script": [
+    "from nodebpy import shader as s",
+    "",
+    "with s.material(\"three_principled\") as tree:",
+    "    mix_shader = s.MixShader(",
+    "        shader=s.PrincipledBSDF((0.0, 1.0, 0.0, 1.0)),",
+    "        shader_001=s.PrincipledBSDF((0.0, 0.0, 1.0, 1.0)),",
+    "    )",
+    "    _material_output = s.MaterialOutput(",
+    "        s.MixShader(",
+    "            shader=s.PrincipledBSDF((1.0, 0.0, 0.0, 1.0)), shader_001=mix_shader",
+    "        )",
+    "    )"
+   ]
+  },
+  {
+   "name": "principled_unlinked",
+   "issues": [],
+   "gltf": [
+    "pbrMetallicRoughness.baseColorFactor=[1.0, 0.0, 0.0, 1.0]"
+   ],
+   "script": [
+    "from nodebpy import shader as s",
+    "",
+    "with s.material(\"principled_unlinked\") as tree:",
+    "    _material_output = s.MaterialOutput(s.PrincipledBSDF((1.0, 0.0, 0.0, 1.0)))",
+    "    _principled_bsdf = s.PrincipledBSDF((0.0, 0.0, 1.0, 1.0))"
+   ]
+  },
+  {
+   "name": "base_color_by_ternary",
+   "issues": [
+    "PrincipledBSDF.base_color ← Mix(Math, ImageTexture)"
+   ],
+   "gltf": [],
+   "script": [
+    "import bpy",
+    "",
+    "from nodebpy import shader as s",
+    "",
+    "with s.material(\"base_color_by_ternary\") as tree:",
+    "    image_texture = s.ImageTexture(vector=s.UVMap(), image=bpy.data.images.get(\"Paint\"))",
+    "    mix = s.Math.greater_than(image_texture.o.alpha, 0.3).o.value.mix.color(",
+    "        image_texture.o.color, (1.0, 0.0, 0.0, 1.0)",
+    "    )",
+    "    _material_output = s.MaterialOutput(s.PrincipledBSDF(mix))"
+   ]
+  }
+ ]
+}

@@ -20,6 +20,16 @@ hand or leaves out too.
 :func:`divergences` compares the defaults of two versions: a value left to
 Blender (a setting not passed, an input left at ``UNSET``) differs from one
 to the other. ``nodebpy targets divergences 5.2 5.3`` prints them.
+
+A target is what one destination reads of a tree (``gltf.json``: Blender's
+glTF exporter). :func:`check` reads a built tree as that destination does and
+reports what it would not read::
+
+    issues = nodebpy.targets.check(material, "gltf")
+    # [Issue(what="link", name="PrincipledBSDF.roughness ← Math(NoiseTexture)", ...)]
+
+``nodebpy targets check trees.py --target gltf`` runs a script (or opens a
+``.blend``) and checks every material it holds.
 """
 
 from __future__ import annotations
@@ -30,9 +40,21 @@ import re
 from dataclasses import dataclass
 from functools import cache
 from importlib.resources import files
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
-__all__ = ["Divergence", "catalog", "defaults", "divergences", "versions"]
+if TYPE_CHECKING:
+    from ._check import Issue
+
+__all__ = [
+    "Divergence",
+    "Issue",
+    "catalog",
+    "check",
+    "defaults",
+    "divergences",
+    "names",
+    "versions",
+]
 
 _FILE = re.compile(r"blender-(\d+)\.(\d+)\.json")
 
@@ -66,6 +88,34 @@ def catalog(version: tuple[int, int] | str) -> dict[str, Any]:
         known = ", ".join(f"{a}.{b}" for a, b in versions())
         raise LookupError(f"No catalog for Blender {major}.{minor}; there are: {known}")
     return json.loads(entry.read_text())
+
+
+def names() -> list[str]:
+    """The targets a tree can be checked against: ``["gltf"]``."""
+    from ._target import names as _names
+
+    return _names()
+
+
+def check(tree, *targets: str) -> list[Issue]:
+    """The issues of ``tree`` against each of ``targets``: [] when it fits.
+
+    ``tree`` is a ``bpy`` node tree, a material or world, or a nodebpy
+    ``TreeBuilder``. The tree is read as the destination reads it, from its
+    output: a node nothing reads is not checked. An unknown target raises
+    ``ValueError`` naming those there are.
+    """
+    from ._check import check as _check
+
+    return _check(tree, *targets)
+
+
+def __getattr__(name: str):
+    if name == "Issue":
+        from ._check import Issue
+
+        return Issue
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
 
 
 def defaults(version: tuple[int, int] | str):
@@ -138,21 +188,38 @@ def divergences(*versions: tuple[int, int] | str) -> list[Divergence]:
 def add_parser(sub) -> None:
     parser = sub.add_parser(
         "targets",
-        help="Compare what Blender versions offer to node trees.",
+        help="Compare what Blender versions offer to node trees, check trees.",
         description=(
             "divergences: list the defaults that differ between Blender "
             "versions, the values a script leaves to Blender (a setting not "
             "passed, an input left at UNSET) getting another value on one "
-            "of them. Exits with 1 when there are some."
+            "of them. check: run a script (or open a .blend) and check every "
+            "material it holds against --target (gltf: what Blender's glTF "
+            "exporter reads). Both exit with 1 when they find something."
         ),
     )
-    parser.add_argument("what", choices=["divergences", "versions"])
+    parser.add_argument("what", choices=["check", "divergences", "names", "versions"])
     parser.add_argument(
-        "versions", nargs="*", help="Blender versions to compare (5.2 5.3)"
+        "versions",
+        nargs="*",
+        help="divergences: Blender versions to compare (5.2 5.3); check: the "
+        "script or .blend file",
+    )
+    parser.add_argument(
+        "--target",
+        action="append",
+        default=[],
+        help="check: a target to check against (repeatable)",
     )
 
 
 def run(args: argparse.Namespace) -> None:
+    if args.what == "names":
+        print("\n".join(names()))
+        return
+    if args.what == "check":
+        _run_check(args.versions, args.target)
+        return
     if args.what == "versions":
         print("\n".join(f"{major}.{minor}" for major, minor in versions()))
         return
@@ -164,5 +231,36 @@ def run(args: argparse.Namespace) -> None:
     for divergence in found:
         print(f"warning: default value divergence: {divergence}")
     print(f"{len(found)} default value divergences between {', '.join(chosen)}")
+    if found:
+        raise SystemExit(1)
+
+
+def _run_check(paths: list[str], chosen: list[str]) -> None:
+    """Run each script (or open each .blend) and check its materials."""
+    import runpy
+
+    import bpy
+
+    if len(paths) != 1:
+        raise SystemExit("targets check takes one script or .blend file")
+    if not chosen:
+        raise SystemExit(f"targets check needs --target ({', '.join(names())})")
+    path = paths[0]
+    if path.endswith(".blend"):
+        bpy.ops.wm.open_mainfile(filepath=path)
+    else:
+        runpy.run_path(path, run_name="__main__")
+    try:
+        found = [
+            issue
+            for material in bpy.data.materials
+            if material.node_tree is not None
+            for issue in check(material, *chosen)
+        ]
+    except ValueError as error:
+        raise SystemExit(str(error)) from None
+    for issue in found:
+        print(issue)
+    print(f"{len(found)} issues against {', '.join(chosen)}")
     if found:
         raise SystemExit(1)

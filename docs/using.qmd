@@ -120,3 +120,50 @@ def default_tree():
 
 default_tree()
 ```
+
+## Checking a material for glTF
+
+Blender's glTF exporter does not read every shader node: it turns a Principled
+BSDF, image textures, normal maps and a few patterns into a glTF material, and
+drops what it can't translate, a Noise Texture on a roughness or a Math node
+between two textures, with at most a warning. `nodebpy.targets.check` reads a
+built material as the exporter does and lists what it would lose, before any
+export:
+
+```python
+from nodebpy import shader as s
+from nodebpy import targets
+
+with s.material("Rusty") as tree:
+    rust = s.NoiseTexture()
+    s.MaterialOutput(s.PrincipledBSDF(roughness=rust.o.factor))
+
+for issue in targets.check(tree, "gltf"):
+    print(issue)
+# Rusty: node 'NoiseTexture' outside target 'gltf' (node 'Noise Texture')
+# Rusty: link 'PrincipledBSDF.roughness ← NoiseTexture' outside target 'gltf' (node 'Principled BSDF')
+```
+
+A target is what one destination reads of a tree, one file each in
+`nodebpy/targets/` (`gltf.json`); `targets.names()` lists them. The check takes
+a material, a node tree or a `TreeBuilder`, however the tree was built: by
+nodebpy, by hand, or loaded from a `.blend`. It follows the links from the
+Material Output, through reroutes and into node groups, so a node nothing reads
+is not reported. Each issue names the node where it is (`group/Node` inside a
+group).
+
+Beyond the nodes it knows, the exporter reads patterns: a texture times a
+constant, a channel of a texture, an alpha clip (`round(alpha)`,
+`alpha > 0.5`), the unlit and anisotropy node setups it writes on import, and
+the inputs of a `glTF Material Output` group (occlusion, volume, iridescence).
+The rules are checked against Blender's exporter: each case of
+`tests/data/gltf_cases.json` is exported, and what the rules accept must reach
+the glTF.
+
+From the command line, `nodebpy targets check` runs a script, or opens a
+`.blend`, and checks every material it holds; it exits with 1 when there is an
+issue:
+
+```bash
+nodebpy targets check my_addon/materials.py --target gltf
+```
