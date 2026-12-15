@@ -80,17 +80,18 @@ class TargetWarning(UserWarning):
 
 
 def warn_built(builder: Any, file: Path, line: int) -> None:
-    """Check a material just built against the targets of its project
-    (``[tool.nodebpy] target``), and warn of each issue at ``file:line``."""
-    from ._bake import targets_of
+    """Check a material just built against its project's target
+    (``[tool.nodebpy] target = "blender@5.2-gltf"``), and warn of each issue
+    at ``file:line``."""
+    from ._bake import target
 
     material = getattr(builder, "material", None)
     if not isinstance(material, bpy.types.Material):
         return
-    chosen = targets_of(file.parent)
-    if not chosen:
+    variant = target(file.parent)[1]
+    if variant is None:
         return
-    for issue in check(material, *chosen):
+    for issue in check(material, variant):
         warnings.warn_explicit(str(issue), TargetWarning, str(file), line)
 
 

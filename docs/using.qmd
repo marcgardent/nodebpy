@@ -128,7 +128,7 @@ A project that supports more than one Blender says which is the oldest, in its
 
 ```toml
 [tool.nodebpy]
-blender = "5.2"
+target = "blender@5.2"
 ```
 
 `nodebpy stubs`, run once in the project's environment and again after
@@ -160,17 +160,19 @@ Blender's glTF exporter does not read every shader node: it turns a Principled
 BSDF, image textures, normal maps and a few patterns into a glTF material, and
 drops what it can't translate, a Noise Texture on a roughness or a Math node
 between two textures, with at most a warning. A project whose materials go to
-glTF says so once, in its `pyproject.toml`:
+glTF says so in the same target, like a container image tag
+(`image:version-variant`), the oldest Blender then the destination:
 
 ```toml
 [tool.nodebpy]
-target = "gltf"
+target = "blender@5.2-gltf"
 ```
+
+`target = "gltf"` alone names the destination only.
 
 From that line on, what glTF would lose shows twice, with nothing else to
 write: in the editor as the line is typed, and as the material is built.
-It goes with `blender` in the same table: `nodebpy stubs` narrows the API to
-both.
+`nodebpy stubs` narrows the API to both.
 
 ### In the editor
 
@@ -219,8 +221,7 @@ materials.py:15:5: Class `Mapping` has no attribute `normal`
   a socket; one it reads only at its default (`subsurface_weight`, `thin_wall`)
   takes nothing.
 
-When the project declares neither `target` nor `blender`, `nodebpy stubs`
-removes them.
+When the project declares no target, `nodebpy stubs` removes them.
 
 ### As the material is built
 

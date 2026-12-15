@@ -29,9 +29,9 @@ def test_the_project_declares_the_reference(tmp_path):
     _write(both, "pyproject.toml", '[tool.nodebpy]\ndefaults = "5.3"\n')
     assert _bake.declared(both) == (5, 3)
 
-    # not an extension: the minimum in [tool.nodebpy]
+    # not an extension: the Blender of its [tool.nodebpy] target
     project = tmp_path / "project"
-    _write(project, "pyproject.toml", '[tool.nodebpy]\nblender = "5.2"\n')
+    _write(project, "pyproject.toml", '[tool.nodebpy]\ntarget = "blender@5.2-gltf"\n')
     assert _bake.declared(project / "src" / "pkg") == (5, 2)
 
     # the nearest project ends the search, declaring or not

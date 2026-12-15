@@ -28,17 +28,17 @@ reports what it would not read::
     issues = nodebpy.targets.check(material, "gltf")
     # [Issue(what="link", name="PrincipledBSDF.roughness ← Math(NoiseTexture)", ...)]
 
-A project names its target once, in its ``pyproject.toml``::
+A project names its target once, in its ``pyproject.toml``, like a container
+image tag: the oldest Blender it supports and where its materials go::
 
     [tool.nodebpy]
-    target = "gltf"
+    target = "blender@5.2-gltf"     # or "blender@5.2", or "gltf"
 
 Every material it builds is then checked as its ``with`` block ends, each
 issue a :class:`TargetWarning` at the line that builds the material. And
-``nodebpy stubs`` (:func:`install_stubs`) writes nodebpy's API narrowed to the
-target, and to the oldest Blender the project supports (``[tool.nodebpy]
-blender``), in the project's environment, so the editor underlines what either
-lacks as the line is typed.
+``nodebpy stubs`` (:func:`install_stubs`) writes nodebpy's API narrowed to
+both in the project's environment, so the editor underlines what either lacks
+as the line is typed.
 """
 
 from __future__ import annotations
@@ -132,10 +132,10 @@ def install_stubs(
     environment's site-packages), which type checkers read ahead of nodebpy
     with no configuration; returns its folder.
 
-    Left out, both come from the project in the current folder: the oldest
-    Blender it supports (``blender_version_min`` of its extension, else
-    ``[tool.nodebpy] blender``) and ``[tool.nodebpy] target``. With neither,
-    the stubs are removed and ``None`` returned.
+    Left out, both come from the project in the current folder,
+    ``[tool.nodebpy] target = "blender@5.2-gltf"`` (an extension's
+    ``blender_version_min`` before the target's Blender). With neither, the
+    stubs are removed and ``None`` returned.
 
     The editor then underlines a node, an input or a setting value the older
     Blender has not, and one the target does not read."""
@@ -147,13 +147,7 @@ def install_stubs(
     site = Path(site or sysconfig.get_path("purelib"))
     if target is None and blender is None:
         here = Path.cwd().resolve()
-        declared = _bake.targets_of(here)
-        if len(declared) > 1:
-            raise ValueError(
-                f"stubs narrow nodebpy to one target; the project declares "
-                f"{', '.join(declared)}"
-            )
-        target = declared[0] if declared else None
+        target = _bake.target(here)[1]
         blender = _bake.minimum(here)
     version = _version(blender) if blender is not None else None
     if target is None and version is None:
@@ -174,7 +168,7 @@ def defaults(version: tuple[int, int] | str):
     """A context manager: trees built inside take the defaults of Blender
     ``version`` for every parameter their script leaves out, over what the
     project declares (``[tool.nodebpy] defaults``, the extension's
-    ``blender_version_min``, ``[tool.nodebpy] blender``)::
+    ``blender_version_min``, the Blender of ``[tool.nodebpy] target``)::
 
         with nodebpy.targets.defaults("5.3"), g.tree():
             ...
@@ -245,8 +239,8 @@ def add_parser(sub) -> None:
             "divergences: list the defaults that differ between Blender "
             "versions, the values a script leaves to Blender (a setting not "
             "passed, an input left at UNSET) getting another value on one "
-            "of them. Exits with 1 when there are some. names: the targets "
-            "a project can declare in [tool.nodebpy] target."
+            "of them. Exits with 1 when there are some. names: the variants "
+            "a project's [tool.nodebpy] target can name (blender@5.2-gltf)."
         ),
     )
     parser.add_argument("what", choices=["divergences", "names", "versions"])
@@ -292,6 +286,6 @@ def run_stubs(args: argparse.Namespace) -> None:
     except ValueError as error:
         raise SystemExit(str(error)) from None
     if path is None:
-        print("No [tool.nodebpy] blender or target here: no nodebpy stubs.")
+        print("No [tool.nodebpy] target here: no nodebpy stubs.")
     else:
         print(f"nodebpy narrowed to the project, in {path}")
