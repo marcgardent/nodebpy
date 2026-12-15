@@ -121,6 +121,39 @@ def default_tree():
 default_tree()
 ```
 
+### The oldest Blender, in the editor
+
+A project that supports more than one Blender says which is the oldest, in its
+`pyproject.toml` (an extension's `blender_version_min` says the same):
+
+```toml
+[tool.nodebpy]
+blender = "5.2"
+```
+
+`nodebpy stubs`, run once in the project's environment and again after
+updating nodebpy, writes nodebpy's API less what Blender 5.2 lacks as
+`nodebpy-stubs`, a stub-only package type checkers (ty, Pyright, Pylance) read
+ahead of nodebpy with no configuration. The editor then underlines a call 5.2
+can't run:
+
+```python
+import nodebpy
+from nodebpy import geometry as g
+
+with g.tree("Old and new"):
+    g.GetGridNames()                       # a node 5.3 added
+    g.SetGreasePencilColor(mode="Both")    # a menu value 5.3 added
+    g.CurveToMesh(miter_scale=True)        # an input 5.3 added
+    g.SetGreasePencilColor(mode="Stroke")  # fine: nodebpy maps it onto 5.2
+    if nodebpy.BLENDER >= (5, 3):
+        g.GetGridNames()                   # fine: guarded
+```
+
+`nodebpy.BLENDER` is the Blender running; the stubs type it as the oldest
+Blender, so a branch guarded by it is read as the newer Blender's. A guard on
+`bpy.app.version` works at run time but the editor can't read it.
+
 ## A project whose materials go to glTF
 
 Blender's glTF exporter does not read every shader node: it turns a Principled
@@ -136,10 +169,13 @@ target = "gltf"
 
 From that line on, what glTF would lose shows twice, with nothing else to
 write: in the editor as the line is typed, and as the material is built.
+It goes with `blender` in the same table: `nodebpy stubs` narrows the API to
+both.
 
 ### In the editor
 
-Once, and again after updating nodebpy, in the project's environment:
+As for the oldest Blender, once and again after updating nodebpy, in the
+project's environment:
 
 ```bash
 nodebpy stubs
@@ -183,7 +219,8 @@ materials.py:15:5: Class `Mapping` has no attribute `normal`
   a socket; one it reads only at its default (`subsurface_weight`, `thin_wall`)
   takes nothing.
 
-When the project no longer declares a target, `nodebpy stubs` removes them.
+When the project declares neither `target` nor `blender`, `nodebpy stubs`
+removes them.
 
 ### As the material is built
 

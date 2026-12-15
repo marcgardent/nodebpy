@@ -126,6 +126,17 @@ def declared(folder: Path) -> Version | None:
     return None
 
 
+def minimum(folder: Path) -> Version | None:
+    """The oldest Blender the project holding ``folder`` supports: its
+    extension's ``blender_version_min``, else ``[tool.nodebpy] blender``."""
+    table, manifest = project(folder)
+    if "blender_version_min" in manifest:
+        return _parse(str(manifest["blender_version_min"]))
+    if "blender" in table:
+        return _parse(str(table["blender"]))
+    return None
+
+
 def targets_of(folder: Path) -> tuple[str, ...]:
     """The targets the project holding ``folder`` declares, ``[tool.nodebpy]
     target = "gltf"`` (or a list): every material it builds goes there."""

@@ -36,8 +36,9 @@ A project names its target once, in its ``pyproject.toml``::
 Every material it builds is then checked as its ``with`` block ends, each
 issue a :class:`TargetWarning` at the line that builds the material. And
 ``nodebpy stubs`` (:func:`install_stubs`) writes nodebpy's API narrowed to the
-target in the project's environment, so the editor underlines what the target
-loses as the line is typed.
+target, and to the oldest Blender the project supports (``[tool.nodebpy]
+blender``), in the project's environment, so the editor underlines what either
+lacks as the line is typed.
 """
 
 from __future__ import annotations
@@ -120,33 +121,45 @@ def check(tree, *targets: str) -> list[Issue]:
     return _check(tree, *targets)
 
 
-def install_stubs(target: str | None = None, *, site=None):
-    """Write nodebpy's API narrowed to ``target`` as the stub-only package
-    ``nodebpy-stubs`` in ``site`` (the running environment's site-packages),
-    which type checkers read ahead of nodebpy with no configuration; returns
-    its folder. Without ``target``, the one the project in the current folder
-    declares (``[tool.nodebpy] target``); when it declares none, the stubs are
-    removed and ``None`` returned. The editor then underlines a node the
-    target has not, a setting value it refuses, a link to an input it reads
-    only as a value."""
+def install_stubs(
+    target: str | None = None,
+    blender: tuple[int, int] | str | None = None,
+    *,
+    site=None,
+):
+    """Write nodebpy's API narrowed to Blender ``blender`` and to ``target``
+    as the stub-only package ``nodebpy-stubs`` in ``site`` (the running
+    environment's site-packages), which type checkers read ahead of nodebpy
+    with no configuration; returns its folder.
+
+    Left out, both come from the project in the current folder: the oldest
+    Blender it supports (``blender_version_min`` of its extension, else
+    ``[tool.nodebpy] blender``) and ``[tool.nodebpy] target``. With neither,
+    the stubs are removed and ``None`` returned.
+
+    The editor then underlines a node, an input or a setting value the older
+    Blender has not, and one the target does not read."""
     import sysconfig
     from pathlib import Path
 
     from . import _bake, _stubs
 
     site = Path(site or sysconfig.get_path("purelib"))
-    if target is None:
-        declared = _bake.targets_of(Path.cwd().resolve())
+    if target is None and blender is None:
+        here = Path.cwd().resolve()
+        declared = _bake.targets_of(here)
         if len(declared) > 1:
             raise ValueError(
                 f"stubs narrow nodebpy to one target; the project declares "
                 f"{', '.join(declared)}"
             )
-        if not declared:
-            _stubs.remove(site)
-            return None
-        target = declared[0]
-    return _stubs.install(target, site)
+        target = declared[0] if declared else None
+        blender = _bake.minimum(here)
+    version = _version(blender) if blender is not None else None
+    if target is None and version is None:
+        _stubs.remove(site)
+        return None
+    return _stubs.install(target, version, site)
 
 
 def __getattr__(name: str):
@@ -242,7 +255,7 @@ def add_parser(sub) -> None:
     )
     sub.add_parser(
         "stubs",
-        help="Narrow nodebpy to the project's target, for the editor.",
+        help="Narrow nodebpy to the project's Blender and target, for the editor.",
         description=(
             "Write nodebpy's API narrowed to the target the project in the "
             'current folder declares ([tool.nodebpy] target = "gltf" in '
@@ -279,6 +292,6 @@ def run_stubs(args: argparse.Namespace) -> None:
     except ValueError as error:
         raise SystemExit(str(error)) from None
     if path is None:
-        print("No [tool.nodebpy] target in this project: no nodebpy stubs.")
+        print("No [tool.nodebpy] blender or target here: no nodebpy stubs.")
     else:
-        print(f"nodebpy narrowed to the project's target, in {path}")
+        print(f"nodebpy narrowed to the project, in {path}")

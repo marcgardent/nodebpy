@@ -29,7 +29,10 @@ import re
 import shutil
 from pathlib import Path
 
+from . import catalog, versions
 from ._target import Target, load
+
+type Version = tuple[int, int]
 
 # What an input takes when the target reads it only as a value
 _VALUES = {
@@ -57,22 +60,29 @@ def _source() -> Path:
     return Path(next(iter(spec.submodule_search_locations)))
 
 
-def install(target: str, site: Path) -> Path:
-    """Write the stubs of nodebpy narrowed to ``target`` as the stub-only
-    package ``site/nodebpy-stubs`` (PEP 561), which type checkers read
-    ahead of nodebpy; returns its folder."""
-    t = load(target)
+def install(target: str | None, blender: Version | None, site: Path) -> Path:
+    """Write the stubs of nodebpy narrowed to Blender ``blender`` and to
+    ``target`` as the stub-only package ``site/nodebpy-stubs`` (PEP 561),
+    which type checkers read ahead of nodebpy; returns its folder."""
     source = _source()
     modules = {
         path.relative_to(source): ast.parse(path.read_text(), str(path))
         for path in sorted(source.rglob("*.py"))
     }
-    for kind in t.kinds:
-        package = Path("nodes") / kind / "__init__.py"
-        if package in modules:
-            _narrow(t, modules, package, kind, source)
+    if blender is not None:
+        _narrow_version(modules, blender, source)
+    if target is not None:
+        t = load(target)
+        for kind in t.kinds:
+            package = Path("nodes") / kind / "__init__.py"
+            if package in modules:
+                _narrow(t, modules, package, kind, source)
     out = remove(site)
-    header = f"# nodebpy narrowed to target {target!r}: written by `nodebpy stubs`\n"
+    what = ", ".join(
+        ([f"Blender {blender[0]}.{blender[1]}"] if blender else [])
+        + ([f"target {target!r}"] if target else [])
+    )
+    header = f"# nodebpy narrowed to {what}: written by `nodebpy stubs`\n"
     for rel, tree in modules.items():
         stub = out / rel.with_suffix(".pyi")
         stub.parent.mkdir(parents=True, exist_ok=True)
@@ -88,13 +98,149 @@ def remove(site: Path) -> Path:
     return out
 
 
-def installed(site: Path) -> str | None:
-    """The target of the stubs in ``site``, if there are."""
-    init = site / "nodebpy-stubs" / "__init__.pyi"
-    if not init.is_file():
-        return None
-    found = re.match(r"# nodebpy narrowed to target '([^']+)'", init.read_text())
-    return found.group(1) if found else None
+# ---- Narrowed to the oldest Blender a project supports
+
+_TREES = {
+    "geometry": "GeometryNodeTree",
+    "shader": "ShaderNodeTree",
+    "compositor": "CompositorNodeTree",
+}
+
+
+def _narrow_version(modules, blender: Version, source: Path) -> None:
+    """Take out of the API generated from the newest Blender what
+    ``blender``'s catalog lacks: the nodes, the inputs and settings, the
+    values of a setting or menu. What nodebpy maps onto the older Blender
+    (a menu value onto a setting, ``"Stroke"`` onto ``"STROKE"``) stays."""
+    newest = versions()[-1]
+    if blender >= newest:
+        return
+    old, new = catalog(blender)["trees"], catalog(newest)["trees"]
+    for kind, tree_type in _TREES.items():
+        package = Path("nodes") / kind / "__init__.py"
+        if package not in modules:
+            continue
+        old_nodes, new_nodes = old.get(tree_type, {}), new.get(tree_type, {})
+        exported = _exported(kind, source)
+        dropped = {
+            name
+            for name, (_, _, idname) in exported.items()
+            if idname in new_nodes and idname not in old_nodes
+        }
+        dropped |= {
+            f"{name[: -len('Input')]}Zone" for name in dropped if name.endswith("Input")
+        }
+        _drop_exports(modules[package], dropped)
+        for name, (rel, class_name, idname) in exported.items():
+            if name in dropped or idname not in old_nodes or rel.parts[1] != kind:
+                continue
+            cls = _class(modules[rel], class_name)
+            if cls is not None and _narrow_class_version(
+                cls, old_nodes[idname], new_nodes.get(idname, {})
+            ):
+                _import_unset(modules[rel])
+    init = modules[Path("__init__.py")]
+    for stmt in init.body:
+        if (
+            isinstance(stmt, ast.AnnAssign)
+            and getattr(stmt.target, "id", "") == "BLENDER"
+        ):
+            major, minor = blender
+            stmt.annotation = ast.parse(
+                f"tuple[Literal[{major}], Literal[{minor}]]", mode="eval"
+            ).body
+            init.body.insert(
+                0, ast.ImportFrom("typing", [ast.alias("Literal")], level=0)
+            )
+            break
+
+
+def _parameters(node: dict) -> dict[str, set[str] | None]:
+    """A catalog node's settings and inputs by the name of the parameter that
+    sets them: the values they take (lower case), or ``None``."""
+    found: dict[str, set[str] | None] = {}
+    for setting, values in node.get("settings", {}).items():
+        found[setting] = (
+            {str(v).lower() for v in values} if isinstance(values, list) else None
+        )
+    for socket, data in node.get("inputs", {}).items():
+        key = re.sub(r"\W+", "_", socket).strip("_").lower()
+        menu = data.get("menu")
+        found.setdefault(key, {m.lower() for m in menu} if menu else None)
+    return found
+
+
+def _narrow_class_version(cls: ast.ClassDef, old: dict, new: dict) -> bool:
+    """Narrow a node class's constructor and setters to what the older
+    Blender's node has; whether anything changed."""
+    was, now = _parameters(old), _parameters(new)
+    old_inputs = {
+        re.sub(r"\W+", "_", s).strip("_").lower() for s in old.get("inputs", {})
+    }
+    changed = False
+    for stmt in cls.body:
+        if not isinstance(stmt, ast.FunctionDef):
+            continue
+        for args, defaults in (
+            (stmt.args.args, stmt.args.defaults),
+            (stmt.args.kwonlyargs, stmt.args.kw_defaults),
+        ):
+            for arg in list(args):
+                name = stmt.name if arg.arg == "value" else arg.arg
+                if name not in now:
+                    continue
+                if name not in was:
+                    # an input or setting the older Blender has not
+                    if arg.arg == "value":
+                        continue
+                    index = args.index(arg)
+                    first = (
+                        0 if args is stmt.args.kwonlyargs else len(args) - len(defaults)
+                    )
+                    if index < first:
+                        continue
+                    args.pop(index)
+                    defaults.pop(index - first)
+                    changed = True
+                    continue
+                if name not in old_inputs and _without(arg, "InputMenu"):
+                    changed = True
+                gone = (now[name] or set()) - (was[name] or set())
+                if gone:
+                    narrowed = _NarrowLiteral(drop=gone)
+                    narrowed.visit(arg)
+                    changed |= narrowed.changed
+    return changed
+
+
+def _without(arg: ast.arg, name: str) -> bool:
+    """Take ``name`` out of a parameter's union: a menu input of the newest
+    Blender that is a setting on the older one takes no socket."""
+    parts = []
+
+    def flatten(node: ast.expr) -> None:
+        if isinstance(node, ast.BinOp) and isinstance(node.op, ast.BitOr):
+            flatten(node.left)
+            flatten(node.right)
+        else:
+            parts.append(node)
+
+    if arg.annotation is None:
+        return False
+    flatten(arg.annotation)
+    kept = [p for p in parts if getattr(p, "id", None) != name]
+    if len(kept) == len(parts) or not kept:
+        return False
+    union = kept[0]
+    for part in kept[1:]:
+        union = ast.BinOp(union, ast.BitOr(), part)
+    if not any(getattr(p, "id", None) == "Unset" for p in kept):
+        union = ast.BinOp(union, ast.BitOr(), ast.Name("Unset"))
+    arg.annotation = union
+    return True
+
+
+# ---- Narrowed to a target
 
 
 def _exported(kind: str, source: Path) -> dict[str, tuple[Path, str, str]]:
@@ -266,8 +412,8 @@ def _narrow_arg(arg: ast.arg, feeds) -> bool:
 class _NarrowLiteral(ast.NodeTransformer):
     """Keep, of each ``Literal[...]``, the values a rule takes."""
 
-    def __init__(self, keep: set[str]):
-        self.keep, self.changed = keep, False
+    def __init__(self, keep: set[str] | None = None, drop: set[str] | None = None):
+        self.keep, self.drop, self.changed = keep, drop or set(), False
 
     def visit_Subscript(self, node: ast.Subscript):
         if getattr(node.value, "id", None) != "Literal":
@@ -276,9 +422,13 @@ class _NarrowLiteral(ast.NodeTransformer):
         kept: list[ast.expr] = [
             v
             for v in values
-            if isinstance(v, ast.Constant) and str(v.value).lower() in self.keep
+            if isinstance(v, ast.Constant)
+            and (self.keep is None or str(v.value).lower() in self.keep)
+            and str(v.value).lower() not in self.drop
         ]
-        if len(kept) == len(values):
+        # dropping every value means the older Blender spells them otherwise
+        # (``MERGE_BY_NAME`` for ``"By Name"``): nodebpy maps one onto the other
+        if len(kept) == len(values) or (not kept and self.keep is None):
             return node
         self.changed = True
         if not kept:
