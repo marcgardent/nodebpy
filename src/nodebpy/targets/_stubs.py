@@ -1,10 +1,11 @@
 """Stubs of nodebpy narrowed to a target, for the editor and the type checker.
 
-``write_stubs("gltf", ".nodebpy/stubs")`` writes ``.nodebpy/stubs/gltf/nodebpy``:
-nodebpy's API as ``.pyi`` files, less what the target does not read. A project
-puts that folder ahead of the installed nodebpy (``[tool.ty.environment]
-extra-paths``, pyright's ``extraPaths``), and the editor underlines, as the
-line is typed:
+``nodebpy stubs``, in a project whose ``pyproject.toml`` declares
+``[tool.nodebpy] target = "gltf"``, writes nodebpy's API as ``.pyi`` files,
+less what the target does not read, as the stub-only package
+``nodebpy-stubs`` in the project's environment. Type checkers (ty, Pyright,
+Pylance) read it ahead of nodebpy with no configuration (PEP 561), and the
+editor underlines, as the line is typed:
 
 - a node the target has not: ``s.NoiseTexture()`` (the shader module has no
   such member);
@@ -25,6 +26,7 @@ from __future__ import annotations
 import ast
 import importlib.util
 import re
+import shutil
 from pathlib import Path
 
 from ._target import Target, load
@@ -55,10 +57,10 @@ def _source() -> Path:
     return Path(next(iter(spec.submodule_search_locations)))
 
 
-def write_stubs(target: str, folder: str | Path) -> Path:
-    """Write the stubs of nodebpy narrowed to ``target`` in
-    ``folder/<target>/nodebpy``; returns ``folder/<target>``, the path a
-    project gives its type checker."""
+def install(target: str, site: Path) -> Path:
+    """Write the stubs of nodebpy narrowed to ``target`` as the stub-only
+    package ``site/nodebpy-stubs`` (PEP 561), which type checkers read
+    ahead of nodebpy; returns its folder."""
     t = load(target)
     source = _source()
     modules = {
@@ -69,13 +71,30 @@ def write_stubs(target: str, folder: str | Path) -> Path:
         package = Path("nodes") / kind / "__init__.py"
         if package in modules:
             _narrow(t, modules, package, kind, source)
-    out = Path(folder) / target
+    out = remove(site)
+    header = f"# nodebpy narrowed to target {target!r}: written by `nodebpy stubs`\n"
     for rel, tree in modules.items():
-        stub = out / "nodebpy" / rel.with_suffix(".pyi")
+        stub = out / rel.with_suffix(".pyi")
         stub.parent.mkdir(parents=True, exist_ok=True)
-        stub.write_text(ast.unparse(_Bodies().visit(tree)) + "\n")
-    (out / "nodebpy" / "py.typed").write_text("")
+        stub.write_text(header + ast.unparse(_Bodies().visit(tree)) + "\n")
     return out
+
+
+def remove(site: Path) -> Path:
+    """Remove the stubs from ``site``; returns the folder they were in."""
+    out = site / "nodebpy-stubs"
+    if out.is_dir():
+        shutil.rmtree(out)
+    return out
+
+
+def installed(site: Path) -> str | None:
+    """The target of the stubs in ``site``, if there are."""
+    init = site / "nodebpy-stubs" / "__init__.pyi"
+    if not init.is_file():
+        return None
+    found = re.match(r"# nodebpy narrowed to target '([^']+)'", init.read_text())
+    return found.group(1) if found else None
 
 
 def _exported(kind: str, source: Path) -> dict[str, tuple[Path, str, str]]:

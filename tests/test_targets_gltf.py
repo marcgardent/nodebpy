@@ -12,6 +12,7 @@ from __future__ import annotations
 import json
 import logging
 import struct
+import warnings
 from collections import Counter
 from pathlib import Path
 
@@ -231,49 +232,71 @@ def test_a_tree_of_another_kind():
     assert _issues(tree) == [("kind", "geometry")]
 
 
-def test_targets_check_command(tmp_path, capsys):
-    from nodebpy.assets._library import main
-
-    script = tmp_path / "trees.py"
-    script.write_text(
-        "from nodebpy import shader as s\n"
-        "with s.material('noisy'):\n"
-        "    s.MaterialOutput(s.PrincipledBSDF(roughness=s.NoiseTexture().o.factor))\n"
-    )
-    with pytest.raises(SystemExit) as exit:
-        main(["targets", "check", str(script), "--target", "gltf"])
-    assert exit.value.code == 1
-    out = capsys.readouterr().out
-    assert "noisy: node 'NoiseTexture' outside target 'gltf'" in out
-    assert "2 issues against gltf" in out
-
-    fine = tmp_path / "fine.py"
-    fine.write_text(
-        "from nodebpy import shader as s\n"
-        "with s.material('fine'):\n"
-        "    s.MaterialOutput(s.PrincipledBSDF(roughness=0.2))\n"
-    )
-    for m in list(bpy.data.materials):
-        bpy.data.materials.remove(m)
-    main(["targets", "check", str(fine), "--target", "gltf"])
-    assert "0 issues against gltf" in capsys.readouterr().out
-
-
-# ---- In the editor: stubs narrowed to the target
+# ---- A project that declares its target
 
 _SCRIPT = """\
+import bpy
+
 from nodebpy import shader as s
 
+paint = bpy.data.images.new("Paint", 8, 8)
+
 with s.material("Fine"):
-    t = s.ImageTexture(s.UVMap(), extension="MIRROR")
+    t = s.ImageTexture(s.UVMap(), image=paint, extension="MIRROR")
     s.MaterialOutput(s.PrincipledBSDF(base_color=t.o.color, roughness=t.o.alpha))
 
 with s.material("Lossy"):
     s.NoiseTexture()
-    t = s.ImageTexture(s.UVMap(), extension="CLIP")
+    t = s.ImageTexture(s.UVMap(), image=paint, extension="CLIP")
     s.MaterialOutput(s.PrincipledBSDF(ior=t.o.alpha, subsurface_weight=0.5))
     s.Mapping.normal(s.UVMap())
 """
+
+
+def _project(folder: Path, table: str) -> Path:
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / "pyproject.toml").write_text(f"[project]\nname = 'addon'\n{table}")
+    script = folder / "addon" / "materials.py"
+    script.parent.mkdir(exist_ok=True)
+    script.write_text(_SCRIPT)
+    return script
+
+
+def _run(script: Path) -> list[warnings.WarningMessage]:
+    import runpy
+
+    for name in ("Fine", "Lossy"):
+        if name in bpy.data.materials:
+            bpy.data.materials.remove(bpy.data.materials[name])
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        runpy.run_path(str(script))
+    return [w for w in caught if issubclass(w.category, targets.TargetWarning)]
+
+
+def test_a_project_target_checks_each_material_it_builds(tmp_path):
+    """``[tool.nodebpy] target = "gltf"``: each material is checked as its
+    ``with`` ends, each issue a warning at the line that builds it."""
+    script = _project(tmp_path / "addon", '[tool.nodebpy]\ntarget = "gltf"\n')
+    found = _run(script)
+    assert {(Path(w.filename), w.lineno) for w in found} == {(script.resolve(), 11)}
+    assert sorted(str(w.message) for w in found) == sorted(
+        str(issue) for issue in targets.check(bpy.data.materials["Lossy"], "gltf")
+    )
+    assert any("'ImageTexture.extension ← CLIP'" in str(w.message) for w in found)
+
+
+def test_without_a_target_nothing_is_checked(tmp_path):
+    assert _run(_project(tmp_path / "plain", "")) == []
+
+
+def test_an_unknown_project_target_says_which_there_are(tmp_path):
+    script = _project(tmp_path / "typo", '[tool.nodebpy]\ntarget = "gltF"\n')
+    with pytest.raises(ValueError, match="unknown target 'gltF'; targets: gltf"):
+        _run(script)
+
+
+# ---- In the editor: stubs narrowed to the project's target
 
 
 def _ty() -> str | None:
@@ -284,32 +307,48 @@ def _ty() -> str | None:
     return str(here) if here.exists() else shutil.which("ty")
 
 
-def test_stubs_underline_what_gltf_loses(tmp_path):
-    """ty, given the gltf stubs ahead of nodebpy, reports each line a glTF
-    material loses at, and nothing in the material that fits."""
+def _environment(folder: Path) -> tuple[Path, Path]:
+    """An empty environment, and its site-packages."""
     import subprocess
     import sys
+    import sysconfig
+
+    subprocess.run([sys.executable, "-m", "venv", "--without-pip", folder], check=True)
+    site = Path(sysconfig.get_path("purelib", vars={"base": str(folder)}))
+    return folder, site
+
+
+def test_stubs_underline_what_gltf_loses(tmp_path, monkeypatch, capsys):
+    """``nodebpy stubs`` in a project declaring gltf writes the stub package
+    nodebpy-stubs; ty, with no configuration, then reports each line a glTF
+    material loses at, and nothing in the material that fits."""
+    import subprocess
+
+    from nodebpy.assets._library import main
 
     ty = _ty()
     if ty is None:
         pytest.skip("ty is not installed")
-    stubs = targets.write_stubs("gltf", tmp_path / "stubs")
-    assert stubs == tmp_path / "stubs" / "gltf"
-    assert (stubs / "nodebpy" / "nodes" / "shader" / "__init__.pyi").is_file()
     project = tmp_path / "addon"
-    project.mkdir()
-    (project / "materials.py").write_text(_SCRIPT)
+    _project(project, '[tool.nodebpy]\ntarget = "gltf"\n')
+    env, site = _environment(tmp_path / "env")
+    monkeypatch.chdir(project)
+    monkeypatch.setattr("sysconfig.get_path", lambda name, *a, **k: str(site))
+    main(["stubs"])
+    assert str(site / "nodebpy-stubs") in capsys.readouterr().out
+    assert (site / "nodebpy-stubs" / "nodes" / "shader" / "__init__.pyi").is_file()
+
     run = subprocess.run(
+        # the environment holds no bpy: only nodebpy's stubs
         [
             ty,
             "check",
             "--python",
-            sys.prefix,
-            "--extra-search-path",
-            str(stubs),
+            str(env),
+            "--ignore",
+            "unresolved-import",
             "--output-format",
             "concise",
-            "materials.py",
         ],
         cwd=project,
         capture_output=True,
@@ -319,20 +358,17 @@ def test_stubs_underline_what_gltf_loses(tmp_path):
     lines = [
         line.split(":")[1]
         for line in run.stdout.splitlines()
-        if line.startswith("materials.py:")
+        if line.startswith("addon/materials.py:")
     ]
-    assert lines == ["8", "9", "10", "10", "11"], run.stdout
+    assert lines == ["12", "13", "14", "14", "15"], run.stdout
     assert "has no member `NoiseTexture`" in run.stdout
     assert 'found `Literal["CLIP"]`' in run.stdout
     assert "has no attribute `normal`" in run.stdout
 
+    # the project no longer declares a target: the stubs go
+    (project / "pyproject.toml").write_text("[project]\nname = 'addon'\n")
+    from nodebpy.targets import _bake
 
-def test_targets_stubs_command(tmp_path, capsys):
-    from nodebpy.assets._library import main
-
-    main(["targets", "stubs", "--target", "gltf", "--out", str(tmp_path)])
-    out = capsys.readouterr().out
-    assert f'extra-paths = ["{tmp_path / "gltf"}"]' in out
-    assert (tmp_path / "gltf" / "nodebpy" / "py.typed").is_file()
-    with pytest.raises(SystemExit, match="unknown target 'nope'"):
-        main(["targets", "stubs", "--target", "nope", "--out", str(tmp_path)])
+    _bake.project.cache_clear()
+    main(["stubs"])
+    assert not (site / "nodebpy-stubs").exists()

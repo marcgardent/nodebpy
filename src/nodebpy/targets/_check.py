@@ -12,8 +12,10 @@ from __future__ import annotations
 
 import ast
 import re
+import warnings
 from dataclasses import dataclass, field
 from functools import cache
+from pathlib import Path
 from typing import Any
 
 import bpy
@@ -70,6 +72,26 @@ class Issue:
             f"{self.tree}: {self.what} {self.name!r} outside target "
             f"{self.target!r}{where}"
         )
+
+
+class TargetWarning(UserWarning):
+    """A material built in a project that declares a target holds what the
+    target loses; raised at the line that builds the material."""
+
+
+def warn_built(builder: Any, file: Path, line: int) -> None:
+    """Check a material just built against the targets of its project
+    (``[tool.nodebpy] target``), and warn of each issue at ``file:line``."""
+    from ._bake import targets_of
+
+    material = getattr(builder, "material", None)
+    if not isinstance(material, bpy.types.Material):
+        return
+    chosen = targets_of(file.parent)
+    if not chosen:
+        return
+    for issue in check(material, *chosen):
+        warnings.warn_explicit(str(issue), TargetWarning, str(file), line)
 
 
 def check(tree: Any, *targets: str) -> list[Issue]:

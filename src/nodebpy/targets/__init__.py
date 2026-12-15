@@ -28,12 +28,16 @@ reports what it would not read::
     issues = nodebpy.targets.check(material, "gltf")
     # [Issue(what="link", name="PrincipledBSDF.roughness ← Math(NoiseTexture)", ...)]
 
-``nodebpy targets check trees.py --target gltf`` runs a script (or opens a
-``.blend``) and checks every material it holds.
+A project names its target once, in its ``pyproject.toml``::
 
-:func:`write_stubs` brings a target into the editor: nodebpy's API as stubs,
-less what the target does not read, which a project puts ahead of nodebpy for
-its type checker (``nodebpy targets stubs --target gltf``).
+    [tool.nodebpy]
+    target = "gltf"
+
+Every material it builds is then checked as its ``with`` block ends, each
+issue a :class:`TargetWarning` at the line that builds the material. And
+``nodebpy stubs`` (:func:`install_stubs`) writes nodebpy's API narrowed to the
+target in the project's environment, so the editor underlines what the target
+loses as the line is typed.
 """
 
 from __future__ import annotations
@@ -47,18 +51,19 @@ from importlib.resources import files
 from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
-    from ._check import Issue
+    from ._check import Issue, TargetWarning
 
 __all__ = [
     "Divergence",
     "Issue",
+    "TargetWarning",
     "catalog",
     "check",
     "defaults",
     "divergences",
+    "install_stubs",
     "names",
     "versions",
-    "write_stubs",
 ]
 
 _FILE = re.compile(r"blender-(\d+)\.(\d+)\.json")
@@ -115,23 +120,40 @@ def check(tree, *targets: str) -> list[Issue]:
     return _check(tree, *targets)
 
 
-def write_stubs(target: str, folder="stubs"):
-    """Write nodebpy's API as ``.pyi`` stubs narrowed to ``target`` in
-    ``folder/<target>/nodebpy``, and return ``folder/<target>``: the path a
-    project puts ahead of nodebpy for its type checker
-    (``[tool.ty.environment] extra-paths``, pyright's ``extraPaths``). The
-    editor then underlines a node the target has not, a setting value it
-    refuses, a link to an input it reads only as a value."""
-    from ._stubs import write_stubs as _write
+def install_stubs(target: str | None = None, *, site=None):
+    """Write nodebpy's API narrowed to ``target`` as the stub-only package
+    ``nodebpy-stubs`` in ``site`` (the running environment's site-packages),
+    which type checkers read ahead of nodebpy with no configuration; returns
+    its folder. Without ``target``, the one the project in the current folder
+    declares (``[tool.nodebpy] target``); when it declares none, the stubs are
+    removed and ``None`` returned. The editor then underlines a node the
+    target has not, a setting value it refuses, a link to an input it reads
+    only as a value."""
+    import sysconfig
+    from pathlib import Path
 
-    return _write(target, folder)
+    from . import _bake, _stubs
+
+    site = Path(site or sysconfig.get_path("purelib"))
+    if target is None:
+        declared = _bake.targets_of(Path.cwd().resolve())
+        if len(declared) > 1:
+            raise ValueError(
+                f"stubs narrow nodebpy to one target; the project declares "
+                f"{', '.join(declared)}"
+            )
+        if not declared:
+            _stubs.remove(site)
+            return None
+        target = declared[0]
+    return _stubs.install(target, site)
 
 
 def __getattr__(name: str):
-    if name == "Issue":
-        from ._check import Issue
+    if name in ("Issue", "TargetWarning"):
+        from . import _check
 
-        return Issue
+        return getattr(_check, name)
     raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
 
 
@@ -205,49 +227,36 @@ def divergences(*versions: tuple[int, int] | str) -> list[Divergence]:
 def add_parser(sub) -> None:
     parser = sub.add_parser(
         "targets",
-        help="Compare what Blender versions offer to node trees, check trees.",
+        help="Compare what Blender versions offer to node trees.",
         description=(
             "divergences: list the defaults that differ between Blender "
             "versions, the values a script leaves to Blender (a setting not "
             "passed, an input left at UNSET) getting another value on one "
-            "of them. check: run a script (or open a .blend) and check every "
-            "material it holds against --target (gltf: what Blender's glTF "
-            "exporter reads). Both exit with 1 when they find something. "
-            "stubs: write nodebpy's API narrowed to --target, for the editor."
+            "of them. Exits with 1 when there are some. names: the targets "
+            "a project can declare in [tool.nodebpy] target."
         ),
     )
+    parser.add_argument("what", choices=["divergences", "names", "versions"])
     parser.add_argument(
-        "what", choices=["check", "divergences", "names", "stubs", "versions"]
+        "versions", nargs="*", help="Blender versions to compare (5.2 5.3)"
     )
-    parser.add_argument(
-        "versions",
-        nargs="*",
-        help="divergences: Blender versions to compare (5.2 5.3); check: the "
-        "script or .blend file",
-    )
-    parser.add_argument(
-        "--target",
-        action="append",
-        default=[],
-        help="check: a target to check against (repeatable); stubs: the "
-        "target to write the stubs of",
-    )
-    parser.add_argument(
-        "--out",
-        default=".nodebpy/stubs",
-        help="stubs: the folder to write them in (default .nodebpy/stubs)",
+    sub.add_parser(
+        "stubs",
+        help="Narrow nodebpy to the project's target, for the editor.",
+        description=(
+            "Write nodebpy's API narrowed to the target the project in the "
+            'current folder declares ([tool.nodebpy] target = "gltf" in '
+            "pyproject.toml) as the stub-only package nodebpy-stubs in this "
+            "environment: the editor then underlines what the target loses. "
+            "Removes them when the project declares no target. Run it again "
+            "after updating nodebpy."
+        ),
     )
 
 
 def run(args: argparse.Namespace) -> None:
     if args.what == "names":
         print("\n".join(names()))
-        return
-    if args.what == "check":
-        _run_check(args.versions, args.target)
-        return
-    if args.what == "stubs":
-        _run_stubs(args.target, args.out)
         return
     if args.what == "versions":
         print("\n".join(f"{major}.{minor}" for major, minor in versions()))
@@ -264,44 +273,12 @@ def run(args: argparse.Namespace) -> None:
         raise SystemExit(1)
 
 
-def _run_check(paths: list[str], chosen: list[str]) -> None:
-    """Run each script (or open each .blend) and check its materials."""
-    import runpy
-
-    import bpy
-
-    if len(paths) != 1:
-        raise SystemExit("targets check takes one script or .blend file")
-    if not chosen:
-        raise SystemExit(f"targets check needs --target ({', '.join(names())})")
-    path = paths[0]
-    if path.endswith(".blend"):
-        bpy.ops.wm.open_mainfile(filepath=path)
+def run_stubs(args: argparse.Namespace) -> None:
+    try:
+        path = install_stubs()
+    except ValueError as error:
+        raise SystemExit(str(error)) from None
+    if path is None:
+        print("No [tool.nodebpy] target in this project: no nodebpy stubs.")
     else:
-        runpy.run_path(path, run_name="__main__")
-    try:
-        found = [
-            issue
-            for material in bpy.data.materials
-            if material.node_tree is not None
-            for issue in check(material, *chosen)
-        ]
-    except ValueError as error:
-        raise SystemExit(str(error)) from None
-    for issue in found:
-        print(issue)
-    print(f"{len(found)} issues against {', '.join(chosen)}")
-    if found:
-        raise SystemExit(1)
-
-
-def _run_stubs(chosen: list[str], out: str) -> None:
-    if len(chosen) != 1:
-        raise SystemExit(f"targets stubs needs one --target ({', '.join(names())})")
-    try:
-        path = write_stubs(chosen[0], out)
-    except ValueError as error:
-        raise SystemExit(str(error)) from None
-    print(f"Stubs of nodebpy for target {chosen[0]!r} written to {path}")
-    print("Put them ahead of nodebpy for the type checker, in pyproject.toml:")
-    print(f'  [tool.ty.environment]\n  extra-paths = ["{path}"]')
+        print(f"nodebpy narrowed to the project's target, in {path}")

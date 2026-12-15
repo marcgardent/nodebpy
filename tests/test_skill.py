@@ -136,7 +136,9 @@ def test_skill_code_runs(block):
         return
     code = block
     if not re.search(
-        r"^with (g|s|c)\.|^with TreeBuilder|^class |^def |^from nodebpy", code, re.MULTILINE
+        r"^with (g|s|c)\.|^with TreeBuilder|^class |^def |^from nodebpy",
+        code,
+        re.MULTILINE,
     ):
         prelude = _FRAGMENT_PRELUDE.replace("__block__", repr(block))
         code = "with g.tree('Skill snippet') as tree:\n" + textwrap.indent(
