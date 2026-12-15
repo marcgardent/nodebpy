@@ -13,6 +13,9 @@ from __future__ import annotations
 import ast
 import re
 import warnings
+from collections.abc import Generator
+from contextlib import contextmanager
+from contextvars import ContextVar
 from dataclasses import dataclass, field
 from functools import cache
 from pathlib import Path
@@ -20,6 +23,8 @@ from typing import Any
 
 import bpy
 
+from . import _source
+from ._source import Source
 from ._target import Target, load
 
 KINDS = {
@@ -58,6 +63,11 @@ class Issue:
     a whole by its inputs (``MixShader(LightPath, TransparentBSDF, Emission)``).
     ``node`` is where: the node's name, after the group nodes read through
     (``rough/Principled BSDF``).
+
+    ``source`` is the place in the script that wrote it, when nodebpy built
+    it: the line that links what feeds a refused input, or that adds a
+    refused node. ``notes`` adds the places of what it involves, as
+    ``(what, source)``: the node that feeds a refused input.
     """
 
     what: str
@@ -65,6 +75,8 @@ class Issue:
     node: str
     tree: str
     target: str
+    source: Source | None = field(default=None, compare=False)
+    notes: tuple[tuple[str, Source], ...] = field(default=(), compare=False)
 
     def __str__(self) -> str:
         where = f" (node {self.node!r})" if self.node else ""
@@ -76,23 +88,65 @@ class Issue:
 
 class TargetWarning(UserWarning):
     """A material built in a project that declares a target holds what the
-    target loses; raised at the line that builds the material."""
+    target loses; raised at the line that writes it (``issue.source``), else
+    at the line that builds the material."""
+
+    def __init__(self, message: str, issue: Issue | None = None):
+        super().__init__(message)
+        self.issue = issue
+
+
+@dataclass(frozen=True)
+class Found:
+    """An issue of a material built while :func:`collecting`, and where it
+    is: ``issue.source``, else the line that builds the material."""
+
+    issue: Issue
+    at: Source
+
+
+_COLLECTING: ContextVar[tuple[list[Found], str | None] | None] = ContextVar(
+    "nodebpy_target_issues", default=None
+)
+
+
+@contextmanager
+def collecting(target: str | None = None) -> Generator[list[Found]]:
+    """Materials built in this block are checked against ``target``, else
+    their project's, and their issues gathered in the list it gives rather
+    than warned of."""
+    if target is not None:
+        load(target)  # an unknown target says which there are now
+    found: list[Found] = []
+    token = _COLLECTING.set((found, target))
+    try:
+        yield found
+    finally:
+        _COLLECTING.reset(token)
 
 
 def warn_built(builder: Any, file: Path, line: int) -> None:
     """Check a material just built against its project's target
     (``[tool.nodebpy] target = "blender@5.2-gltf"``), and warn of each issue
-    at ``file:line``."""
+    at the line that writes it, else at ``file:line``."""
     from ._bake import target
 
     material = getattr(builder, "material", None)
     if not isinstance(material, bpy.types.Material):
         return
-    variant = target(file.parent)[1]
+    collector = _COLLECTING.get()
+    variant = (collector[1] if collector else None) or target(file.parent)[1]
     if variant is None:
         return
+    built = Source(str(file), line)
     for issue in check(material, variant):
-        warnings.warn_explicit(str(issue), TargetWarning, str(file), line)
+        at = issue.source or built
+        if collector is not None:
+            collector[0].append(Found(issue, at))
+            continue
+        warnings.warn_explicit(
+            TargetWarning(str(issue), issue), TargetWarning, at.file, at.line
+        )
 
 
 def check(tree: Any, *targets: str) -> list[Issue]:
@@ -441,7 +495,14 @@ class _Reader:
                 continue
             if self.name(at) not in target.nodes:
                 out.append(
-                    Issue("node", self.name(at), at.where, self.tree_name, target.name)
+                    Issue(
+                        "node",
+                        self.name(at),
+                        at.where,
+                        self.tree_name,
+                        target.name,
+                        _source.of_node(at.node),
+                    )
                 )
         out += self.link_issues(reached)
         return out
@@ -456,23 +517,43 @@ class _Reader:
                 groups[g.as_pointer()] = g
         # The interface of the tree, a group checked alone
         sockets = [
-            (n.name, s)
+            (n.name, s, self.interface_source(s))
             for n in self.tree.nodes
             if n.bl_idname in ("NodeGroupInput", "NodeGroupOutput")
             for s in (*n.inputs, *n.outputs)
         ]
         for g in groups.values():
-            sockets += [(g.name, s) for s in (*g.inputs, *g.outputs)]
+            sockets += [
+                (g.name, s, _source.of_node(g)) for s in (*g.inputs, *g.outputs)
+            ]
         seen = set()
-        for where, s in sockets:
+        for where, s, source in sockets:
             if s.bl_idname == "NodeSocketVirtual" or s.type in self.target.types:
                 continue
             if (where, s.type) not in seen:
                 seen.add((where, s.type))
                 out.append(
-                    Issue("type", s.type, where, self.tree_name, self.target.name)
+                    Issue(
+                        "type",
+                        s.type,
+                        where,
+                        self.tree_name,
+                        self.target.name,
+                        source,
+                    )
                 )
         return out
+
+    def interface_source(self, socket: bpy.types.NodeSocket) -> Source | None:
+        """Where the script adds the interface socket a Group Input or Group
+        Output socket shows."""
+        interface = self.tree.interface
+        if interface is None:
+            return None
+        for item in interface.items_tree:
+            if getattr(item, "identifier", None) == socket.identifier:
+                return _source.of_item(item)
+        return None
 
     def link_issues(self, reached: list[_Node]) -> list[Issue]:
         target = self.target
@@ -492,7 +573,12 @@ class _Reader:
         for at in reached:
             if at.key in refused_whole:
                 issue = Issue(
-                    "link", refused_whole[at.key], at.where, self.tree_name, target.name
+                    "link",
+                    refused_whole[at.key],
+                    at.where,
+                    self.tree_name,
+                    target.name,
+                    _source.of_node(at.node),
                 )
                 found.append((at.key, issue))
                 continue
@@ -501,9 +587,19 @@ class _Reader:
             if mine is None:
                 continue
             st = _State()
-            for what in self.refused(at, mine, self.many.get(name, []), reached, st):
+            for what, socket, fed in self.refused(
+                at, mine, self.many.get(name, []), reached, st
+            ):
                 issue = Issue(
-                    "link", f"{name}.{what}", at.where, self.tree_name, target.name
+                    "link",
+                    f"{name}.{what}",
+                    at.where,
+                    self.tree_name,
+                    target.name,
+                    _source.of_input(socket)
+                    if socket is not None
+                    else _source.of_node(at.node),
+                    self.notes(fed),
                 )
                 found.append((at.key, issue))
             eaten |= st.eaten
@@ -519,6 +615,7 @@ class _Reader:
                     at.where,
                     self.tree_name,
                     target.name,
+                    _source.of_node(at.node),
                 )
                 for at in reads[:-1]
             ]
@@ -528,10 +625,13 @@ class _Reader:
         outputs = _enabled(at.node.outputs)
         return _Out(at, outputs[0]) if outputs else _Whole(at)
 
-    def refused(self, at, mine, many, reached, st) -> list[str]:
+    def refused(
+        self, at, mine, many, reached, st
+    ) -> list[tuple[str, bpy.types.NodeSocket | None, Any]]:
         """``input ← what feeds it`` of each input and setting the rules of a
-        node refuse, less those a rule on several inputs takes together."""
-        refused: list[tuple[str, str]] = []
+        node refuse, less those a rule on several inputs takes together; with
+        the input (None for a setting) and what feeds it."""
+        refused: list[tuple[str, str, bpy.types.NodeSocket | None, Any]] = []
         values: dict[str, Any] = {}
         colors: dict[str, bool] = {}
         for key, socket in self.inputs(at):
@@ -541,7 +641,8 @@ class _Reader:
             if feeds is None:
                 continue
             if not self.accepts(v, feeds, colors[key.lower()], st):
-                refused.append((key if written == "*" else written, self.describe(v)))
+                what = key if written == "*" else written
+                refused.append((what, self.describe(v), socket, v))
         properties = at.node.bl_rna.properties
         for k, (written, feeds) in sorted(mine.items()):
             if k == "*" or k in values or k not in properties:
@@ -551,9 +652,9 @@ class _Reader:
             # `any` is any value set: a setting left empty (an image) is `none`
             takes = "any" in feeds and value is not None
             if not takes and word.lower() not in (f.lower() for f in feeds):
-                refused.append((written, word))
+                refused.append((written, word, None, None))
         for inputs, feeds in many:
-            if not any(r.lower() in inputs for r, _ in refused):
+            if not any(r[0].lower() in inputs for r in refused):
                 continue
             items, item_colors = [], []
             for i in inputs:
@@ -567,7 +668,7 @@ class _Reader:
                 _Values(tuple(items), tuple(item_colors)), feeds, False, st
             ):
                 refused = [r for r in refused if r[0].lower() not in inputs]
-        return [f"{what} ← {fed}" for what, fed in refused]
+        return [(f"{what} ← {fed}", socket, v) for what, fed, socket, v in refused]
 
     def elsewhere(self, name: str, reached: list[_Node]) -> tuple[Any, bool]:
         """``Node.input``: that input of the first node of that name, ABSENT
@@ -806,6 +907,15 @@ class _Reader:
             todo += [self.feed(x.at.path, s) for s in _enabled(x.at.node.inputs)]
 
     # -- What an issue says
+
+    def notes(self, v: Any) -> tuple[tuple[str, Source], ...]:
+        """Where the script adds the node that feeds a refused input."""
+        if self.constant(v) or not isinstance(v, (_Out, _Whole)):
+            return ()
+        source = _source.of_node(v.at.node)
+        if source is None:
+            return ()
+        return ((f"{self.describe(v)} is added here", source),)
 
     def describe(self, v) -> str:
         """What feeds an input, in short: ``constant``, ``NoiseTexture``,

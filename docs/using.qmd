@@ -229,17 +229,71 @@ A type can't say what a link is made of: that a roughness is a texture times a
 constant, or an alpha a clip of a texture's alpha. So each material the
 project builds is also read as the exporter reads it when its `with` block
 ends, and each issue is a `nodebpy.targets.TargetWarning` at the line that
-builds the material, in Blender's console or the test run:
+writes it, in Blender's console or the test run: the line that links what
+feeds a refused input, the line that adds a refused node or sets a refused
+value.
 
 ```text
-materials.py:11: TargetWarning: Lossy: link 'PrincipledBSDF.ior ← ImageTexture(UVMap)' outside target 'gltf' (node 'Principled BSDF')
-materials.py:11: TargetWarning: Lossy: link 'PrincipledBSDF.subsurface_weight ← constant' outside target 'gltf' (node 'Principled BSDF')
-materials.py:11: TargetWarning: Lossy: link 'ImageTexture.extension ← CLIP' outside target 'gltf' (node 'Image Texture')
+materials.py:13: TargetWarning: Lossy: link 'ImageTexture.extension ← CLIP' outside target 'gltf' (node 'Image Texture')
+materials.py:14: TargetWarning: Lossy: link 'PrincipledBSDF.ior ← ImageTexture(UVMap)' outside target 'gltf' (node 'Principled BSDF')
+materials.py:14: TargetWarning: Lossy: link 'PrincipledBSDF.subsurface_weight ← constant' outside target 'gltf' (node 'Principled BSDF')
 ```
+
+nodebpy notes where the script adds each node, link and interface socket as
+it builds them, outside the tree: nothing is written into the `.blend`. A
+link keeps its line when arranging the tree routes it through reroutes, and a
+node inside a group points into the script that builds the group. What
+nodebpy did not build (a node added with `bpy`) has no line of its own: its
+issue falls on the line of the input's node, else on the `with`.
 
 The project's tests fail on one with
 `filterwarnings = ["error::nodebpy.targets.TargetWarning"]` in
 `[tool.pytest.ini_options]`.
+
+### In the editor, in the terminal and in CI
+
+`nodebpy targets check` runs scripts as `python script.py` would, and prints
+each issue of the materials they build at the line that writes it, in the
+format compilers use, with a note for the node that feeds a refused link:
+
+```bash
+nodebpy targets check materials.py
+```
+
+```text
+materials.py:13:9: warning: link 'ImageTexture.extension ← CLIP' outside target 'gltf' (material 'Lossy', node 'Image Texture') [gltf]
+materials.py:14:22: warning: link 'PrincipledBSDF.ior ← ImageTexture(UVMap)' outside target 'gltf' (material 'Lossy', node 'Principled BSDF') [gltf]
+materials.py:13:9: note: ImageTexture(UVMap) is added here
+materials.py:14:22: warning: link 'PrincipledBSDF.subsurface_weight ← constant' outside target 'gltf' (material 'Lossy', node 'Principled BSDF') [gltf]
+```
+
+It checks against the project's target, or `--target gltf`, and exits with 1
+when there are issues (2 when a script fails). A terminal in the editor makes
+each `file:line:column` a link. In VS Code a task turns them into squiggles
+on the lines, in the Problems panel, with the `$gcc` problem matcher
+(`.vscode/tasks.json`; run it with *Tasks: Run Task*, or bind it to a key):
+
+```json
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "nodebpy: check targets",
+      "type": "shell",
+      "command": "nodebpy targets check ${file}",
+      "problemMatcher": "$gcc"
+    }
+  ]
+}
+```
+
+`--format json` writes the issues for another tool, each with its file, line,
+columns and notes. `--format github` writes GitHub Actions annotations, shown
+on the lines of a pull request:
+
+```yaml
+- run: nodebpy targets check --format github materials.py
+```
 
 ### Checking any material
 

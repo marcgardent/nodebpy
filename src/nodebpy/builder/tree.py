@@ -34,6 +34,7 @@ from bpy.types import (
 from ..layout import ArrangeMethod
 from ..layout import arrange as _arrange_nodes
 from ..layout import keep as _keep
+from ..targets import _source
 from ..types import (
     SOCKET_COMPATIBILITY,
     Default,
@@ -396,6 +397,7 @@ class SocketContext[StructureT: str = Any]:
                 ) from error
             raise
         assert interface_socket is not None
+        _source.item(interface_socket)
         interface_socket.description = description
         return interface_socket
 
@@ -1824,6 +1826,7 @@ class TreeBuilder[TreeT: NodeTree]:
             self._animation = NodeAnimation(self.tree)
             # A new interface drops what group nodes using the tree link to.
             self._group_links = GroupLinks(self.tree)
+            _source.forget(self.tree)
             self.tree.nodes.clear()
             self.tree.interface.clear()
 
@@ -2598,6 +2601,7 @@ class TreeBuilder[TreeT: NodeTree]:
         link = self.tree.links.new(socket1, socket2, handle_dynamic_sockets=True)
         assert link is not None
         _muted.record(link)
+        _source.link(link)
 
         # handle_dynamic_sockets=True can free and recreate an endpoint (a
         # reroute retypes its sockets to match the link), leaving socket1 /
@@ -2647,6 +2651,7 @@ class TreeBuilder[TreeT: NodeTree]:
                 raise _needs_newer_blender(where) from error
             raise
         assert node is not None
+        _source.node(node)
         node.hide = self.collapse
         if self._frame_contexts:
             node.parent = self._frame_contexts[-1]
