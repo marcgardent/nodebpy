@@ -30,6 +30,10 @@ reports what it would not read::
 
 ``nodebpy targets check trees.py --target gltf`` runs a script (or opens a
 ``.blend``) and checks every material it holds.
+
+:func:`write_stubs` brings a target into the editor: nodebpy's API as stubs,
+less what the target does not read, which a project puts ahead of nodebpy for
+its type checker (``nodebpy targets stubs --target gltf``).
 """
 
 from __future__ import annotations
@@ -54,6 +58,7 @@ __all__ = [
     "divergences",
     "names",
     "versions",
+    "write_stubs",
 ]
 
 _FILE = re.compile(r"blender-(\d+)\.(\d+)\.json")
@@ -108,6 +113,18 @@ def check(tree, *targets: str) -> list[Issue]:
     from ._check import check as _check
 
     return _check(tree, *targets)
+
+
+def write_stubs(target: str, folder="stubs"):
+    """Write nodebpy's API as ``.pyi`` stubs narrowed to ``target`` in
+    ``folder/<target>/nodebpy``, and return ``folder/<target>``: the path a
+    project puts ahead of nodebpy for its type checker
+    (``[tool.ty.environment] extra-paths``, pyright's ``extraPaths``). The
+    editor then underlines a node the target has not, a setting value it
+    refuses, a link to an input it reads only as a value."""
+    from ._stubs import write_stubs as _write
+
+    return _write(target, folder)
 
 
 def __getattr__(name: str):
@@ -195,10 +212,13 @@ def add_parser(sub) -> None:
             "passed, an input left at UNSET) getting another value on one "
             "of them. check: run a script (or open a .blend) and check every "
             "material it holds against --target (gltf: what Blender's glTF "
-            "exporter reads). Both exit with 1 when they find something."
+            "exporter reads). Both exit with 1 when they find something. "
+            "stubs: write nodebpy's API narrowed to --target, for the editor."
         ),
     )
-    parser.add_argument("what", choices=["check", "divergences", "names", "versions"])
+    parser.add_argument(
+        "what", choices=["check", "divergences", "names", "stubs", "versions"]
+    )
     parser.add_argument(
         "versions",
         nargs="*",
@@ -209,7 +229,13 @@ def add_parser(sub) -> None:
         "--target",
         action="append",
         default=[],
-        help="check: a target to check against (repeatable)",
+        help="check: a target to check against (repeatable); stubs: the "
+        "target to write the stubs of",
+    )
+    parser.add_argument(
+        "--out",
+        default=".nodebpy/stubs",
+        help="stubs: the folder to write them in (default .nodebpy/stubs)",
     )
 
 
@@ -219,6 +245,9 @@ def run(args: argparse.Namespace) -> None:
         return
     if args.what == "check":
         _run_check(args.versions, args.target)
+        return
+    if args.what == "stubs":
+        _run_stubs(args.target, args.out)
         return
     if args.what == "versions":
         print("\n".join(f"{major}.{minor}" for major, minor in versions()))
@@ -264,3 +293,15 @@ def _run_check(paths: list[str], chosen: list[str]) -> None:
     print(f"{len(found)} issues against {', '.join(chosen)}")
     if found:
         raise SystemExit(1)
+
+
+def _run_stubs(chosen: list[str], out: str) -> None:
+    if len(chosen) != 1:
+        raise SystemExit(f"targets stubs needs one --target ({', '.join(names())})")
+    try:
+        path = write_stubs(chosen[0], out)
+    except ValueError as error:
+        raise SystemExit(str(error)) from None
+    print(f"Stubs of nodebpy for target {chosen[0]!r} written to {path}")
+    print("Put them ahead of nodebpy for the type checker, in pyproject.toml:")
+    print(f'  [tool.ty.environment]\n  extra-paths = ["{path}"]')

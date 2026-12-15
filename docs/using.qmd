@@ -167,3 +167,61 @@ issue:
 ```bash
 nodebpy targets check my_addon/materials.py --target gltf
 ```
+
+### In the editor
+
+A project whose shader trees all go to glTF can have its editor underline what
+glTF loses as the line is typed. `nodebpy targets stubs` writes nodebpy's API
+as `.pyi` stubs, less what the target does not read:
+
+```bash
+nodebpy targets stubs --target gltf      # writes .nodebpy/stubs/gltf
+```
+
+and the project puts them ahead of the installed nodebpy for its type checker:
+
+```toml
+[tool.ty.environment]
+extra-paths = [".nodebpy/stubs/gltf"]
+
+[tool.pyright]
+extraPaths = [".nodebpy/stubs/gltf"]
+```
+
+The editor (ty, Pyright, Pylance) then reports, with nothing run, on the
+second material of this file:
+
+```python
+from nodebpy import shader as s
+
+with s.material("Fine"):
+    t = s.ImageTexture(s.UVMap(), extension="MIRROR")
+    s.MaterialOutput(s.PrincipledBSDF(base_color=t.o.color, roughness=t.o.alpha))
+
+with s.material("Lossy"):
+    s.NoiseTexture()
+    t = s.ImageTexture(s.UVMap(), extension="CLIP")
+    s.MaterialOutput(s.PrincipledBSDF(ior=t.o.alpha, subsurface_weight=0.5))
+    s.Mapping.normal(s.UVMap())
+```
+
+```text
+materials.py:8:5: Module `nodebpy.nodes.shader` has no member `NoiseTexture`
+materials.py:9:35: Argument to `ImageTexture.__init__` is incorrect: Expected `Literal["REPEAT", "EXTEND", "MIRROR"] | Unset`, found `Literal["CLIP"]`
+materials.py:10:39: Argument to `PrincipledBSDF.__init__` is incorrect: Expected `float | Unset`, found `FloatSocket`
+materials.py:10:54: Argument to `PrincipledBSDF.__init__` is incorrect: Expected `Unset`, found `float`
+materials.py:11:5: Class `Mapping` has no attribute `normal`
+```
+
+- a node glTF has not is not in `nodebpy.shader`;
+- a setting value it refuses is not in the setting's `Literal`, and a class
+  method that sets one (`Mapping.normal`) is gone;
+- an input it reads only as a value (`ior`, `sheen_weight`) takes a value, not
+  a socket; one it reads only at its default (`subsurface_weight`, `thin_wall`)
+  takes nothing.
+
+A type can't say what a link is made of: that a roughness is a texture times a
+constant, or an alpha a clip of a texture's alpha. `targets.check` reads those
+on the built tree; the two together cover the rules. A Value node on an input
+glTF reads as a value is a value to `check`, a socket to the stubs. The stubs
+are written from the nodebpy installed: write them again after updating it.

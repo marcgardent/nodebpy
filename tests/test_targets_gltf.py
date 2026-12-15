@@ -257,3 +257,82 @@ def test_targets_check_command(tmp_path, capsys):
         bpy.data.materials.remove(m)
     main(["targets", "check", str(fine), "--target", "gltf"])
     assert "0 issues against gltf" in capsys.readouterr().out
+
+
+# ---- In the editor: stubs narrowed to the target
+
+_SCRIPT = """\
+from nodebpy import shader as s
+
+with s.material("Fine"):
+    t = s.ImageTexture(s.UVMap(), extension="MIRROR")
+    s.MaterialOutput(s.PrincipledBSDF(base_color=t.o.color, roughness=t.o.alpha))
+
+with s.material("Lossy"):
+    s.NoiseTexture()
+    t = s.ImageTexture(s.UVMap(), extension="CLIP")
+    s.MaterialOutput(s.PrincipledBSDF(ior=t.o.alpha, subsurface_weight=0.5))
+    s.Mapping.normal(s.UVMap())
+"""
+
+
+def _ty() -> str | None:
+    import shutil
+    import sys
+
+    here = Path(sys.executable).parent / "ty"
+    return str(here) if here.exists() else shutil.which("ty")
+
+
+def test_stubs_underline_what_gltf_loses(tmp_path):
+    """ty, given the gltf stubs ahead of nodebpy, reports each line a glTF
+    material loses at, and nothing in the material that fits."""
+    import subprocess
+    import sys
+
+    ty = _ty()
+    if ty is None:
+        pytest.skip("ty is not installed")
+    stubs = targets.write_stubs("gltf", tmp_path / "stubs")
+    assert stubs == tmp_path / "stubs" / "gltf"
+    assert (stubs / "nodebpy" / "nodes" / "shader" / "__init__.pyi").is_file()
+    project = tmp_path / "addon"
+    project.mkdir()
+    (project / "materials.py").write_text(_SCRIPT)
+    run = subprocess.run(
+        [
+            ty,
+            "check",
+            "--python",
+            sys.prefix,
+            "--extra-search-path",
+            str(stubs),
+            "--output-format",
+            "concise",
+            "materials.py",
+        ],
+        cwd=project,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    lines = [
+        line.split(":")[1]
+        for line in run.stdout.splitlines()
+        if line.startswith("materials.py:")
+    ]
+    assert lines == ["8", "9", "10", "10", "11"], run.stdout
+    assert "has no member `NoiseTexture`" in run.stdout
+    assert 'found `Literal["CLIP"]`' in run.stdout
+    assert "has no attribute `normal`" in run.stdout
+
+
+def test_targets_stubs_command(tmp_path, capsys):
+    from nodebpy.assets._library import main
+
+    main(["targets", "stubs", "--target", "gltf", "--out", str(tmp_path)])
+    out = capsys.readouterr().out
+    assert f'extra-paths = ["{tmp_path / "gltf"}"]' in out
+    assert (tmp_path / "gltf" / "nodebpy" / "py.typed").is_file()
+    with pytest.raises(SystemExit, match="unknown target 'nope'"):
+        main(["targets", "stubs", "--target", "nope", "--out", str(tmp_path)])
