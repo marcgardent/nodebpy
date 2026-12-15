@@ -23,7 +23,6 @@ catalog falls back on the oldest catalog after it, else the newest.
 from __future__ import annotations
 
 import re
-import sys
 import tomllib
 from collections.abc import Generator
 from contextlib import contextmanager
@@ -41,7 +40,6 @@ type Version = tuple[int, int]
 MISSING: Any = object()
 
 _OVERRIDE: ContextVar[Version | None] = ContextVar("nodebpy_defaults", default=None)
-_PACKAGE = Path(__file__).resolve().parents[1]
 
 
 def running() -> Version:
@@ -75,15 +73,12 @@ def _with_catalog(version: Version) -> Version:
 def caller() -> tuple[Path, int] | None:
     """The first file outside nodebpy on the call stack, and the line it is
     at: the script building the tree."""
-    frame = sys._getframe(1)
-    while frame is not None:
-        name = frame.f_code.co_filename
-        if not name.startswith("<"):
-            path = Path(name).resolve()
-            if _PACKAGE not in path.parents:
-                return path, frame.f_lineno
-        frame = frame.f_back
-    return None
+    from ._source import script_frame
+
+    frame = script_frame()
+    if frame is None:
+        return None
+    return Path(frame.f_code.co_filename).resolve(), frame.f_lineno
 
 
 def caller_file() -> Path | None:

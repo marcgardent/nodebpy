@@ -35,8 +35,10 @@ image tag: the oldest Blender it supports and where its materials go::
     target = "blender@5.2-gltf"     # or "blender@5.2", or "gltf"
 
 Every material it builds is then checked as its ``with`` block ends, each
-issue a :class:`TargetWarning` at the line that builds the material. And
-``nodebpy stubs`` (:func:`install_stubs`) writes nodebpy's API narrowed to
+issue a :class:`TargetWarning` at the line that writes it (``Issue.source``):
+the line that links what feeds a refused input, or adds a refused node.
+``nodebpy targets check script.py`` prints those issues for an editor or a CI.
+And ``nodebpy stubs`` (:func:`install_stubs`) writes nodebpy's API narrowed to
 both in the project's environment, so the editor underlines what either lacks
 as the line is typed.
 """
@@ -53,10 +55,12 @@ from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
     from ._check import Issue, TargetWarning
+    from ._source import Source
 
 __all__ = [
     "Divergence",
     "Issue",
+    "Source",
     "TargetWarning",
     "catalog",
     "check",
@@ -157,7 +161,7 @@ def install_stubs(
 
 
 def __getattr__(name: str):
-    if name in ("Issue", "TargetWarning"):
+    if name in ("Issue", "Source", "TargetWarning"):
         from . import _check
 
         return getattr(_check, name)
@@ -234,18 +238,41 @@ def divergences(*versions: tuple[int, int] | str) -> list[Divergence]:
 def add_parser(sub) -> None:
     parser = sub.add_parser(
         "targets",
-        help="Compare what Blender versions offer to node trees.",
+        help="Compare Blender versions, check scripts against a target.",
         description=(
             "divergences: list the defaults that differ between Blender "
-            "versions, the values a script leaves to Blender (a setting not "
-            "passed, an input left at UNSET) getting another value on one "
-            "of them. Exits with 1 when there are some. names: the variants "
-            "a project's [tool.nodebpy] target can name (blender@5.2-gltf)."
+            "versions. names: the targets a project's [tool.nodebpy] target "
+            "can name. versions: the Blender versions with a catalog. check: "
+            "run scripts and report, at the line that writes it, what their "
+            "materials lose on their target."
         ),
     )
-    parser.add_argument("what", choices=["divergences", "names", "versions"])
-    parser.add_argument(
+    what = parser.add_subparsers(dest="what", required=True)
+    divergences_parser = what.add_parser(
+        "divergences",
+        help="The defaults that differ between Blender versions.",
+        description=(
+            "List the defaults that differ between Blender versions, the "
+            "values a script leaves to Blender (a setting not passed, an "
+            "input left at UNSET) getting another value on one of them. "
+            "Exits with 1 when there are some."
+        ),
+    )
+    divergences_parser.add_argument(
         "versions", nargs="*", help="Blender versions to compare (5.2 5.3)"
+    )
+    what.add_parser(
+        "names", help="The variants a project's target can name (blender@5.2-gltf)."
+    )
+    what.add_parser("versions", help="The Blender versions with a catalog.")
+    from . import _report
+
+    _report.add_arguments(
+        what.add_parser(
+            "check",
+            help="Report what the materials of scripts lose, at their lines.",
+            description=(_report.__doc__ or "").split("\n\n")[1].replace("\n", " "),
+        )
     )
     sub.add_parser(
         "stubs",
@@ -267,6 +294,11 @@ def run(args: argparse.Namespace) -> None:
         return
     if args.what == "versions":
         print("\n".join(f"{major}.{minor}" for major, minor in versions()))
+        return
+    if args.what == "check":
+        from . import _report
+
+        _report.run(args)
         return
     chosen = args.versions or [f"{a}.{b}" for a, b in versions()]
     try:

@@ -276,14 +276,18 @@ def _run(script: Path) -> list[warnings.WarningMessage]:
 
 def test_a_project_target_checks_each_material_it_builds(tmp_path):
     """``[tool.nodebpy] target = "gltf"``: each material is checked as its
-    ``with`` ends, each issue a warning at the line that builds it."""
+    ``with`` ends, each issue a warning at the line that writes it."""
     script = _project(tmp_path / "addon", '[tool.nodebpy]\ntarget = "gltf"\n')
     found = _run(script)
-    assert {(Path(w.filename), w.lineno) for w in found} == {(script.resolve(), 11)}
+    assert {(Path(w.filename), w.lineno) for w in found} == {
+        (script.resolve(), 13),
+        (script.resolve(), 14),
+    }
     assert sorted(str(w.message) for w in found) == sorted(
         str(issue) for issue in targets.check(bpy.data.materials["Lossy"], "gltf")
     )
-    assert any("'ImageTexture.extension ← CLIP'" in str(w.message) for w in found)
+    clip = next(w for w in found if "'ImageTexture.extension ← CLIP'" in str(w.message))
+    assert clip.lineno == 13
 
 
 def test_without_a_target_nothing_is_checked(tmp_path):
