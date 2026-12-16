@@ -6,20 +6,20 @@ Each file is opened without a window or an interface (as the ``bpy`` module
 does, or ``blender --background``), and every material that uses nodes is
 checked against the targets it is written for:
 
-- ``--target gltf`` (repeat it for several), else the target of the project
-  holding the file (``[tool.nodebpy] target``);
+- ``--target gltf`` (required; repeat it for several): a pipeline of artists
+  has no ``pyproject.toml``, the command line says where the files go;
 - the variants it holds a block of (``with mat.cycles():``, kept in the file
   as a labelled frame);
 - the render engines it has a dedicated Material Output for: a Cycles output
   is checked against ``cycles``, an EEVEE output against ``eevee``.
 
 The output for all engines is what glTF reads, so it is checked against the
-project's target, ``gltf`` when the project declares one.
+targets given.
 
 Issues are printed as ``file.blend: warning: ... [target]`` (``--format gcc``),
 as one JSON object (``json``) or as GitHub Actions annotations (``github``).
 The command exits with 0 when every material fits, 1 when there are issues,
-2 when a file cannot be read or no target is known for a material.
+2 when a file cannot be read.
 """
 
 from __future__ import annotations
@@ -66,10 +66,8 @@ def add_arguments(parser: argparse.ArgumentParser) -> None:
     parser.add_argument(
         "--target",
         action="append",
-        help=(
-            "Check against this target (gltf, cycles, eevee; repeat it for "
-            "several) rather than the one the project of each file declares."
-        ),
+        required=True,
+        help="Check against this target (gltf, cycles, eevee; repeat it for several).",
     )
     parser.add_argument(
         "--format",
@@ -102,15 +100,12 @@ def run(args: argparse.Namespace) -> None:
         raise SystemExit(1)
 
 
-def check_file(blend: Path, targets: list[str] | None = None) -> list[BlendIssue]:
-    """The issues of the materials of ``blend``, against ``targets`` else the
-    project's, plus the variants and engines each material is written for."""
+def check_file(blend: Path, targets: list[str]) -> list[BlendIssue]:
+    """The issues of the materials of ``blend``, against ``targets`` plus the
+    variants and engines each material is written for."""
     path = blend.resolve()
     if not path.is_file():
         raise FileNotFoundError(f"No file {blend}")
-    from ._bake import target
-
-    project = None if targets else target(path.parent)[1]
     try:
         with _stdout_to_stderr():
             bpy.ops.wm.open_mainfile(filepath=str(path), load_ui=False)
@@ -120,31 +115,22 @@ def check_file(blend: Path, targets: list[str] | None = None) -> list[BlendIssue
     for material in bpy.data.materials:
         if material.library is not None or material.node_tree is None:
             continue
-        names = _targets(material, list(targets or ()), project)
-        if not names:
-            raise ValueError(
-                f"material {material.name!r}: no target to check it against; "
-                "pass --target gltf or declare [tool.nodebpy] target in "
-                "pyproject.toml"
-            )
+        names = _targets(material, targets)
         found += [BlendIssue(blend, i) for i in check(material, *names)]
     return found
 
 
-def _targets(
-    material: bpy.types.Material, chosen: list[str], project: str | None
-) -> list[str]:
+def _targets(material: bpy.types.Material, chosen: list[str]) -> list[str]:
     """The targets ``material`` is checked against, each once, in order."""
     from ..builder._variants import variants
 
-    names = chosen or ([project] if project else [])
     outputs = material.node_tree.nodes if material.node_tree else ()
     engines = [
         _ENGINES[n.target]
         for n in outputs
         if n.bl_idname == "ShaderNodeOutputMaterial" and n.target in _ENGINES
     ]
-    return list(dict.fromkeys([*names, *variants(material.node_tree), *engines]))
+    return list(dict.fromkeys([*chosen, *variants(material.node_tree), *engines]))
 
 
 @contextmanager

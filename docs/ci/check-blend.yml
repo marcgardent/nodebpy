@@ -1,5 +1,6 @@
 # Example GitHub Actions workflow: fail a pull request when a committed .blend
 # holds a material its target (glTF, Cycles, EEVEE) does not read.
+# Change --target (gltf, cycles, eevee; repeatable) to where your files go.
 # Copy it to .github/workflows/check-materials.yml in your project.
 name: Check materials
 on:
@@ -18,4 +19,4 @@ jobs:
           python-version: "3.13"
       - run: pip install "nodebpy[bpy]"
       # Exit 1 on issues (annotations on the pull request), 2 on a bad file
-      - run: nodebpy targets check-blend --format github $(git ls-files '*.blend')
+      - run: nodebpy targets check-blend --target gltf --format github $(git ls-files '*.blend')

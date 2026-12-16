@@ -6,7 +6,7 @@ without opening Blender's interface.
 
 ```bash
 pip install "nodebpy[bpy]"
-nodebpy targets check-blend assets/*.blend
+nodebpy targets check-blend --target gltf assets/*.blend
 ```
 
 Each file is opened in the background (the `bpy` module: no window, no UI), so
@@ -16,14 +16,14 @@ it runs on a CI runner as well as on a workstation.
 
 Every material that uses nodes, against:
 
-- `--target gltf` (repeatable: `--target gltf --target eevee`), else the target
-  of the project holding the file (`[tool.nodebpy] target = "blender@5.2-gltf"`
-  in the nearest `pyproject.toml`);
+- the `--target` you give (required, repeatable: `--target gltf --target
+  eevee`): a pipeline of artists has no `pyproject.toml`, the command line
+  says where the files go;
 - the variants it holds a block of (`with mat.cycles():` leaves a labelled
   frame in the file), each against its own target;
 - the engine of each dedicated Material Output: a Cycles output against
   `cycles`, an EEVEE output against `eevee`. The output for all engines is what
-  glTF reads, so it goes against the project's target.
+  glTF reads, so it goes against the targets you give.
 
 ## Output and exit code
 
@@ -41,7 +41,7 @@ assets/crate.blend: warning: node 'NoiseTexture' outside target 'gltf' (material
 |---|---|
 | 0 | every material fits |
 | 1 | at least one issue |
-| 2 | a file cannot be opened, or a material has no target to be checked against |
+| 2 | a file cannot be opened, or the arguments are wrong (no `--target`) |
 
 ## GitHub Actions
 
@@ -64,7 +64,7 @@ jobs:
         with:
           python-version: "3.13"
       - run: pip install "nodebpy[bpy]"
-      - run: nodebpy targets check-blend --format github $(git ls-files '*.blend')
+      - run: nodebpy targets check-blend --target gltf --format github $(git ls-files '*.blend')
 ```
 
 The same command works in GitLab CI, Jenkins or a pre-commit hook: the exit

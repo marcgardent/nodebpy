@@ -61,17 +61,10 @@ def test_what_the_target_loses_is_reported_with_exit_1(tmp_path, capsys):
     assert "(material 'Mat'" in out and out.rstrip().endswith("[gltf]")
 
 
-def test_the_project_target_is_the_default(tmp_path, capsys):
-    (tmp_path / "pyproject.toml").write_text('[tool.nodebpy]\ntarget = "gltf"\n')
+def test_a_target_is_required(tmp_path, capsys):
     blend = _save(tmp_path / "bad.blend", _noisy)
-    assert _run(str(blend)) == 1
-    assert "[gltf]" in capsys.readouterr().out
-
-
-def test_no_target_is_an_error(tmp_path, capsys):
-    blend = _save(tmp_path / "bad.blend", _noisy)
-    assert _run(str(blend)) == 2
-    assert "no target" in capsys.readouterr().err
+    assert _run(str(blend)) == 2  # argparse: the arguments are wrong
+    assert "--target" in capsys.readouterr().err
 
 
 def test_a_missing_file_is_an_error(tmp_path, capsys):

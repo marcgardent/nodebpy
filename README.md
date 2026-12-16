@@ -67,7 +67,7 @@ lookup the skill uses to find classes, sockets and options.
 
 ## Checking `.blend` files in CI
 
-`nodebpy targets check-blend assets/*.blend` checks every material of the files against its target (glTF, Cycles, EEVEE), headless, and exits non-zero on issues. See [docs/ci](docs/ci/README.md) for the notice and a GitHub Actions workflow.
+`nodebpy targets check-blend --target gltf assets/*.blend` checks every material of the files against its target (glTF, Cycles, EEVEE), headless, and exits non-zero on issues. See [docs/ci](docs/ci/README.md) for the notice and a GitHub Actions workflow.
 
 ## Documentation
 
