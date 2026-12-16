@@ -45,15 +45,29 @@ def _line(build, mark: str) -> int:
 def _glass():
     with s.material("Glass", clear=True) as mat:
         tint = s.Mix.color(0.5, (1.0, 0.0, 0.0, 1.0), (0.0, 0.0, 1.0, 1.0))
-        with mat.gltf():
-            s.PrincipledBSDF(base_color=tint, alpha=0.3) >> s.MaterialOutput()
-        with mat.cycles():
-            s.PrincipledBSDF(base_color=tint, transmission_weight=1.0) >> (
-                s.MaterialOutput()
+        with mat.gltf() as n:
+            n.PrincipledBSDF(base_color=tint, alpha=0.3) >> n.MaterialOutput()
+        with mat.cycles() as n:
+            n.PrincipledBSDF(base_color=tint, transmission_weight=1.0) >> (
+                n.MaterialOutput()
             )
-        with mat.eevee():
-            s.PrincipledBSDF(base_color=tint, roughness=0.1) >> s.MaterialOutput()
+        with mat.eevee() as n:
+            n.PrincipledBSDF(base_color=tint, roughness=0.1) >> n.MaterialOutput()
     return mat
+
+
+def test_a_block_gives_the_shader_nodes_of_its_variant():
+    from nodebpy.nodes.shader import variants
+
+    with s.material("Given", clear=True) as mat:
+        with mat.gltf() as gltf:
+            pass
+        with mat.cycles() as cycles:
+            pass
+    assert gltf is variants.GltfNodes
+    assert cycles is variants.CyclesNodes
+    # at run time every node: the stubs narrow them, the checks warn
+    assert cycles.Bevel is s.Bevel and gltf.Bevel is s.Bevel
 
 
 # ---- Each block writes the output its reader reads

@@ -39,7 +39,8 @@ Every material it builds is then checked as its ``with`` block ends, each
 issue a :class:`TargetWarning` at the line that writes it (``Issue.source``):
 the line that links what feeds a refused input, or adds a refused node.
 A material can also hold one branch per reader, glTF, Cycles or EEVEE
-(``with mat.gltf():``, ``with mat.cycles():``, ``with mat.eevee():``), each
+(``with mat.gltf() as n:``, ``with mat.cycles() as n:``, ``with
+mat.eevee() as n:``, ``n`` its nodes narrowed by the stubs), each
 checked against its variant's target from the output its reader reads; the
 project's target is the variant of what is written outside a block. A node
 of one variant feeding one outside it is a :class:`VariantWarning`.

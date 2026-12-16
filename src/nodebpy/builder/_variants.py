@@ -2,14 +2,18 @@
 glTF, Cycles or EEVEE, beside what they share::
 
     with s.material("Glass", clear=True) as mat:
-        tint = s.NoiseTexture(scale=4.0).o.color          # shared
-        with mat.gltf():
-            s.PrincipledBSDF(base_color=tint, alpha=0.3) >> s.MaterialOutput()
-        with mat.cycles():
-            s.PrincipledBSDF(base_color=tint, transmission_weight=1.0) >> s.MaterialOutput()
+        tint = s.Mix.color(0.5, red, blue)          # shared
+        with mat.gltf() as n:
+            n.PrincipledBSDF(base_color=tint, alpha=0.3) >> n.MaterialOutput()
+        with mat.cycles() as n:
+            n.PrincipledBSDF(base_color=tint, normal=n.Bevel()) >> n.MaterialOutput()
 
-A variant block holds its nodes in a frame labelled with its variant, and the
-output it adds is the one its reader reads in Blender:
+A block gives the shader nodes as ``n`` (:mod:`nodebpy.nodes.shader.variants`):
+the same classes as ``s``, which ``nodebpy stubs`` narrows to the block's
+variant, so the editor underlines as it is typed what that variant does not
+read, whatever the project's target. It holds its nodes in a frame labelled
+with its variant, and the output it adds is the one its reader reads in
+Blender:
 
 - glTF reads the output for all engines (``target`` ``ALL``), and no other:
   Blender's exporter inlines the material from it;
@@ -34,7 +38,7 @@ variant of everything written outside a block. As the material is built:
 from __future__ import annotations
 
 import warnings
-from typing import TYPE_CHECKING, Literal, Self, cast
+from typing import TYPE_CHECKING, Literal, cast
 
 import bpy
 
@@ -90,17 +94,18 @@ def _outputs(tree: bpy.types.NodeTree) -> list[bpy.types.ShaderNodeOutputMateria
     ]
 
 
-class VariantBlock:
+class VariantBlock[NodesT]:
     """The branch one reader of a material or world reads: ``with
-    mat.gltf():``, ``with mat.cycles():`` or ``with mat.eevee():`` around its
-    nodes."""
+    mat.gltf() as n:``, ``with mat.cycles() as n:`` or ``with mat.eevee() as
+    n:`` around its nodes, ``n`` the shader nodes narrowed to the variant."""
 
-    def __init__(self, builder: TreeBuilder, variant: Variant):
+    def __init__(self, builder: TreeBuilder, variant: Variant, nodes: type[NodesT]):
         self.builder = builder
         self.variant: Variant = variant
+        self.nodes = nodes
         self.frame: bpy.types.NodeFrame | None = None
 
-    def __enter__(self) -> Self:
+    def __enter__(self) -> type[NodesT]:
         from .tree import TreeBuilder
 
         contexts = TreeBuilder._tree_contexts
@@ -124,7 +129,7 @@ class VariantBlock:
         frame[_KEY] = self.variant
         self.frame = frame
         TreeBuilder._frame_contexts.append(frame)
-        return self
+        return self.nodes
 
     def __exit__(self, exc_type, *args: object) -> None:
         from .tree import TreeBuilder

@@ -29,19 +29,22 @@ obj.data.materials.append(mat.material)           # mat.material is the bpy.type
 
 ### One branch per reader: glTF, Cycles, EEVEE
 
-`with mat.gltf():`, `with mat.cycles():` and `with mat.eevee():` write the branch
-each reader of the material reads, beside what they share, built before the blocks:
+`with mat.gltf() as n:`, `with mat.cycles() as n:` and `with mat.eevee() as n:`
+write the branch each reader of the material reads, beside what they share, built
+before the blocks:
 
 ```python
 with s.material("Glass", clear=True) as mat:
-    tint = s.NoiseTexture(scale=4.0).o.color          # shared
-    with mat.gltf():
-        s.PrincipledBSDF(base_color=tint, alpha=0.3) >> s.MaterialOutput()
-    with mat.cycles():
-        s.PrincipledBSDF(base_color=tint, transmission_weight=1.0) >> s.MaterialOutput()
+    tint = s.Mix.color(0.5, (1.0, 0.0, 0.0, 1.0), (0.0, 0.0, 1.0, 1.0))  # shared
+    with mat.gltf() as n:
+        n.PrincipledBSDF(base_color=tint, alpha=0.3) >> n.MaterialOutput()
+    with mat.cycles() as n:
+        n.PrincipledBSDF(base_color=tint, normal=n.Bevel()) >> n.MaterialOutput()
 ```
 
-Each block frames its nodes under its variant's name, and its output is the one its
+Inside a block, take the nodes from `n`: the same classes as `s`, which `nodebpy
+stubs` narrows to the block's variant, so the editor underlines `n.Bevel()` in a glTF
+or EEVEE block and not in a Cycles one, whatever the project's target. Each block frames its nodes under its variant's name, and its output is the one its
 reader reads: glTF the output for all engines (Blender's exporter reads no other),
 Cycles a Cycles output, EEVEE an EEVEE output. A reader without a block reads the
 output for all: here EEVEE renders the glTF branch. Each block is checked against its
