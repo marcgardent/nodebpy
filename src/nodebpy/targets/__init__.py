@@ -252,7 +252,8 @@ def add_parser(sub) -> None:
             "versions. names: the targets a project's [tool.nodebpy] target "
             "can name. versions: the Blender versions with a catalog. check: "
             "run scripts and report, at the line that writes it, what their "
-            "materials lose on their target."
+            "materials lose on their target. check-blend: the same for the "
+            "materials of .blend files, opened in the background."
         ),
     )
     what = parser.add_subparsers(dest="what", required=True)
@@ -282,6 +283,15 @@ def add_parser(sub) -> None:
             description=(_report.__doc__ or "").split("\n\n")[1].replace("\n", " "),
         )
     )
+    from . import _blend
+
+    _blend.add_arguments(
+        what.add_parser(
+            "check-blend",
+            help="Report what the materials of .blend files lose, headless.",
+            description=(_blend.__doc__ or "").split("\n\n")[0].replace("\n", " "),
+        )
+    )
     sub.add_parser(
         "stubs",
         help="Narrow nodebpy to the project's Blender and target, for the editor.",
@@ -302,6 +312,11 @@ def run(args: argparse.Namespace) -> None:
         return
     if args.what == "versions":
         print("\n".join(f"{major}.{minor}" for major, minor in versions()))
+        return
+    if args.what == "check-blend":
+        from . import _blend
+
+        _blend.run(args)
         return
     if args.what == "check":
         from . import _report
