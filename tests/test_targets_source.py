@@ -313,7 +313,7 @@ with s.material("Fine"):
 def test_command_unknown_target(tmp_path, capsys):
     script = _write(tmp_path, _SCRIPT)
     code, _, _ = _command(capsys, script, "--target", "nope")
-    assert code == "unknown target 'nope'; targets: gltf"
+    assert code == "unknown target 'nope'; targets: cycles, eevee, gltf"
 
 
 def test_command_a_failing_script_exits_2(tmp_path, capsys):

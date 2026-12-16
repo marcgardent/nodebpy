@@ -58,9 +58,11 @@ _PREFERRED = {
 class Issue:
     """Something a tree uses that its target does not read.
 
-    ``what`` is ``kind``, ``type``, ``node`` or ``link``; ``name`` what is
-    outside: a node, a type, ``Node.input ← what feeds it``, a node refused as
-    a whole by its inputs (``MixShader(LightPath, TransparentBSDF, Emission)``).
+    ``what`` is ``kind``, ``output``, ``type``, ``node`` or ``link``;
+    ``name`` what is outside: an output the target does not read (``no
+    output for ALL (CYCLES, EEVEE only)``), a node, a type, ``Node.input ←
+    what feeds it``, a node refused as a whole by its inputs
+    (``MixShader(LightPath, TransparentBSDF, Emission)``).
     ``node`` is where: the node's name, after the group nodes read through
     (``rough/Principled BSDF``).
 
@@ -96,6 +98,12 @@ class TargetWarning(UserWarning):
         self.issue = issue
 
 
+class EngineWarning(UserWarning):
+    """A node of one engine's variant of a material or world (``with
+    mat.cycles():``) feeds a node outside it, so the other engine renders it
+    too; raised at the line that links them."""
+
+
 @dataclass(frozen=True)
 class Found:
     """An issue of a material built while :func:`collecting`, and where it
@@ -127,19 +135,26 @@ def collecting(target: str | None = None) -> Generator[list[Found]]:
 
 def warn_built(builder: Any, file: Path, line: int) -> None:
     """Check a material just built against its project's target
-    (``[tool.nodebpy] target = "blender@5.2-gltf"``), and warn of each issue
-    at the line that writes it, else at ``file:line``."""
+    (``[tool.nodebpy] target = "blender@5.2-gltf"``), and a material or world
+    with engine variants (``with mat.cycles():``) against what each engine
+    renders; warn of each issue at the line that writes it, else at
+    ``file:line``."""
+    from ..builder._engines import engines
     from ._bake import target
 
-    material = getattr(builder, "material", None)
-    if not isinstance(material, bpy.types.Material):
+    owner = getattr(builder, "material", None) or getattr(builder, "world", None)
+    if not isinstance(owner, (bpy.types.Material, bpy.types.World)):
         return
     collector = _COLLECTING.get()
-    variant = (collector[1] if collector else None) or target(file.parent)[1]
-    if variant is None:
+    names = [engine.lower() for engine in engines(owner.node_tree)]
+    if isinstance(owner, bpy.types.Material):
+        variant = (collector[1] if collector else None) or target(file.parent)[1]
+        if variant is not None and variant not in names:
+            names.insert(0, variant)
+    if not names:
         return
     built = Source(str(file), line)
-    for issue in check(material, variant):
+    for issue in check(owner, *names):
         at = issue.source or built
         if collector is not None:
             collector[0].append(Found(issue, at))
@@ -223,6 +238,10 @@ def _keys(sockets) -> dict[str, str]:
         else _snake(s.identifier)
         for s in sockets
     }
+
+
+# The outputs that render a material or world, for one engine or all
+_OUTPUTS = ("ShaderNodeOutputMaterial", "ShaderNodeOutputWorld")
 
 
 def _active(node: bpy.types.Node) -> bool:
@@ -441,21 +460,58 @@ class _Reader:
     def roots(self) -> list[_Node]:
         """The nodes the destination starts reading from."""
         nodes = self.tree.nodes
-        outputs = [
-            n
-            for n in nodes
-            if n.bl_idname == "ShaderNodeOutputMaterial"
-            and _active(n)
-            and getattr(n, "target", "ALL") in ("ALL", "EEVEE")
-        ] or [
-            n for n in nodes if n.bl_idname == "ShaderNodeOutputMaterial" and _active(n)
-        ]
+        rendered = self.rendered()
+        outputs = [rendered] if rendered is not None else []
+        outputs = (
+            outputs
+            or [
+                n
+                for n in nodes
+                if n.bl_idname == "ShaderNodeOutputMaterial"
+                and _active(n)
+                and getattr(n, "target", "ALL") in ("ALL", "EEVEE")
+            ]
+            or [
+                n
+                for n in nodes
+                if n.bl_idname == "ShaderNodeOutputMaterial" and _active(n)
+            ]
+        )
         if not outputs:
             outputs = [
                 n for n in nodes if n.bl_idname == "NodeGroupOutput" and _active(n)
             ]
         groups = [n for n in nodes if self.group_of(n) is not None]
         return [_Node((), n) for n in outputs[:1] + groups]
+
+    def rendered(self) -> bpy.types.Node | None:
+        """The output a target read for one engine reads, as Blender picks it
+        for that engine: one of the engine, else one for all (for ``ALL``,
+        one for all only), the active one first. None for another target, or
+        a tree without one."""
+        engine = self.target.engine
+        if not engine or not isinstance(self.tree, bpy.types.ShaderNodeTree):
+            return None
+        return self.tree.get_output_node(engine)  # ty: ignore[invalid-argument-type]
+
+    def unread(self) -> list[Issue]:
+        """A material or world whose outputs all render for another engine
+        than the one the target reads: it reads nothing of it."""
+        engine = self.target.engine
+        outputs = [n for n in self.tree.nodes if n.bl_idname in _OUTPUTS]
+        if not engine or not outputs or self.rendered() is not None:
+            return []
+        targets = ", ".join(sorted({getattr(n, "target", "ALL") for n in outputs}))
+        return [
+            Issue(
+                "output",
+                f"no output for {engine} ({targets} only)",
+                outputs[0].name,
+                self.tree_name,
+                self.target.name,
+                _source.of_node(outputs[0]),
+            )
+        ]
 
     def reached(self) -> list[_Node]:
         """The nodes the destination reads, each once, in the order it reaches
@@ -484,7 +540,7 @@ class _Reader:
         if self.kind not in target.kinds:
             return [Issue("kind", self.kind, "", self.tree_name, target.name)]
         reached = self.reached()
-        out: list[Issue] = []
+        out: list[Issue] = self.unread()
         out += self.type_issues(reached)
         for at in reached:
             # The Group Output of a group checked alone is its output, not a node
@@ -493,7 +549,7 @@ class _Reader:
                 or self.group_of(at.node) is not None
             ):
                 continue
-            if self.name(at) not in target.nodes:
+            if not target.takes(self.name(at)):
                 out.append(
                     Issue(
                         "node",
@@ -504,7 +560,36 @@ class _Reader:
                         _source.of_node(at.node),
                     )
                 )
+        out += self.output_issues(reached)
         out += self.link_issues(reached)
+        return out
+
+    def output_issues(self, reached: list[_Node]) -> list[Issue]:
+        """The links from an output the target refuses (``LightPath.ray_length``)
+        into the nodes it reads, at the line that links them."""
+        refused = {r for r in self.target.refused if "." in r}
+        if not refused:
+            return []
+        out: list[Issue] = []
+        for at in reached:
+            for key, socket in self.inputs(at):
+                fed = self.feed(at.path, socket)
+                if not isinstance(fed, _Out):
+                    continue
+                keys = _keys(fed.at.node.outputs)
+                output = f"{self.name(fed.at)}.{keys.get(fed.socket.identifier)}"
+                if output in refused:
+                    out.append(
+                        Issue(
+                            "link",
+                            f"{self.name(at)}.{key} ← {output}",
+                            at.where,
+                            self.tree_name,
+                            self.target.name,
+                            _source.of_input(socket),
+                            self.notes(fed),
+                        )
+                    )
         return out
 
     def type_issues(self, reached: list[_Node]) -> list[Issue]:
@@ -528,7 +613,11 @@ class _Reader:
             ]
         seen = set()
         for where, s, source in sockets:
-            if s.bl_idname == "NodeSocketVirtual" or s.type in self.target.types:
+            if (
+                s.bl_idname == "NodeSocketVirtual"
+                or not self.target.types
+                or s.type in self.target.types
+            ):
                 continue
             if (where, s.type) not in seen:
                 seen.add((where, s.type))

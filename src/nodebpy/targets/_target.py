@@ -3,7 +3,8 @@
 A target names the kinds of tree, the socket types and the nodes a destination
 takes, and, for a destination that reads patterns rather than nodes, the
 ``rules`` on what may feed each input of a node. ``gltf.json`` is Blender's glTF
-exporter. Node names are nodebpy's (the shader classes, ``PrincipledBSDF``);
+exporter; ``cycles.json`` and ``eevee.json`` are Blender's render engines,
+each reading the output that renders for it. Node names are nodebpy's (the shader classes, ``PrincipledBSDF``);
 an input is named by its socket's name in snake case (``base_color``), by its
 identifier when several inputs of the node share the name (``value_001``).
 """
@@ -37,10 +38,19 @@ class Target:
     description: str = ""
     # The kinds of tree it takes: shader, geometry, compositor
     kinds: tuple[str, ...] = ()
-    # The socket types the interface of a tree or group it reads may have
+    # The socket types the interface of a tree or group it reads may have;
+    # left empty, any
     types: tuple[str, ...] = ()
-    # The nodes it takes, by nodebpy class name
+    # The nodes it takes, by nodebpy class name; left empty, every node but
+    # those ``refused``
     nodes: tuple[str, ...] = ()
+    # What it does not read: a node (``Bevel``) or one output of a node
+    # (``LightPath.ray_length``), by nodebpy class name and output key
+    refused: tuple[str, ...] = ()
+    # The render engine it reads for, ``CYCLES`` or ``EEVEE``: the tree is read
+    # from the output that renders for that engine, as Blender picks it (one
+    # of that engine first, else one for all); empty, from the active output
+    engine: str = ""
     # Node groups the destination reads as nodes: the start of the group's
     # name -> {"node": the name the rules give it, "inputs": those it reads}
     groups: dict[str, dict[str, Any]] = field(default_factory=dict)
@@ -55,6 +65,12 @@ class Target:
     # The nodes the destination reads one of: the last its output reaches
     once: tuple[str, ...] = ()
     rules: dict[str, tuple[str, ...]] = field(default_factory=dict)
+
+    def takes(self, node: str) -> bool:
+        """Whether it reads node ``node``, a nodebpy class name."""
+        if node in self.refused:
+            return False
+        return node in self.nodes if self.nodes else True
 
     def pattern(self, name: str) -> list[ast.expr]:
         """The expressions of pattern ``name``, parsed."""
@@ -81,10 +97,11 @@ def load(name: str) -> Target:
     if name not in names():
         raise ValueError(f"unknown target {name!r}; targets: {', '.join(names())}")
     data = json.loads((files(__package__) / f"{name}.json").read_text())
-    tuples = ("kinds", "types", "nodes", "folded", "once")
+    tuples = ("kinds", "types", "nodes", "refused", "folded", "once")
     return Target(
         name=data["name"],
         description=data.get("description", ""),
+        engine=data.get("engine", ""),
         groups=data.get("groups", {}),
         placeholders={k: tuple(v) for k, v in data.get("placeholders", {}).items()},
         patterns={k: tuple(v) for k, v in data.get("patterns", {}).items()},

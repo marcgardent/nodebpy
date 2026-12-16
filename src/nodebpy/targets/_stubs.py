@@ -270,7 +270,8 @@ def _class(tree: ast.Module, name: str) -> ast.ClassDef | None:
 
 def _narrow(t: Target, modules, package: Path, kind: str, source: Path) -> None:
     exported = _exported(kind, source)
-    allowed = {exported[n][2] for n in t.nodes if n in exported}
+    taken = [name for name in exported if t.takes(name)]
+    allowed = {exported[n][2] for n in taken}
     dropped = {
         name
         for name, (_, _, idname) in exported.items()
@@ -281,9 +282,7 @@ def _narrow(t: Target, modules, package: Path, kind: str, source: Path) -> None:
         f"{name[: -len('Input')]}Zone" for name in dropped if name.endswith("Input")
     }
     _drop_exports(modules[package], dropped)
-    for name in t.nodes:
-        if name not in exported:
-            continue
+    for name in taken:
         rel, class_name, _ = exported[name]
         cls = _class(modules[rel], class_name)
         if cls is not None and _narrow_class(t, name, cls):

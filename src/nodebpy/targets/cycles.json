@@ -1,0 +1,7 @@
+{
+  "name": "cycles",
+  "description": "What Blender's Cycles renders of a material or world, read from the output that renders for Cycles (a Cycles output, else one for all): every shader node but those the Blender manual marks EEVEE Only.",
+  "engine": "CYCLES",
+  "kinds": ["shader"],
+  "refused": ["ShaderToRGB", "SpecularBSDF"]
+}

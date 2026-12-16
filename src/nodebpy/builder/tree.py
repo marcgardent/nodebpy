@@ -45,7 +45,7 @@ from ..types import (
     _AttributeDomains,
     _SocketShapeStructureType,
 )
-from . import _muted
+from . import _engines, _muted
 from ._registry import _SOCKET_GRID_REGISTRY, _SOCKET_LIST_REGISTRY, _SOCKET_REGISTRY
 from ._utils import (
     InvalidLinkWarning,
@@ -2068,6 +2068,8 @@ class TreeBuilder[TreeT: NodeTree]:
         return self
 
     def __exit__(self, *args: object) -> None:
+        if args[0] is None and self.tree.bl_idname == "ShaderNodeTree":
+            _engines.settle(self.tree)
         self._close()
         built_at = getattr(self, "_built_at", None)
         if args[0] is None and built_at is not None:
@@ -2658,7 +2660,24 @@ class TreeBuilder[TreeT: NodeTree]:
         return node
 
 
-class MaterialBuilder(TreeBuilder[ShaderNodeTree]):
+class _EngineVariants:
+    """``with mat.cycles():`` and ``with mat.eevee():``, the branch each
+    engine renders (see :mod:`nodebpy.builder._engines`)."""
+
+    def cycles(self) -> _engines.EngineVariant:
+        """The branch Cycles renders: its nodes go in a frame labelled
+        Cycles, and the output it adds renders for Cycles only."""
+        return _engines.EngineVariant(cast("TreeBuilder", self), "CYCLES")
+
+    def eevee(self) -> _engines.EngineVariant:
+        """The branch EEVEE renders: its nodes go in a frame labelled EEVEE,
+        and the output it adds is the output for all, which EEVEE renders
+        when Cycles has its own, and which Blender's glTF exporter reads. It
+        is made the active output."""
+        return _engines.EngineVariant(cast("TreeBuilder", self), "EEVEE")
+
+
+class MaterialBuilder(_EngineVariants, TreeBuilder[ShaderNodeTree]):
     def __init__(
         self,
         name: str = "New Material",
@@ -2693,7 +2712,7 @@ class MaterialBuilder(TreeBuilder[ShaderNodeTree]):
         )
 
 
-class WorldBuilder(TreeBuilder[ShaderNodeTree]):
+class WorldBuilder(_EngineVariants, TreeBuilder[ShaderNodeTree]):
     """Builds a world's node tree, as :class:`MaterialBuilder` does a
     material's; ``world`` is the ``bpy.types.World``."""
 

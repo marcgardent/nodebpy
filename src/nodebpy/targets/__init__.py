@@ -22,7 +22,8 @@ Blender (a setting not passed, an input left at ``UNSET``) differs from one
 to the other. ``nodebpy targets divergences 5.2 5.3`` prints them.
 
 A target is what one destination reads of a tree (``gltf.json``: Blender's
-glTF exporter). :func:`check` reads a built tree as that destination does and
+glTF exporter; ``cycles.json`` and ``eevee.json``: what each render engine
+renders, from the output that renders for it). :func:`check` reads a built tree as that destination does and
 reports what it would not read::
 
     issues = nodebpy.targets.check(material, "gltf")
@@ -37,6 +38,10 @@ image tag: the oldest Blender it supports and where its materials go::
 Every material it builds is then checked as its ``with`` block ends, each
 issue a :class:`TargetWarning` at the line that writes it (``Issue.source``):
 the line that links what feeds a refused input, or adds a refused node.
+A material or world written with engine variants (``with mat.cycles():``,
+``with mat.eevee():``) is also checked against both engines, each reading
+the branch it renders; a node of one variant feeding one outside it is an
+:class:`EngineWarning`.
 ``nodebpy targets check script.py`` prints those issues for an editor or a CI.
 And ``nodebpy stubs`` (:func:`install_stubs`) writes nodebpy's API narrowed to
 both in the project's environment, so the editor underlines what either lacks
@@ -54,11 +59,12 @@ from importlib.resources import files
 from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
-    from ._check import Issue, TargetWarning
+    from ._check import EngineWarning, Issue, TargetWarning
     from ._source import Source
 
 __all__ = [
     "Divergence",
+    "EngineWarning",
     "Issue",
     "Source",
     "TargetWarning",
@@ -106,7 +112,7 @@ def catalog(version: tuple[int, int] | str) -> dict[str, Any]:
 
 
 def names() -> list[str]:
-    """The targets a tree can be checked against: ``["gltf"]``."""
+    """The targets a tree can be checked against: ``["cycles", "eevee", "gltf"]``."""
     from ._target import names as _names
 
     return _names()
@@ -161,7 +167,7 @@ def install_stubs(
 
 
 def __getattr__(name: str):
-    if name in ("Issue", "Source", "TargetWarning"):
+    if name in ("EngineWarning", "Issue", "Source", "TargetWarning"):
         from . import _check
 
         return getattr(_check, name)
