@@ -1,0 +1,21 @@
+# Example GitHub Actions workflow: fail a pull request when a committed .blend
+# holds a material its target (glTF, Cycles, EEVEE) does not read.
+# Copy it to .github/workflows/check-materials.yml in your project.
+name: Check materials
+on:
+  pull_request:
+    paths: ["**/*.blend", "pyproject.toml"]
+
+jobs:
+  targets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true # if the .blend files are in Git LFS
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install "nodebpy[bpy]"
+      # Exit 1 on issues (annotations on the pull request), 2 on a bad file
+      - run: nodebpy targets check-blend --format github $(git ls-files '*.blend')
