@@ -1,0 +1,30 @@
+{
+  "name": "eevee",
+  "description": "What Blender's EEVEE renders of a material or world, read from the output that renders for EEVEE (an EEVEE output, else one for all): every shader node but those the Blender manual marks Cycles Only, and the Cycles Only outputs of Light Path and Geometry.",
+  "engine": "EEVEE",
+  "kinds": ["shader"],
+  "refused": [
+    "Bevel",
+    "HairBSDF",
+    "LightFalloff",
+    "ParticleInfo",
+    "PointInfo",
+    "PrincipledHairBSDF",
+    "RayPortalBSDF",
+    "Script",
+    "SheenBSDF",
+    "ToonBSDF",
+    "Geometry.pointiness",
+    "Geometry.random_per_island",
+    "LightPath.is_singular_ray",
+    "LightPath.is_reflection_ray",
+    "LightPath.is_transmission_ray",
+    "LightPath.is_volume_scatter_ray",
+    "LightPath.ray_length",
+    "LightPath.diffuse_depth",
+    "LightPath.glossy_depth",
+    "LightPath.transparent_depth",
+    "LightPath.transmission_depth",
+    "LightPath.portal_depth"
+  ]
+}

@@ -27,6 +27,33 @@ with s.material("Rust", clear=True) as mat:        # starts empty; re-runs rebui
 obj.data.materials.append(mat.material)           # mat.material is the bpy.types.Material
 ```
 
+### One branch per reader: glTF, Cycles, EEVEE
+
+`with mat.gltf() as n:`, `with mat.cycles() as n:` and `with mat.eevee() as n:`
+write the branch each reader of the material reads, beside what they share, built
+before the blocks:
+
+```python
+with s.material("Glass", clear=True) as mat:
+    tint = s.Mix.color(0.5, (1.0, 0.0, 0.0, 1.0), (0.0, 0.0, 1.0, 1.0))  # shared
+    with mat.gltf() as n:
+        n.PrincipledBSDF(base_color=tint, alpha=0.3) >> n.MaterialOutput()
+    with mat.cycles() as n:
+        n.PrincipledBSDF(base_color=tint, normal=n.Bevel()) >> n.MaterialOutput()
+```
+
+Inside a block, take the nodes from `n`: the same classes as `s`, which `nodebpy
+stubs` narrows to the block's variant, so the editor underlines `n.Bevel()` in a glTF
+or EEVEE block and not in a Cycles one, whatever the project's target. Each block frames its nodes under its variant's name, and its output is the one its
+reader reads: glTF the output for all engines (Blender's exporter reads no other),
+Cycles a Cycles output, EEVEE an EEVEE output. A reader without a block reads the
+output for all: here EEVEE renders the glTF branch. Each block is checked against its
+variant (`TargetWarning` at the line: `Bevel` in the glTF or EEVEE branch,
+`ShaderToRGB` in the Cycles one); what is outside the blocks is checked against the
+project's target. A node of one block that feeds a node outside it warns
+(`VariantWarning`) at the line that links them. `s.world` takes the Cycles and EEVEE
+blocks.
+
 In a geometry tree, `g.SetMaterial(material=mat.material)` assigns it to generated
 geometry, which has no material of its own otherwise. Without `clear=True` a second
 run makes `Rust.001`.

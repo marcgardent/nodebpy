@@ -22,7 +22,8 @@ Blender (a setting not passed, an input left at ``UNSET``) differs from one
 to the other. ``nodebpy targets divergences 5.2 5.3`` prints them.
 
 A target is what one destination reads of a tree (``gltf.json``: Blender's
-glTF exporter). :func:`check` reads a built tree as that destination does and
+glTF exporter; ``cycles.json`` and ``eevee.json``: what each render engine
+renders, from the output that renders for it). :func:`check` reads a built tree as that destination does and
 reports what it would not read::
 
     issues = nodebpy.targets.check(material, "gltf")
@@ -37,6 +38,12 @@ image tag: the oldest Blender it supports and where its materials go::
 Every material it builds is then checked as its ``with`` block ends, each
 issue a :class:`TargetWarning` at the line that writes it (``Issue.source``):
 the line that links what feeds a refused input, or adds a refused node.
+A material can also hold one branch per reader, glTF, Cycles or EEVEE
+(``with mat.gltf() as n:``, ``with mat.cycles() as n:``, ``with
+mat.eevee() as n:``, ``n`` its nodes narrowed by the stubs), each
+checked against its variant's target from the output its reader reads; the
+project's target is the variant of what is written outside a block. A node
+of one variant feeding one outside it is a :class:`VariantWarning`.
 ``nodebpy targets check script.py`` prints those issues for an editor or a CI.
 And ``nodebpy stubs`` (:func:`install_stubs`) writes nodebpy's API narrowed to
 both in the project's environment, so the editor underlines what either lacks
@@ -54,7 +61,7 @@ from importlib.resources import files
 from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
-    from ._check import Issue, TargetWarning
+    from ._check import Issue, TargetWarning, VariantWarning
     from ._source import Source
 
 __all__ = [
@@ -62,6 +69,7 @@ __all__ = [
     "Issue",
     "Source",
     "TargetWarning",
+    "VariantWarning",
     "catalog",
     "check",
     "defaults",
@@ -106,7 +114,7 @@ def catalog(version: tuple[int, int] | str) -> dict[str, Any]:
 
 
 def names() -> list[str]:
-    """The targets a tree can be checked against: ``["gltf"]``."""
+    """The targets a tree can be checked against: ``["cycles", "eevee", "gltf"]``."""
     from ._target import names as _names
 
     return _names()
@@ -161,7 +169,7 @@ def install_stubs(
 
 
 def __getattr__(name: str):
-    if name in ("Issue", "Source", "TargetWarning"):
+    if name in ("Issue", "Source", "TargetWarning", "VariantWarning"):
         from . import _check
 
         return getattr(_check, name)
@@ -244,7 +252,8 @@ def add_parser(sub) -> None:
             "versions. names: the targets a project's [tool.nodebpy] target "
             "can name. versions: the Blender versions with a catalog. check: "
             "run scripts and report, at the line that writes it, what their "
-            "materials lose on their target."
+            "materials lose on their target. check-blend: the same for the "
+            "materials of .blend files, opened in the background."
         ),
     )
     what = parser.add_subparsers(dest="what", required=True)
@@ -274,6 +283,15 @@ def add_parser(sub) -> None:
             description=(_report.__doc__ or "").split("\n\n")[1].replace("\n", " "),
         )
     )
+    from . import _blend
+
+    _blend.add_arguments(
+        what.add_parser(
+            "check-blend",
+            help="Report what the materials of .blend files lose, headless.",
+            description=(_blend.__doc__ or "").split("\n\n")[0].replace("\n", " "),
+        )
+    )
     sub.add_parser(
         "stubs",
         help="Narrow nodebpy to the project's Blender and target, for the editor.",
@@ -294,6 +312,11 @@ def run(args: argparse.Namespace) -> None:
         return
     if args.what == "versions":
         print("\n".join(f"{major}.{minor}" for major, minor in versions()))
+        return
+    if args.what == "check-blend":
+        from . import _blend
+
+        _blend.run(args)
         return
     if args.what == "check":
         from . import _report

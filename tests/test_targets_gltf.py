@@ -154,13 +154,13 @@ def _issues(tree, target="gltf"):
 
 
 def test_names():
-    assert targets.names() == ["gltf"]
+    assert targets.names() == ["cycles", "eevee", "gltf"]
 
 
 def test_unknown_target():
     with s.material("m") as tree:
         s.MaterialOutput(s.PrincipledBSDF())
-    with pytest.raises(ValueError, match="unknown target 'nope'; targets: gltf"):
+    with pytest.raises(ValueError, match="unknown target 'nope'; targets: cycles, eevee, gltf"):
         targets.check(tree, "nope")
 
 
@@ -296,5 +296,5 @@ def test_without_a_target_nothing_is_checked(tmp_path):
 
 def test_an_unknown_project_target_says_which_there_are(tmp_path):
     script = _project(tmp_path / "typo", '[tool.nodebpy]\ntarget = "gltF"\n')
-    with pytest.raises(ValueError, match="unknown target 'gltF'; targets: gltf"):
+    with pytest.raises(ValueError, match="unknown target 'gltF'; targets: cycles, eevee, gltf"):
         _run(script)

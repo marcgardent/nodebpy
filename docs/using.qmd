@@ -295,6 +295,63 @@ on the lines of a pull request:
 - run: nodebpy targets check --format github materials.py
 ```
 
+### Checking `.blend` files in a pipeline
+
+Artists do not always build their materials with nodebpy. For the pipeline
+that receives their files, `nodebpy targets check-blend` opens each `.blend` in
+the background (no window, no interface: it runs wherever the `bpy` module
+does, a CI runner included) and checks every material in it:
+
+```bash
+nodebpy targets check-blend --target gltf assets/*.blend
+```
+
+```text
+assets/crate.blend: warning: node 'NoiseTexture' outside target 'gltf' (material 'Wood', node 'Noise Texture') [gltf]
+assets/crate.blend: warning: link 'PrincipledBSDF.roughness ← NoiseTexture' outside target 'gltf' (material 'Wood', node 'Principled BSDF') [gltf]
+```
+
+A material is checked against
+
+- the `--target` you give (required, repeatable: `--target gltf --target
+  eevee`): a pipeline of artists has no `pyproject.toml`, the command line
+  says where the files go;
+- the variants it holds a block of (`with mat.cycles():` leaves a labelled
+  frame in the file), each against its own target;
+- the engine of each dedicated Material Output: a Cycles output against
+  `cycles`, an EEVEE output against `eevee`. The output for all engines is
+  what glTF reads, so it goes against the targets you give.
+
+The command exits with 0 when every material fits, 1 when there are issues,
+and 2 when a file cannot be opened or the arguments are wrong. `--format json` and `--format github` work as for `targets check`
+(an annotation per issue, on the file, in the run's summary).
+
+A GitHub Actions job that fails a pull request when a committed `.blend` loses
+something on its target:
+
+```yaml
+name: Check materials
+on:
+  pull_request:
+    paths: ["**/*.blend", "pyproject.toml"]
+
+jobs:
+  targets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true # if the .blend files are in Git LFS
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install "nodebpy[bpy]"
+      - run: nodebpy targets check-blend --target gltf --format github $(git ls-files '*.blend')
+```
+
+The same line works in GitLab CI, Jenkins or a pre-commit hook: the
+`gcc` format is read by most of them, and `$?` is the verdict.
+
 ### Checking any material
 
 `nodebpy.targets.check` reads any material the same way, however it was built:

@@ -65,6 +65,10 @@ installed. The installed package also carries the skill, matched to its version:
 `nodebpy skill path` prints where it is. `nodebpy lookup search|show|socket` is the
 lookup the skill uses to find classes, sockets and options.
 
+## Checking `.blend` files in CI
+
+`nodebpy targets check-blend --target gltf assets/*.blend` checks every material of the files against its target (glTF, Cycles, EEVEE), headless, and exits non-zero on issues. See [docs/ci](docs/ci/README.md) for the notice and a GitHub Actions workflow.
+
 ## Documentation
 
 Guides and the full node reference live at [bradyajohnston.github.io/nodebpy](https://bradyajohnston.github.io/nodebpy):

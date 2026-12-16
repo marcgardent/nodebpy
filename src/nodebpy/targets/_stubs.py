@@ -15,6 +15,11 @@ editor underlines, as the line is typed:
 - a value given to an input it reads only at its default:
   ``PrincipledBSDF(subsurface_weight=0.5)``.
 
+The shader nodes a variant block of a material gives (``with mat.cycles() as
+n:``, :mod:`nodebpy.nodes.shader.variants`) are narrowed to that block's
+variant, whatever the project's target: ``n.Bevel()`` is underlined in an
+EEVEE block, not in a Cycles one.
+
 What the rules say of a link's shape (a texture times a constant, an alpha
 clip) is not a type: :func:`nodebpy.targets.check` reads it on the built tree.
 The stubs are written from nodebpy's source; which classes are nodes, and
@@ -71,6 +76,8 @@ def install(target: str | None, blender: Version | None, site: Path) -> Path:
     }
     if blender is not None:
         _narrow_version(modules, blender, source)
+    lacking = _lacking("shader", blender, source) if blender is not None else set()
+    _narrow_variants(modules, lacking)
     if target is not None:
         t = load(target)
         for kind in t.kinds:
@@ -122,14 +129,7 @@ def _narrow_version(modules, blender: Version, source: Path) -> None:
             continue
         old_nodes, new_nodes = old.get(tree_type, {}), new.get(tree_type, {})
         exported = _exported(kind, source)
-        dropped = {
-            name
-            for name, (_, _, idname) in exported.items()
-            if idname in new_nodes and idname not in old_nodes
-        }
-        dropped |= {
-            f"{name[: -len('Input')]}Zone" for name in dropped if name.endswith("Input")
-        }
+        dropped = _lacking(kind, blender, source)
         _drop_exports(modules[package], dropped)
         for name, (rel, class_name, idname) in exported.items():
             if name in dropped or idname not in old_nodes or rel.parts[1] != kind:
@@ -153,6 +153,25 @@ def _narrow_version(modules, blender: Version, source: Path) -> None:
                 0, ast.ImportFrom("typing", [ast.alias("Literal")], level=0)
             )
             break
+
+
+def _lacking(kind: str, blender: Version, source: Path) -> set[str]:
+    """The node classes of a kind of tree (and their zones) that Blender
+    ``blender`` has not, though the newest has."""
+    newest = versions()[-1]
+    if blender >= newest:
+        return set()
+    tree_type = _TREES[kind]
+    old_nodes = catalog(blender)["trees"].get(tree_type, {})
+    new_nodes = catalog(newest)["trees"].get(tree_type, {})
+    dropped = {
+        name
+        for name, (_, _, idname) in _exported(kind, source).items()
+        if idname in new_nodes and idname not in old_nodes
+    }
+    return dropped | {
+        f"{name[: -len('Input')]}Zone" for name in dropped if name.endswith("Input")
+    }
 
 
 def _parameters(node: dict) -> dict[str, set[str] | None]:
@@ -240,6 +259,71 @@ def _without(arg: ast.arg, name: str) -> bool:
     return True
 
 
+# ---- The variants of a material, each narrowed to its target
+
+_VARIANTS = Path("nodes") / "shader" / "variants.py"
+
+
+def _narrow_variants(modules, lacking: set[str]) -> None:
+    """Write each variant's class of shader nodes (``CyclesNodes``) with the
+    nodes its target reads alone, imported from where they are defined: the
+    project's target may take them out of ``nodebpy.shader``."""
+    import inspect
+
+    import nodebpy
+    from nodebpy.builder._variants import TARGETS
+
+    tree = modules.get(_VARIANTS)
+    if tree is None:
+        return
+    base = _class(tree, "ShaderNodes")
+    assert base is not None
+    names = [
+        t.id
+        for stmt in base.body
+        if isinstance(stmt, ast.Assign)
+        for t in stmt.targets
+        if isinstance(t, ast.Name) and t.id not in lacking
+    ]
+    body: list[ast.stmt] = [s for s in tree.body[:1] if isinstance(s, ast.Expr)]
+    for name in names:
+        obj = getattr(nodebpy.shader, name)
+        module = inspect.getmodule(obj)
+        assert module is not None
+        body.append(
+            ast.ImportFrom(module.__name__, [ast.alias(obj.__name__, name)], level=0)
+        )
+
+    def namespace(cls: str, doc: str, keep) -> ast.ClassDef:
+        kept = [n for n in names if keep(n)]
+        stmts: list[ast.stmt] = [ast.Expr(ast.Constant(doc))]
+        stmts += [
+            ast.Assign([ast.Name(n, ast.Store())], ast.Name(n, ast.Load()), lineno=0)
+            for n in kept
+        ]
+        return ast.ClassDef(cls, [], [], stmts, [], type_params=[])
+
+    body.append(namespace("ShaderNodes", "Every shader node.", lambda n: True))
+    for variant in TARGETS:
+        t = load(variant)
+        dropped = {
+            n
+            for n in names
+            if (idname := getattr(getattr(nodebpy.shader, n), "_bl_idname", None))
+            and not _STRUCTURE.search(idname)
+            and not t.takes(n)
+        }
+        dropped |= {f"{n[: -len('Input')]}Zone" for n in dropped if n.endswith("Input")}
+        body.append(
+            namespace(
+                f"{variant.capitalize()}Nodes",
+                f"The shader nodes the {variant} target reads.",
+                lambda n, dropped=dropped: n not in dropped,
+            )
+        )
+    tree.body = body
+
+
 # ---- Narrowed to a target
 
 
@@ -270,7 +354,8 @@ def _class(tree: ast.Module, name: str) -> ast.ClassDef | None:
 
 def _narrow(t: Target, modules, package: Path, kind: str, source: Path) -> None:
     exported = _exported(kind, source)
-    allowed = {exported[n][2] for n in t.nodes if n in exported}
+    taken = [name for name in exported if t.takes(name)]
+    allowed = {exported[n][2] for n in taken}
     dropped = {
         name
         for name, (_, _, idname) in exported.items()
@@ -281,9 +366,7 @@ def _narrow(t: Target, modules, package: Path, kind: str, source: Path) -> None:
         f"{name[: -len('Input')]}Zone" for name in dropped if name.endswith("Input")
     }
     _drop_exports(modules[package], dropped)
-    for name in t.nodes:
-        if name not in exported:
-            continue
+    for name in taken:
         rel, class_name, _ = exported[name]
         cls = _class(modules[rel], class_name)
         if cls is not None and _narrow_class(t, name, cls):

@@ -45,7 +45,7 @@ from ..types import (
     _AttributeDomains,
     _SocketShapeStructureType,
 )
-from . import _muted
+from . import _muted, _variants
 from ._registry import _SOCKET_GRID_REGISTRY, _SOCKET_LIST_REGISTRY, _SOCKET_REGISTRY
 from ._utils import (
     InvalidLinkWarning,
@@ -103,6 +103,7 @@ from .socket import (
 
 if TYPE_CHECKING:
     from ..live import GroupLinks, NodeAnimation
+    from ..nodes.shader.variants import CyclesNodes, EeveeNodes, GltfNodes
 
 _SocketT = TypeVar("_SocketT", bound=Socket)
 
@@ -2068,6 +2069,8 @@ class TreeBuilder[TreeT: NodeTree]:
         return self
 
     def __exit__(self, *args: object) -> None:
+        if args[0] is None and self.tree.bl_idname == "ShaderNodeTree":
+            _variants.settle(self.tree)
         self._close()
         built_at = getattr(self, "_built_at", None)
         if args[0] is None and built_at is not None:
@@ -2658,7 +2661,42 @@ class TreeBuilder[TreeT: NodeTree]:
         return node
 
 
-class MaterialBuilder(TreeBuilder[ShaderNodeTree]):
+class _EngineVariants:
+    """``with mat.cycles() as n:`` and ``with mat.eevee() as n:``, the branch
+    each render engine reads (see :mod:`nodebpy.builder._variants`)."""
+
+    def cycles(self) -> _variants.VariantBlock[CyclesNodes]:
+        """The branch Cycles renders: its nodes go in a frame labelled
+        Cycles, and the output it adds renders for Cycles only. Gives the
+        shader nodes, narrowed to the cycles target by ``nodebpy stubs``."""
+        from ..nodes.shader.variants import CyclesNodes
+
+        return _variants.VariantBlock(cast("TreeBuilder", self), "cycles", CyclesNodes)
+
+    def eevee(self) -> _variants.VariantBlock[EeveeNodes]:
+        """The branch EEVEE renders: its nodes go in a frame labelled EEVEE,
+        and the output it adds renders for EEVEE only. Gives the shader
+        nodes, narrowed to the eevee target by ``nodebpy stubs``."""
+        from ..nodes.shader.variants import EeveeNodes
+
+        return _variants.VariantBlock(cast("TreeBuilder", self), "eevee", EeveeNodes)
+
+
+class _Variants(_EngineVariants):
+    """``with mat.gltf() as n:`` beside the engines' variants."""
+
+    def gltf(self) -> _variants.VariantBlock[GltfNodes]:
+        """The branch Blender's glTF exporter reads: its nodes go in a frame
+        labelled glTF, and the output it adds is the output for all engines,
+        the one the exporter reads, which an engine without its own block
+        renders too. Gives the shader nodes, narrowed to the gltf target by
+        ``nodebpy stubs``."""
+        from ..nodes.shader.variants import GltfNodes
+
+        return _variants.VariantBlock(cast("TreeBuilder", self), "gltf", GltfNodes)
+
+
+class MaterialBuilder(_Variants, TreeBuilder[ShaderNodeTree]):
     def __init__(
         self,
         name: str = "New Material",
@@ -2693,7 +2731,7 @@ class MaterialBuilder(TreeBuilder[ShaderNodeTree]):
         )
 
 
-class WorldBuilder(TreeBuilder[ShaderNodeTree]):
+class WorldBuilder(_EngineVariants, TreeBuilder[ShaderNodeTree]):
     """Builds a world's node tree, as :class:`MaterialBuilder` does a
     material's; ``world`` is the ``bpy.types.World``."""
 

@@ -147,3 +147,31 @@ def test_a_target_is_a_blender_and_a_variant(text, parsed):
 def test_a_target_says_how_it_is_written():
     with pytest.raises(ValueError, match="write blender@5.2-gltf"):
         _bake.parse_target("blender@52gltf")
+
+
+_VARIANTS = """\
+from nodebpy import shader as s
+
+with s.material("Variants") as mat:
+    s.Bevel()
+    with mat.cycles() as n:
+        n.PrincipledBSDF(normal=n.Bevel()) >> n.MaterialOutput()
+        n.ShaderToRGB()
+    with mat.eevee() as n:
+        n.ShaderToRGB()
+        n.Bevel()
+    with mat.gltf() as n:
+        n.PrincipledBSDF() >> n.MaterialOutput()
+        n.NoiseTexture()
+"""
+
+
+def test_each_variant_block_is_narrowed_to_its_variant(tmp_path, stubs):
+    """In a project declaring gltf, ``s`` is narrowed to gltf and each block's
+    nodes to its own variant: Bevel is underlined outside and in the EEVEE
+    block, not in the Cycles one; Shader to RGB in the Cycles block only."""
+    project = tmp_path / "addon"
+    _project(project, '[tool.nodebpy]\ntarget = "gltf"\n')
+    (project / "addon" / "materials.py").write_text(_VARIANTS)
+    lines, out = stubs(project)
+    assert lines == ["4", "7", "10", "13"], out

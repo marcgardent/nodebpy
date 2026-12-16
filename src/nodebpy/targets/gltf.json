@@ -1,6 +1,7 @@
 {
   "name": "gltf",
-  "description": "The shader nodes Blender's glTF exporter turns into a glTF material: Principled BSDF and its extensions, Emission and unlit, image textures and their channels, normal maps, UVs, color attributes, alpha clip, anisotropy, and the glTF Material Output group: occlusion, volume, iridescence, dispersion. Read from the exporter of Blender 5.3, the same in Blender 5.2; written after Base Node's gltf target.",
+  "description": "The shader nodes Blender's glTF exporter turns into a glTF material: Principled BSDF and its extensions, Emission and unlit, image textures and their channels, normal maps, UVs, color attributes, alpha clip, anisotropy, and the glTF Material Output group: occlusion, volume, iridescence, dispersion. It reads the output for all engines, not one for Cycles or EEVEE only. Read from the exporter of Blender 5.3, the same in Blender 5.2; written after Base Node's gltf target.",
+  "engine": "ALL",
   "kinds": ["shader"],
   "types": ["BOOLEAN", "INT", "VALUE", "VECTOR", "RGBA", "SHADER"],
   "nodes": ["Attribute", "Background", "Color", "ColorAttribute", "Emission", "ImageTexture", "LightPath", "Mapping", "MaterialOutput", "Math", "Mix", "MixShader", "NormalMap", "PrincipledBSDF", "SeparateColor", "SeparateXYZ", "Tangent", "TextureCoordinate", "TransparentBSDF", "UVMap", "Value", "VectorMath", "VolumeAbsorption"],
