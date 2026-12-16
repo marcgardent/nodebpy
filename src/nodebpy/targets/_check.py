@@ -98,10 +98,10 @@ class TargetWarning(UserWarning):
         self.issue = issue
 
 
-class EngineWarning(UserWarning):
-    """A node of one engine's variant of a material or world (``with
-    mat.cycles():``) feeds a node outside it, so the other engine renders it
-    too; raised at the line that links them."""
+class VariantWarning(UserWarning):
+    """A node of one variant of a material or world (``with mat.cycles():``)
+    feeds a node outside it, so another reader reads it too; raised at the
+    line that links them."""
 
 
 @dataclass(frozen=True)
@@ -135,22 +135,22 @@ def collecting(target: str | None = None) -> Generator[list[Found]]:
 
 def warn_built(builder: Any, file: Path, line: int) -> None:
     """Check a material just built against its project's target
-    (``[tool.nodebpy] target = "blender@5.2-gltf"``), and a material or world
-    with engine variants (``with mat.cycles():``) against what each engine
-    renders; warn of each issue at the line that writes it, else at
-    ``file:line``."""
-    from ..builder._engines import engines
+    (``[tool.nodebpy] target = "blender@5.2-gltf"``), and each variant block
+    of a material or world (``with mat.cycles():``) against its variant, each
+    read from the output its reader reads; warn of each issue at the line
+    that writes it, else at ``file:line``."""
+    from ..builder._variants import variants
     from ._bake import target
 
     owner = getattr(builder, "material", None) or getattr(builder, "world", None)
     if not isinstance(owner, (bpy.types.Material, bpy.types.World)):
         return
     collector = _COLLECTING.get()
-    names = [engine.lower() for engine in engines(owner.node_tree)]
+    names = variants(owner.node_tree)
     if isinstance(owner, bpy.types.Material):
-        variant = (collector[1] if collector else None) or target(file.parent)[1]
-        if variant is not None and variant not in names:
-            names.insert(0, variant)
+        project = (collector[1] if collector else None) or target(file.parent)[1]
+        if project is not None and project not in names:
+            names.insert(0, project)
     if not names:
         return
     built = Source(str(file), line)

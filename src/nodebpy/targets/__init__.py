@@ -38,10 +38,11 @@ image tag: the oldest Blender it supports and where its materials go::
 Every material it builds is then checked as its ``with`` block ends, each
 issue a :class:`TargetWarning` at the line that writes it (``Issue.source``):
 the line that links what feeds a refused input, or adds a refused node.
-A material or world written with engine variants (``with mat.cycles():``,
-``with mat.eevee():``) is also checked against both engines, each reading
-the branch it renders; a node of one variant feeding one outside it is an
-:class:`EngineWarning`.
+A material can also hold one branch per reader, glTF, Cycles or EEVEE
+(``with mat.gltf():``, ``with mat.cycles():``, ``with mat.eevee():``), each
+checked against its variant's target from the output its reader reads; the
+project's target is the variant of what is written outside a block. A node
+of one variant feeding one outside it is a :class:`VariantWarning`.
 ``nodebpy targets check script.py`` prints those issues for an editor or a CI.
 And ``nodebpy stubs`` (:func:`install_stubs`) writes nodebpy's API narrowed to
 both in the project's environment, so the editor underlines what either lacks
@@ -59,15 +60,15 @@ from importlib.resources import files
 from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
-    from ._check import EngineWarning, Issue, TargetWarning
+    from ._check import Issue, TargetWarning, VariantWarning
     from ._source import Source
 
 __all__ = [
     "Divergence",
-    "EngineWarning",
     "Issue",
     "Source",
     "TargetWarning",
+    "VariantWarning",
     "catalog",
     "check",
     "defaults",
@@ -167,7 +168,7 @@ def install_stubs(
 
 
 def __getattr__(name: str):
-    if name in ("EngineWarning", "Issue", "Source", "TargetWarning"):
+    if name in ("Issue", "Source", "TargetWarning", "VariantWarning"):
         from . import _check
 
         return getattr(_check, name)

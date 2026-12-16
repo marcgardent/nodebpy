@@ -45,7 +45,7 @@ from ..types import (
     _AttributeDomains,
     _SocketShapeStructureType,
 )
-from . import _engines, _muted
+from . import _muted, _variants
 from ._registry import _SOCKET_GRID_REGISTRY, _SOCKET_LIST_REGISTRY, _SOCKET_REGISTRY
 from ._utils import (
     InvalidLinkWarning,
@@ -2069,7 +2069,7 @@ class TreeBuilder[TreeT: NodeTree]:
 
     def __exit__(self, *args: object) -> None:
         if args[0] is None and self.tree.bl_idname == "ShaderNodeTree":
-            _engines.settle(self.tree)
+            _variants.settle(self.tree)
         self._close()
         built_at = getattr(self, "_built_at", None)
         if args[0] is None and built_at is not None:
@@ -2662,22 +2662,31 @@ class TreeBuilder[TreeT: NodeTree]:
 
 class _EngineVariants:
     """``with mat.cycles():`` and ``with mat.eevee():``, the branch each
-    engine renders (see :mod:`nodebpy.builder._engines`)."""
+    render engine reads (see :mod:`nodebpy.builder._variants`)."""
 
-    def cycles(self) -> _engines.EngineVariant:
+    def cycles(self) -> _variants.VariantBlock:
         """The branch Cycles renders: its nodes go in a frame labelled
         Cycles, and the output it adds renders for Cycles only."""
-        return _engines.EngineVariant(cast("TreeBuilder", self), "CYCLES")
+        return _variants.VariantBlock(cast("TreeBuilder", self), "cycles")
 
-    def eevee(self) -> _engines.EngineVariant:
+    def eevee(self) -> _variants.VariantBlock:
         """The branch EEVEE renders: its nodes go in a frame labelled EEVEE,
-        and the output it adds is the output for all, which EEVEE renders
-        when Cycles has its own, and which Blender's glTF exporter reads. It
-        is made the active output."""
-        return _engines.EngineVariant(cast("TreeBuilder", self), "EEVEE")
+        and the output it adds renders for EEVEE only."""
+        return _variants.VariantBlock(cast("TreeBuilder", self), "eevee")
 
 
-class MaterialBuilder(_EngineVariants, TreeBuilder[ShaderNodeTree]):
+class _Variants(_EngineVariants):
+    """``with mat.gltf():`` beside the engines' variants."""
+
+    def gltf(self) -> _variants.VariantBlock:
+        """The branch Blender's glTF exporter reads: its nodes go in a frame
+        labelled glTF, and the output it adds is the output for all engines,
+        the one the exporter reads, which an engine without its own block
+        renders too."""
+        return _variants.VariantBlock(cast("TreeBuilder", self), "gltf")
+
+
+class MaterialBuilder(_Variants, TreeBuilder[ShaderNodeTree]):
     def __init__(
         self,
         name: str = "New Material",

@@ -27,27 +27,29 @@ with s.material("Rust", clear=True) as mat:        # starts empty; re-runs rebui
 obj.data.materials.append(mat.material)           # mat.material is the bpy.types.Material
 ```
 
-### One branch per render engine
+### One branch per reader: glTF, Cycles, EEVEE
 
-`with mat.cycles():` and `with mat.eevee():` write the branch each engine renders,
-beside what both share, built before the blocks:
+`with mat.gltf():`, `with mat.cycles():` and `with mat.eevee():` write the branch
+each reader of the material reads, beside what they share, built before the blocks:
 
 ```python
 with s.material("Glass", clear=True) as mat:
-    tint = s.NoiseTexture(scale=4.0).o.color          # shared by both
+    tint = s.NoiseTexture(scale=4.0).o.color          # shared
+    with mat.gltf():
+        s.PrincipledBSDF(base_color=tint, alpha=0.3) >> s.MaterialOutput()
     with mat.cycles():
         s.PrincipledBSDF(base_color=tint, transmission_weight=1.0) >> s.MaterialOutput()
-    with mat.eevee():
-        s.PrincipledBSDF(base_color=tint, alpha=0.3) >> s.MaterialOutput()
 ```
 
-Each block frames its nodes under its engine's name. The Cycles block's output renders
-for Cycles only; the EEVEE block's is the output for all, which EEVEE renders and
-Blender's glTF exporter reads (it reads no Cycles or EEVEE-only output), and it is made
-active. A node of one block that feeds a node outside it warns (`EngineWarning`) at
-the line that links them, and each branch is checked against what its engine renders
-(`TargetWarning`: `Bevel` in the EEVEE branch, `ShaderToRGB` in the Cycles one).
-`s.world` takes the same blocks.
+Each block frames its nodes under its variant's name, and its output is the one its
+reader reads: glTF the output for all engines (Blender's exporter reads no other),
+Cycles a Cycles output, EEVEE an EEVEE output. A reader without a block reads the
+output for all: here EEVEE renders the glTF branch. Each block is checked against its
+variant (`TargetWarning` at the line: `Bevel` in the glTF or EEVEE branch,
+`ShaderToRGB` in the Cycles one); what is outside the blocks is checked against the
+project's target. A node of one block that feeds a node outside it warns
+(`VariantWarning`) at the line that links them. `s.world` takes the Cycles and EEVEE
+blocks.
 
 In a geometry tree, `g.SetMaterial(material=mat.material)` assigns it to generated
 geometry, which has no material of its own otherwise. Without `clear=True` a second
